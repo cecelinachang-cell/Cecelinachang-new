@@ -8,7 +8,7 @@ import { Marginalia } from "@/components/Marginalia";
 import Faq from "@/components/Faq";
 import { getAllCourses, type Course } from "@/lib/courses";
 import { ClassBundles } from "@/components/ClassBundles";
-import { buildClassBundles } from "@/lib/bundles";
+import { saleClassBundles } from "@/lib/bundles";
 
 export const revalidate = 60; // Cache the page for 60 seconds
 
@@ -86,8 +86,8 @@ export default async function KursusPage() {
         </p>
       </div>
 
-      {/* Class bundles at their normal price (lib/bundles.ts). */}
-      <ClassBundles bundles={buildClassBundles(finalCourses)} contained={false} />
+      {/* Class bundles (lib/bundles.ts); nothing renders while they are off sale. */}
+      <ClassBundles bundles={saleClassBundles(finalCourses)} contained={false} />
 
       {finalCourses.length > 0 ? (
         <>

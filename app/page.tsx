@@ -17,7 +17,7 @@ import { HomeStickyCta } from "@/components/home/HomeStickyCta";
 import { getAllCourses, pickFeatured, STUDENTS_TOTAL } from "@/lib/courses";
 import { getSiteAssets } from "@/lib/settings";
 import { ClassBundles } from "@/components/ClassBundles";
-import { buildClassBundles } from "@/lib/bundles";
+import { saleClassBundles } from "@/lib/bundles";
 
 export const revalidate = 60;
 
@@ -100,8 +100,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Class bundles at their normal price (lib/bundles.ts). */}
-      <ClassBundles bundles={buildClassBundles(courses)} />
+      {/* Class bundles (lib/bundles.ts); nothing renders while they are off sale. */}
+      <ClassBundles bundles={saleClassBundles(courses)} />
 
       {/* Social proof strip */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full">

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Check } from 'lucide-react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { getAllCourses } from '@/lib/courses';
-import { CLASS_BUNDLES, buildClassBundles, formatRupiah } from '@/lib/bundles';
+import { BUNDLES_ON_SALE, CLASS_BUNDLES, buildClassBundles, formatRupiah } from '@/lib/bundles';
 import { getBundleLanding } from '@/app/data/bundle-landing';
 import { ViewContentPing } from '@/components/ViewContentPing';
 import { BundlePayCta } from './BundlePayCta';
@@ -41,6 +41,8 @@ function minutes(duration?: string | null): number | null {
  * and each video's length. The guarantee text is the bundle's own.
  */
 export async function BundleLandingBody({ slug }: { slug: string }) {
+  // Off sale: send old ad clicks and links to the class list instead of a 404.
+  if (!BUNDLES_ON_SALE) redirect('/kursus');
   const copy = getBundleLanding(slug);
   const courses = await getAllCourses();
   const bundle = copy ? buildClassBundles(courses).find((b) => b.key === copy.bundleKey) : undefined;
