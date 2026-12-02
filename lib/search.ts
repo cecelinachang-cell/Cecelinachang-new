@@ -3,6 +3,7 @@ import { courses as fallbackCourses } from '@/app/data/courses';
 import { assignProductSlugs } from '@/lib/productSlug';
 import { unstable_cache } from 'next/cache';
 import { CACHE_SECONDS, TAGS, dbQuery, isDbConfigured } from '@/lib/db';
+import { withPriceOverride } from '@/lib/price-overrides';
 
 export type SearchResult = {
   type: 'product' | 'course';
@@ -51,7 +52,7 @@ export const getCatalogData = unstable_cache(loadCatalogData, ['search-catalog']
 
 async function loadCatalogData(): Promise<{ products: CatalogProduct[]; courses: CatalogCourse[] }> {
   if (!isDbConfigured()) {
-    return { products: fallbackProducts, courses: fallbackCourses };
+    return { products: fallbackProducts, courses: fallbackCourses.map(withPriceOverride) };
   }
 
   try {
@@ -62,10 +63,10 @@ async function loadCatalogData(): Promise<{ products: CatalogProduct[]; courses:
 
     return {
       products: !productsError && products?.length ? (products as CatalogProduct[]) : fallbackProducts,
-      courses: !coursesError && courses?.length ? (courses as CatalogCourse[]) : fallbackCourses,
+      courses: (!coursesError && courses?.length ? (courses as CatalogCourse[]) : fallbackCourses).map(withPriceOverride),
     };
   } catch {
-    return { products: fallbackProducts, courses: fallbackCourses };
+    return { products: fallbackProducts, courses: fallbackCourses.map(withPriceOverride) };
   }
 }
 
