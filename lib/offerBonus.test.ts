@@ -5,14 +5,22 @@ import { formatEnd } from '@/components/landing/OfferExtras';
 const copy = getLandingCopy('bakso-sapi-premium');
 if (!copy || isShortLanding(copy)) throw new Error('bakso copy missing');
 
-describe('Bakso bonus class', () => {
-  it('shows until 14 Dec 2026 23:59 WIB and disappears after', () => {
-    expect(activeBonus(copy.bonus, new Date('2026-12-14T23:59:00+07:00'))).not.toBeNull();
-    expect(activeBonus(copy.bonus, new Date('2026-12-15T00:00:01+07:00'))).toBeNull();
+const sampleBonus = { title: 'Bonus: Contoh', body: 'Contoh.', endsAt: '2026-12-14T23:59:59+07:00' };
+
+describe('Dated bonus', () => {
+  it('shows until its end time and disappears after', () => {
+    expect(activeBonus(sampleBonus, new Date('2026-12-14T23:59:00+07:00'))).not.toBeNull();
+    expect(activeBonus(sampleBonus, new Date('2026-12-15T00:00:01+07:00'))).toBeNull();
   });
 
   it('names the end date in WIB', () => {
-    expect(formatEnd(copy.bonus!.endsAt)).toBe('14 Desember');
+    expect(formatEnd(sampleBonus.endsAt)).toBe('14 Desember');
+  });
+});
+
+describe('Bakso offer', () => {
+  it('has no bonus class (withdrawn 2 Dec 2026: nothing sold bundled)', () => {
+    expect(copy.bonus).toBeUndefined();
   });
 
   it('has no "senilai" or made-up total value', () => {
