@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getAllCourses, getCourseBySlug } from '@/lib/courses';
-import { buildClassBundles } from '@/lib/bundles';
+import { saleClassBundles } from '@/lib/bundles';
 import { activeBonus, getLandingCopy, hasPlainPage, isShortLanding } from '@/app/data/landing-pages';
 import { OfferShortLines } from '@/components/landing/OfferExtras';
 import { products } from '@/app/data/products';
@@ -66,7 +66,7 @@ export async function LandingBody({ slug, variantKey, arm: armProp }: { slug: st
   if (isShortLanding(copy)) {
     // The bundle box only shows when the bundle really contains this class.
     const bundle = copy.bundleKey
-      ? buildClassBundles(await getAllCourses()).find(
+      ? saleClassBundles(await getAllCourses()).find(
           (b) => b.key === copy.bundleKey && b.classTitles.length > 1,
         )
       : undefined;

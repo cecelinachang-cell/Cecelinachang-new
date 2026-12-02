@@ -29,6 +29,14 @@ export interface ClassBundle {
   guarantee?: BundleGuarantee;
 }
 
+/**
+ * Bundles are off sale since 2 Dec 2026: the owner asked that nothing on the
+ * site is sold as a bundle. The data stays so they can come back by flipping
+ * this to true (and republishing the Lynk products). Past buyers' bundle
+ * guarantees stay on the terms page.
+ */
+export const BUNDLES_ON_SALE = false;
+
 export const CLASS_BUNDLES: ClassBundle[] = [
   {
     key: 'gurih',
@@ -105,6 +113,11 @@ export function buildClassBundles(courses: CourseLike[]): ClassBundleView[] {
       guarantee: b.guarantee,
     };
   });
+}
+
+/** The bundles to show visitors: none while BUNDLES_ON_SALE is false. */
+export function saleClassBundles(courses: CourseLike[]): ClassBundleView[] {
+  return BUNDLES_ON_SALE ? buildClassBundles(courses) : [];
 }
 
 /** Lynk checkout link for a bundle; ad visitors keep their own utm_* tags and fbclid. */

@@ -12,6 +12,7 @@ import { useAdSearch } from '@/lib/useAdSearch';
 export function ClassBundles({ bundles, contained = true }: { bundles: ClassBundleView[]; contained?: boolean }) {
   // Server render and hydration use the plain links; the browser then adds any ad tags.
   const search = useAdSearch();
+  if (bundles.length === 0) return null;
 
   return (
     <section
