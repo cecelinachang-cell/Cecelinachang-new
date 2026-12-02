@@ -401,13 +401,8 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       body: 'Praktikkan resepnya minimal 2 kali dalam 30 hari setelah beli, lalu kirim foto baksonya ke WhatsApp Cece. Cece bantu cek salahnya di mana. Kalau sudah dibantu dan baksonya masih belum kenyal, uang kelasnya Cece kembalikan penuh.',
       short: 'Praktik 2 kali dalam 30 hari, sudah dibantu Cece tapi baksonya belum kenyal? Uang kelas kembali penuh.',
     },
-    // Real deadline: the Go Hiong folder is only shared with Bakso orders paid
-    // by this time. Go Hiong Roll is sold on its own at Rp 199.000.
-    bonus: {
-      title: 'Bonus: Kelas Go Hiong Roll',
-      body: 'Untuk yang daftar sampai 14 Desember 2026. Kelas ini biasanya dijual sendiri Rp\u00a0199.000. Dikirim ke Gmail yang sama dengan kelas baksonya.',
-      endsAt: '2026-12-14T23:59:59+07:00',
-    },
+    // The Go Hiong Roll bonus (until 14 Dec) was withdrawn on 2 Dec 2026 at the
+    // owner's request: nothing is sold bundled. Orders paid before then keep it.
 
     quizIntro:
       'Jawab {count} pertanyaan singkat, lalu isi nama, email & WhatsApp. Kurang dari 1 menit. Harga kelasnya {price}, akses seumur hidup.',
