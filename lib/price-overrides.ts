@@ -1,0 +1,18 @@
+/**
+ * Prices fixed in code, over whatever the database (/admin) holds.
+ *
+ * Added 2 Dec 2026: the owner raised Bakso to Rp 599.000 (Lynk already
+ * charges it) while the admin password was lost. Remove the entry once the
+ * price is saved in /admin; until then an /admin edit to this price has no
+ * effect on the site.
+ */
+const PRICE_OVERRIDES: Record<string, string> = {
+  'bakso-sapi-premium': 'Rp 599.000',
+};
+
+/** The course with its code-fixed price, if it has one. No struck price: it was never charged. */
+export function withPriceOverride<T extends { slug: string; price?: string | null; originalPrice?: string | null }>(course: T): T {
+  const price = PRICE_OVERRIDES[course.slug];
+  if (!price) return course;
+  return { ...course, price, originalPrice: undefined };
+}

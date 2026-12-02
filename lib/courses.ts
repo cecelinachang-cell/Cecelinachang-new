@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { CACHE_SECONDS, TAGS, dbQuery, isDbConfigured } from '@/lib/db';
 import { withCountedStudents } from '@/lib/course-stats';
+import { withPriceOverride } from '@/lib/price-overrides';
 
 export interface Course {
   id: string;
@@ -25,23 +26,25 @@ export interface Course {
 // Cached so a page visit doesn't wake the database (Neon free plan, see
 // lib/db.ts). Admin saves revalidate TAGS.courses.
 export const getAllCourses = unstable_cache(
-  async (): Promise<Course[]> => {
-    if (!isDbConfigured()) {
-      const { courses: fallbackCourses } = await import('@/app/data/courses');
-      return fallbackCourses as unknown as Course[];
-    }
-    const { data, error } = await dbQuery<Course>((sql) => sql`select * from courses`);
-
-    if (error || !data || data.length === 0) {
-      if (error) console.error('Error fetching courses:', error.message);
-      const { courses: fallbackCourses } = await import('@/app/data/courses');
-      return fallbackCourses as unknown as Course[];
-    }
-    return (data as Course[]).map(withCountedStudents);
-  },
+  async (): Promise<Course[]> => (await loadAllCourses()).map(withPriceOverride),
   ['all-courses'],
   { revalidate: CACHE_SECONDS, tags: [TAGS.courses] },
 );
+
+async function loadAllCourses(): Promise<Course[]> {
+  if (!isDbConfigured()) {
+    const { courses: fallbackCourses } = await import('@/app/data/courses');
+    return fallbackCourses as unknown as Course[];
+  }
+  const { data, error } = await dbQuery<Course>((sql) => sql`select * from courses`);
+
+  if (error || !data || data.length === 0) {
+    if (error) console.error('Error fetching courses:', error.message);
+    const { courses: fallbackCourses } = await import('@/app/data/courses');
+    return fallbackCourses as unknown as Course[];
+  }
+  return (data as Course[]).map(withCountedStudents);
+}
 
 // Cached like getAllCourses, so a page visit doesn't wake the database.
 //
@@ -53,25 +56,30 @@ export const getAllCourses = unstable_cache(
 // localhost, where both calls resolve too fast for the race to matter).
 export const getCourseBySlug = cache(unstable_cache(
   async (slug: string): Promise<Course | null> => {
-    try {
-      if (!isDbConfigured()) {
-        const { courses: fallbackCourses } = await import('@/app/data/courses');
-        return (fallbackCourses.find((c: any) => c.slug === slug) as unknown as Course) || null;
-      }
-      const { data, error } = await dbQuery<Course>((sql) => sql`select * from courses where slug = ${slug} limit 1`);
-      if (error) console.error('Error fetching course detail:', error.message);
-      if (data?.[0]) return withCountedStudents(data[0]);
-      const { courses: fallbackCourses } = await import('@/app/data/courses');
-      return (fallbackCourses.find((c: any) => c.slug === slug) as unknown as Course) || null;
-    } catch (err: any) {
-      console.error('Unexpected error fetching course detail:', err?.message || err);
-      const { courses: fallbackCourses } = await import('@/app/data/courses');
-      return (fallbackCourses.find((c: any) => c.slug === slug) as unknown as Course) || null;
-    }
+    const course = await loadCourseBySlug(slug);
+    return course ? withPriceOverride(course) : null;
   },
   ['course-by-slug'],
   { revalidate: CACHE_SECONDS, tags: [TAGS.courses] },
 ));
+
+async function loadCourseBySlug(slug: string): Promise<Course | null> {
+  try {
+    if (!isDbConfigured()) {
+      const { courses: fallbackCourses } = await import('@/app/data/courses');
+      return (fallbackCourses.find((c: any) => c.slug === slug) as unknown as Course) || null;
+    }
+    const { data, error } = await dbQuery<Course>((sql) => sql`select * from courses where slug = ${slug} limit 1`);
+    if (error) console.error('Error fetching course detail:', error.message);
+    if (data?.[0]) return withCountedStudents(data[0]);
+    const { courses: fallbackCourses } = await import('@/app/data/courses');
+    return (fallbackCourses.find((c: any) => c.slug === slug) as unknown as Course) || null;
+  } catch (err: any) {
+    console.error('Unexpected error fetching course detail:', err?.message || err);
+    const { courses: fallbackCourses } = await import('@/app/data/courses');
+    return (fallbackCourses.find((c: any) => c.slug === slug) as unknown as Course) || null;
+  }
+}
 
 // Re-exported for convenience so server code can `import { ... } from
 // '@/lib/courses'` for everything in one place. Client components should

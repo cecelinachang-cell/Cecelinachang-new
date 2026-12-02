@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { withPriceOverride } from './price-overrides';
+
+describe('withPriceOverride', () => {
+  it('sets Bakso to Rp 599.000 and drops any struck price', () => {
+    const c = withPriceOverride({ slug: 'bakso-sapi-premium', price: 'Rp 499.000', originalPrice: 'Rp 699.000' });
+    expect(c.price).toBe('Rp 599.000');
+    expect(c.originalPrice).toBeUndefined();
+  });
+  it('leaves other courses alone', () => {
+    const c = { slug: 'otak-otak', price: 'Rp 299.000' };
+    expect(withPriceOverride(c)).toBe(c);
+  });
+});
