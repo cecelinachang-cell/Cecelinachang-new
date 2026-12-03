@@ -14,6 +14,8 @@ interface WhatsAppAskProps {
   variant?: "button" | "icon";
   /** Button text; "Tanya Cece" unless a page needs to say more. */
   label?: string;
+  /** Opening chat text, when the question is about one thing (the tool). Default: askMessage(). */
+  message?: string;
   className?: string;
   tabIndex?: number;
 }
@@ -28,7 +30,7 @@ export function askMessage(courseTitle: string, price: string): string {
  * in-app browsers hand it to WhatsApp natively; the tap is tracked on the way
  * out and reaches Meta as Contact, the event the next campaign optimises on.
  */
-export function WhatsAppAsk({ courseSlug, courseTitle, price, variant = "button", label = "Tanya Cece", className, tabIndex }: WhatsAppAskProps) {
+export function WhatsAppAsk({ courseSlug, courseTitle, price, variant = "button", label = "Tanya Cece", message, className, tabIndex }: WhatsAppAskProps) {
   function track() {
     trackConversion("whatsapp_direct", courseSlug, {
       contentName: courseTitle,
@@ -37,7 +39,7 @@ export function WhatsAppAsk({ courseSlug, courseTitle, price, variant = "button"
     });
   }
 
-  const href = waLink(askMessage(courseTitle, price));
+  const href = waLink(message ?? askMessage(courseTitle, price));
 
   if (variant === "icon") {
     return (

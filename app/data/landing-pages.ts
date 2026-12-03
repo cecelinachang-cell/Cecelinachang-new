@@ -132,6 +132,11 @@ export interface CourseGuarantee {
   body: string;
   /** One line for the first screen. */
   short: string;
+  /**
+   * The same terms as `body`, one condition per line, for the guarantee box:
+   * easier to read aloud to a husband or child. "{price}" is the class price.
+   */
+  steps?: string[];
 }
 
 export interface CourseBonus {
@@ -163,6 +168,29 @@ export interface PlainCopy {
   steps: string[];
   /** Questions from `faq`, by their exact text, in the order to show them. */
   faqQuestions: string[];
+  /** One line under the WhatsApp button: asking first is fine. */
+  askNote?: string;
+  /** A real place, under the first buttons. Needs the owner's yes before it ships. */
+  place?: string;
+  /**
+   * The tool answer, right after "Cara daftar": the 100-buyer panel
+   * (CLC-System/buyer-panel-2026-12-03) lost most blender owners here,
+   * because the page only named the tool in a FAQ near the bottom.
+   */
+  tools?: {
+    title: string;
+    lead: string;
+    /** "Can I use X?" in the buyer's words, with the owner's own answer. */
+    items: { name: string; answer: string }[];
+    help: string;
+    askLabel: string;
+    /** Opening line of the WhatsApp chat; ends where she names her tool. */
+    askMessage: string;
+  };
+  /** How and when a guarantee refund is paid, under the guarantee steps. */
+  guaranteePayout?: string;
+  /** "Ask your husband or child first": opens WhatsApp with a ready message. "{price}" and "{url}" are filled in. */
+  share?: { title: string; label: string; message: string };
 }
 
 /**
@@ -292,6 +320,30 @@ export const landingPages: Record<string, AnyLandingCopy> = {
         'Saya nggak punya Gmail, gimana?',
         'Sudah bayar tapi kelasnya belum masuk?',
       ],
+      // Drafted 3 Dec 2026 (CLC-System/bakso-page-fixes-2026-12-03.md).
+      // Every "[CEK]" waits for Cece's answer; the test in
+      // landing-pages.test.ts fails while one is left, so this cannot ship as is.
+      askNote: 'Boleh tanya dulu. Tidak harus beli.',
+      place: '[CEK] Cece punya toko sendiri: CeceLinaChang Store, Kota Tangerang.',
+      tools: {
+        title: 'Alat apa yang perlu ada di rumah?',
+        lead: 'Satu saja: food processor 800 watt ke atas. Tidak perlu mesin pabrik.',
+        items: [
+          { name: 'Blender biasa', answer: '[CEK] bisa atau tidak, dan kenapa' },
+          { name: 'Chopper kecil', answer: '[CEK] bisa atau tidak' },
+          { name: 'Daging digiling di pasar', answer: '[CEK] bisa atau tidak, lalu lanjutnya gimana' },
+        ],
+        help: 'Belum punya alatnya, atau ragu alat di rumah bisa dipakai? Tanya Cece dulu sebelum bayar. Kirim foto alatnya, nanti Cece jawab bisa atau tidak.',
+        askLabel: 'Tanya soal alat lewat WhatsApp',
+        askMessage: 'Halo Cece, saya mau tanya soal alat untuk Kelas Bakso Sapi Premium.\n\nAlat yang saya punya: ',
+      },
+      guaranteePayout: '[CEK] Uang dikirim lewat transfer ke rekening kamu, paling lama … hari.',
+      share: {
+        title: 'Mau tanya suami atau anak dulu?',
+        label: 'Kirim ke suami atau anak',
+        message:
+          'Aku mau ikut kelas video bikin bakso dari Cece Lina Chang. Harganya {price}, sekali bayar, bisa ditonton terus. Yang ngajar 18 tahun punya pabrik bakso. Ada garansi: kalau sudah coba 2 kali dan sudah dibantu tapi baksonya belum kenyal, uang kembali penuh. Ini halamannya: {url}',
+      },
     },
     // Ad names in Meta: "A-reel-kenyal", "B-pabrik-18th", "F1-ibu-kenyal" (Nov 2026
     // sales campaign). First match wins, so "ibu" comes before "kenyal": the
@@ -400,6 +452,11 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       title: 'Garansi Bakso Kenyal',
       body: 'Praktikkan resepnya minimal 2 kali dalam 30 hari setelah beli, lalu kirim foto baksonya ke WhatsApp Cece. Cece bantu cek salahnya di mana. Kalau sudah dibantu dan baksonya masih belum kenyal, uang kelasnya Cece kembalikan penuh.',
       short: 'Praktik 2 kali dalam 30 hari, sudah dibantu Cece tapi baksonya belum kenyal? Uang kelas kembali penuh.',
+      steps: [
+        'Bikin baksonya 2 kali dalam 30 hari setelah beli.',
+        'Kirim foto baksonya ke WhatsApp Cece. Cece bantu cari salahnya di mana.',
+        'Sudah dibantu tapi masih belum kenyal? Uang kelas kembali penuh: {price}.',
+      ],
     },
     // The Go Hiong Roll bonus (until 14 Dec) was withdrawn on 2 Dec 2026 at the
     // owner's request: nothing is sold bundled. Orders paid before then keep it.

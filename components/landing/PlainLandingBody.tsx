@@ -6,11 +6,14 @@ import { POLICIES } from '@/lib/policies';
 import { parseIdr } from '@/lib/pixels';
 import { showStudents } from '@/lib/course-stats';
 import { ViewContentPing } from '@/components/ViewContentPing';
+import { SITE_URL } from '@/lib/links';
+import { Cek } from './Cek';
 import { LandingFooter } from './LandingFooter';
 import { LpArmTracker } from './LpArmTracker';
 import { PayNowCta } from './PayNowCta';
 import { ScrollDepthPing } from './ScrollDepthPing';
 import { SelfHostedPreview } from './SelfHostedPreview';
+import { ShareAsk } from './ShareAsk';
 import { StickyQuizBar } from './StickyQuizBar';
 import { StudentProof } from './StudentProof';
 import { WhatsAppAsk } from './WhatsAppAsk';
@@ -24,8 +27,10 @@ const apronStripes = {
 };
 
 const h2 = 'font-display text-[1.625rem] font-extrabold leading-tight tracking-[-0.015em] sm:text-3xl';
-const waLink =
-  'w-full border-0 bg-transparent px-1 text-lg text-seledri underline decoration-seledri/40 underline-offset-4 hover:bg-transparent sm:w-auto';
+// A real second button, as tall and wide as the pay button: as an underlined
+// link it was easy to miss, and a quarter of the 3 Dec buyer panel wanted to
+// ask before paying.
+const waButton = 'min-h-14 w-full text-lg sm:w-auto';
 
 interface PlainLandingBodyProps {
   course: Course;
@@ -90,7 +95,13 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
               <span className="ml-2">{plain.priceNote}</span>
             </p>
             <PayNowCta {...cta} className="mt-4 min-h-16 w-full text-lg sm:w-auto sm:text-xl" />
-            <WhatsAppAsk {...cta} label="Tanya Cece dulu lewat WhatsApp" className={`mt-3 ${waLink}`} />
+            <WhatsAppAsk {...cta} label="Tanya Cece dulu di WhatsApp" className={`mt-4 ${waButton}`} />
+            {plain.askNote && <p className="mt-2 text-lg leading-snug">{plain.askNote}</p>}
+            {plain.place && (
+              <p className="mt-2 max-w-[44ch] text-lg leading-snug">
+                <Cek text={plain.place} />
+              </p>
+            )}
             <OfferShortLines guarantee={copy.guarantee} bonus={bonus} className="mt-5 max-w-[44ch]" />
 
             {copy.heroTestimonial && (
@@ -115,6 +126,30 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
               ))}
             </ol>
             {copy.heroStepsHelp && <p className="mt-5 max-w-[44ch] text-lg leading-relaxed">{copy.heroStepsHelp}</p>}
+
+            {plain.tools && (
+              <div className="mt-9" data-tools>
+                <h2 className={h2}>{plain.tools.title}</h2>
+                <p className="mt-3 max-w-[44ch] text-xl font-bold leading-snug">{plain.tools.lead}</p>
+                <dl className="mt-4 max-w-[44ch] divide-y divide-steel-line border-y border-steel-line">
+                  {plain.tools.items.map((item) => (
+                    <div key={item.name} className="py-3 text-lg leading-snug">
+                      <dt className="font-bold">{item.name}</dt>
+                      <dd className="mt-1">
+                        <Cek text={item.answer} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-4 max-w-[44ch] text-lg leading-relaxed">{plain.tools.help}</p>
+                <WhatsAppAsk
+                  {...cta}
+                  label={plain.tools.askLabel}
+                  message={plain.tools.askMessage}
+                  className={`mt-4 ${waButton}`}
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -133,7 +168,28 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
             ))}
           </ul>
           {bonus && <BonusBox bonus={bonus} size="lg" className="mt-6" />}
-          {copy.guarantee && <GuaranteeBox guarantee={copy.guarantee} size="lg" className="mt-4" />}
+          {copy.guarantee && (
+            <GuaranteeBox
+              guarantee={copy.guarantee}
+              size="lg"
+              className="mt-4"
+              price={course.price}
+              payout={plain.guaranteePayout ? <Cek text={plain.guaranteePayout} /> : undefined}
+            />
+          )}
+          {plain.share && (
+            <div className="mt-8" data-share>
+              <h3 className="font-display text-xl font-extrabold leading-tight">{plain.share.title}</h3>
+              <ShareAsk
+                courseSlug={course.slug}
+                label={plain.share.label}
+                message={plain.share.message
+                  .replace('{price}', course.price)
+                  .replace('{url}', `${SITE_URL}/lp/${course.slug}`)}
+                className="mt-3"
+              />
+            </div>
+          )}
 
           {benefits.length > 0 && (
             <>
@@ -185,7 +241,8 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
             <span className="ml-2">{plain.priceNote}</span>
           </p>
           <PayNowCta {...cta} className="mt-4 min-h-16 w-full text-lg sm:w-auto sm:text-xl" />
-          <WhatsAppAsk {...cta} label="Tanya Cece dulu lewat WhatsApp" className={`mt-3 ${waLink}`} />
+          <WhatsAppAsk {...cta} label="Tanya Cece dulu di WhatsApp" className={`mt-4 ${waButton}`} />
+          {plain.askNote && <p className="mt-2 text-lg leading-snug">{plain.askNote}</p>}
         </div>
       </section>
 
