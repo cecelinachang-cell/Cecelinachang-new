@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import Image from 'next/image';
 import { Check, MessageCircle } from 'lucide-react';
 import type { Course } from '@/lib/courses';
@@ -16,22 +15,8 @@ import { LandingFooter } from './LandingFooter';
 import { PayNowCta } from './PayNowCta';
 import { ScrollDepthPing } from './ScrollDepthPing';
 import { StickyQuizBar } from './StickyQuizBar';
+import { Cek } from './Cek';
 import { WhatsAppAsk } from './WhatsAppAsk';
-
-/** Shows each "[CEK]" (text still waiting for the owner's answer) as a yellow marker. */
-function Cek({ text }: { text: string }) {
-  const parts = text.split('[CEK]');
-  return (
-    <>
-      {parts.map((part, i) => (
-        <Fragment key={i}>
-          {i > 0 && <mark className="rounded bg-mie px-1 font-bold text-kecap">[CEK]</mark>}
-          {part}
-        </Fragment>
-      ))}
-    </>
-  );
-}
 
 /** "799.000" or "Rp 799.000" → "Rp 799.000". */
 function rupiah(value: string): string {

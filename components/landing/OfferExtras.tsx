@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Gift, ShieldCheck } from 'lucide-react';
 import type { CourseBonus, CourseGuarantee } from '@/app/data/landing-pages';
 
@@ -9,19 +10,43 @@ export function GuaranteeBox({
   guarantee,
   size = 'md',
   className = '',
+  price,
+  payout,
 }: {
   guarantee: CourseGuarantee;
   size?: 'md' | 'lg';
   className?: string;
+  /** With `guarantee.steps`, shows the terms as numbered lines and names the amount. */
+  price?: string;
+  /** How the refund is paid, under the steps. */
+  payout?: ReactNode;
 }) {
   const text = size === 'lg' ? 'text-lg' : 'text-base';
+  const steps = price ? guarantee.steps : undefined;
   return (
     <div className={`rounded-2xl border-2 border-seledri/40 bg-seledri/5 p-4 sm:p-5 ${className}`} data-guarantee>
       <p className="flex items-center gap-2 font-display text-xl font-extrabold leading-tight text-kecap">
         <ShieldCheck className="h-6 w-6 shrink-0 text-seledri" strokeWidth={2.5} aria-hidden="true" />
         {guarantee.title}
       </p>
-      <p className={`mt-2 leading-relaxed text-kecap ${text}`}>{guarantee.body}</p>
+      {steps ? (
+        <ol className={`mt-3 space-y-3 text-kecap ${text}`}>
+          {steps.map((step, i) => (
+            <li key={step} className="flex gap-3 leading-snug">
+              <span
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-seledri font-display text-base font-extrabold text-white"
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              <span>{step.replace('{price}', price ?? '')}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className={`mt-2 leading-relaxed text-kecap ${text}`}>{guarantee.body}</p>
+      )}
+      {payout && <p className={`mt-3 leading-snug text-kecap ${text}`}>{payout}</p>}
     </div>
   );
 }

@@ -17,7 +17,9 @@ export type ConversionType =
   | 'offline_upsell_shown'
   | 'offline_lead'
   // Landing-page "ask first" WhatsApp button, which skips the quiz.
-  | 'whatsapp_direct';
+  | 'whatsapp_direct'
+  // Plain page: "ask your husband or child first" (components/landing/ShareAsk.tsx).
+  | 'share_family';
 
 export interface ConversionExtra {
   contentId?: string;
@@ -41,6 +43,7 @@ const PIXEL_EVENT_MAP: Partial<Record<ConversionType, PixelEvent>> = {
 // events never feed ad optimisation; they only appear in Events Manager.
 const PIXEL_CUSTOM_MAP: Partial<Record<ConversionType, string>> = {
   video_play: 'LP_VideoPlay',
+  share_family: 'LP_ShareFamily',
 };
 
 // Fires the ad pixels only. Conversions used to be written to the database
