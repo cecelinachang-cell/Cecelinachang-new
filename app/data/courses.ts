@@ -47,7 +47,7 @@ export const courses = [
     isSignature: false,
     title: "Kelas Go Hiong Roll (Rolade Daging)",
     description: "Sajikan hidangan istimewa dengan mudah. Pelajari rahasia menggulung Go Hiong Roll yang kulitnya renyah krispi namun daging di dalamnya tetap juicy. Lengkap dengan takaran racikan bumbu ngohiong otentik yang wangi.",
-    price: "Rp 199.000",
+    price: "Rp 299.000",
     students: 47,
     duration: "21 menit",
     modules: 0,

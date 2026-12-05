@@ -8,6 +8,8 @@
  */
 const PRICE_OVERRIDES: Record<string, string> = {
   'bakso-sapi-premium': 'Rp 599.000',
+  // 5 Dec 2026: the owner raised Go Hiong Roll from Rp 199.000.
+  'go-hiong-roll': 'Rp 299.000',
 };
 
 /** The course with its code-fixed price, if it has one. No struck price: it was never charged. */
