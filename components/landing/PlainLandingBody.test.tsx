@@ -36,6 +36,16 @@ describe('PlainLandingBody (arm C)', () => {
     expect(html).toContain('@gmail.com');
   });
 
+  it('explains the English payment form right after the steps, before the student quotes', () => {
+    const steps = html.indexOf('Cara daftar');
+    const guide = html.indexOf('Formulir bayarnya berbahasa Inggris');
+    const proof = html.indexOf('Kata murid yang sudah praktek');
+    expect(guide).toBeGreaterThan(steps);
+    expect(guide).toBeLessThan(proof);
+    expect(html).toContain('Select payment method');
+    expect(html).toContain('Buy Now');
+  });
+
   it('shows the FAQ answers without a tap, and the guarantee instead of "no refund"', () => {
     expect(html).not.toContain('<details');
     expect(html).toContain('Saya pemula, bisa ikut?');

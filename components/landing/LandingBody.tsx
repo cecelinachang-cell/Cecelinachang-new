@@ -21,6 +21,7 @@ import { CommitmentQuiz } from '@/components/landing/CommitmentQuiz';
 import { LandingFaq } from '@/components/landing/LandingFaq';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { StickyQuizBar } from '@/components/landing/StickyQuizBar';
+import { CheckoutReturnHelp } from '@/components/landing/CheckoutReturnHelp';
 import { PayNowCta } from '@/components/landing/PayNowCta';
 import { WhatsAppAsk } from '@/components/landing/WhatsAppAsk';
 import { StudentProof } from '@/components/landing/StudentProof';
@@ -201,6 +202,7 @@ export async function LandingBody({ slug, variantKey, arm: armProp }: { slug: st
       </div>
       <LandingFooter />
       <StickyQuizBar price={course.price} courseSlug={course.slug} courseTitle={course.title} />
+      <CheckoutReturnHelp price={course.price} courseSlug={course.slug} courseTitle={course.title} />
     </div>
   );
 }

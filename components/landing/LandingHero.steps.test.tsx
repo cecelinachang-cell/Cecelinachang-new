@@ -26,6 +26,13 @@ describe("LandingHero join steps", () => {
     expect(html).not.toContain("Old one-line next step");
   });
 
+  it("explains the English payment form with the steps, and not on pages without steps", () => {
+    const withSteps = renderToStaticMarkup(<LandingHero {...base} steps={["Bayar", "Tulis Gmail", "Link masuk"]} />);
+    expect(withSteps.indexOf("Formulir bayarnya berbahasa Inggris")).toBeGreaterThan(withSteps.indexOf("Link masuk"));
+    expect(withSteps).toContain("Buy Now");
+    expect(renderToStaticMarkup(<LandingHero {...base} />)).not.toContain("Formulir bayarnya berbahasa Inggris");
+  });
+
   it("keeps the one-liner when a page has no steps", () => {
     const html = renderToStaticMarkup(<LandingHero {...base} />);
     expect(html).toContain("Old one-line next step");

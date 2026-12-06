@@ -92,6 +92,13 @@
   }
 }
 
+/* The help card for visitors who come back from the checkout
+   (components/landing/CheckoutReturnHelp.tsx) rises from the bottom edge. */
+@keyframes checkout-help-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
 @keyframes chat-window-in {
   from { opacity: 0; transform: translateY(16px) scale(0.96); }
   to { opacity: 1; transform: translateY(0) scale(1); }

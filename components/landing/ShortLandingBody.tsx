@@ -16,6 +16,7 @@ import { LandingFooter } from './LandingFooter';
 import { PayNowCta } from './PayNowCta';
 import { ScrollDepthPing } from './ScrollDepthPing';
 import { StickyQuizBar } from './StickyQuizBar';
+import { CheckoutReturnHelp } from './CheckoutReturnHelp';
 import { WhatsAppAsk } from './WhatsAppAsk';
 
 /** Shows each "[CEK]" (text still waiting for the owner's answer) as a yellow marker. */
@@ -243,6 +244,7 @@ export function ShortLandingBody({ course, copy, hook, subhook, bundle }: ShortL
       </div>
       <LandingFooter />
       <StickyQuizBar {...cta} />
+      <CheckoutReturnHelp {...cta} />
     </div>
   );
 }
