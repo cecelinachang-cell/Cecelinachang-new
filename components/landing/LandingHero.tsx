@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { Marginalia } from '@/components/Marginalia';
+import { FormGuide } from './FormGuide';
 import { PayNowCta } from './PayNowCta';
 import { YouTubePreview } from './YouTubePreview';
 import { SelfHostedPreview, type PreviewVideo } from './SelfHostedPreview';
@@ -116,7 +117,8 @@ export function LandingHero({ hook, subhook, proofPoints, students, imageUrl, co
                   </li>
                 ))}
               </ol>
-              {stepsHelp && <p className="mt-3 text-lg leading-relaxed text-kecap/85">{stepsHelp}</p>}
+              <FormGuide className="mt-5" />
+              {stepsHelp && <p className="mt-4 text-lg leading-relaxed text-kecap/85">{stepsHelp}</p>}
             </div>
           ) : (
             <p className="mt-2 max-w-[42ch] text-base leading-relaxed text-kecap/70">{nextStep}</p>

@@ -6,6 +6,8 @@ import { POLICIES } from '@/lib/policies';
 import { parseIdr } from '@/lib/pixels';
 import { showStudents } from '@/lib/course-stats';
 import { ViewContentPing } from '@/components/ViewContentPing';
+import { CheckoutReturnHelp } from './CheckoutReturnHelp';
+import { FormGuide } from './FormGuide';
 import { LandingFooter } from './LandingFooter';
 import { LpArmTracker } from './LpArmTracker';
 import { PayNowCta } from './PayNowCta';
@@ -114,6 +116,7 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
                 </li>
               ))}
             </ol>
+            <FormGuide className="mt-6 max-w-[44ch]" />
             {copy.heroStepsHelp && <p className="mt-5 max-w-[44ch] text-lg leading-relaxed">{copy.heroStepsHelp}</p>}
           </div>
         </div>
@@ -191,6 +194,7 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
 
       <LandingFooter />
       <StickyQuizBar {...cta} />
+      <CheckoutReturnHelp {...cta} />
     </div>
   );
 }
