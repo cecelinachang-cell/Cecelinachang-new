@@ -6,6 +6,8 @@ export type PixelEvent =
   | 'PageView'
   | 'ViewContent'
   | 'InitiateCheckout'
+  // A payment code was made on our own order page (components/checkout).
+  | 'AddPaymentInfo'
   | 'Lead'
   | 'Contact'
   | 'AddToCart';
@@ -87,6 +89,44 @@ export function trackPixelEvent(event: PixelEvent, params: PixelParams = {}): vo
         currency,
       });
     }
+  } catch {
+    // Analytics must never break the page.
+  }
+}
+
+/**
+ * The Meta event id of a paid Lynk order. The Lynk webhook (Apps Script in
+ * Cece's Google account) sends every Purchase to the Conversions API with this
+ * same id, so Meta counts a browser and a server Purchase of one order once.
+ */
+export function lynkPurchaseEventId(orderId: string): string {
+  return `lynk_${orderId}`;
+}
+
+/**
+ * Browser Purchase for an order paid on our own order page (components/checkout).
+ * Lynk's webhook sends the server copy but, for orders made through the API,
+ * carries no ad click id; this browser copy does (the _fbc/_fbp cookies), and
+ * the shared event id keeps it from counting twice. Meta only. Never throws.
+ */
+export function trackPurchase(orderId: string, params: PixelParams = {}): void {
+  try {
+    if (typeof window === 'undefined') return;
+    if (process.env.NODE_ENV !== 'production') {
+      console.debug('[pixel] Purchase', orderId, params);
+    }
+    window.fbq?.(
+      'track',
+      'Purchase',
+      {
+        content_ids: params.contentId ? [params.contentId] : undefined,
+        content_name: params.contentName,
+        content_type: params.contentType,
+        value: params.value,
+        currency: params.currency || 'IDR',
+      },
+      { eventID: lynkPurchaseEventId(orderId) },
+    );
   } catch {
     // Analytics must never break the page.
   }

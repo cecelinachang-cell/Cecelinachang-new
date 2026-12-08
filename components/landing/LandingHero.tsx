@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { Marginalia } from '@/components/Marginalia';
 import { FormGuide } from './FormGuide';
+import { ownCheckoutSteps, usesOwnCheckout } from '@/lib/ownCheckout';
 import { PayNowCta } from './PayNowCta';
 import { YouTubePreview } from './YouTubePreview';
 import { SelfHostedPreview, type PreviewVideo } from './SelfHostedPreview';
@@ -105,7 +106,7 @@ export function LandingHero({ hook, subhook, proofPoints, students, imageUrl, co
             <div className="mt-5 max-w-[42ch]">
               <p className="font-display text-lg font-extrabold text-kecap">Cara daftar</p>
               <ol className="mt-2 space-y-2">
-                {steps.map((step, i) => (
+                {(usesOwnCheckout(courseSlug) ? ownCheckoutSteps(steps) : steps).map((step, i) => (
                   <li key={step} className="flex gap-3 text-[1.0625rem] leading-snug text-kecap">
                     <span
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sambal text-sm font-bold text-white"
@@ -117,7 +118,8 @@ export function LandingHero({ hook, subhook, proofPoints, students, imageUrl, co
                   </li>
                 ))}
               </ol>
-              <FormGuide className="mt-5" />
+              {/* Our own order page is in Indonesian, so there is nothing to translate. */}
+              {!usesOwnCheckout(courseSlug) && <FormGuide className="mt-5" />}
               {stepsHelp && <p className="mt-4 text-lg leading-relaxed text-kecap/85">{stepsHelp}</p>}
             </div>
           ) : (

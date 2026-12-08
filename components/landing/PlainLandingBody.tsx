@@ -3,6 +3,7 @@ import type { Course } from '@/lib/courses';
 import { activeBonus, type LandingCopy, type PlainCopy } from '@/app/data/landing-pages';
 import { BonusBox, GuaranteeBox, OfferShortLines } from './OfferExtras';
 import { POLICIES } from '@/lib/policies';
+import { ownCheckoutSteps, usesOwnCheckout } from '@/lib/ownCheckout';
 import { parseIdr } from '@/lib/pixels';
 import { showStudents } from '@/lib/course-stats';
 import { ViewContentPing } from '@/components/ViewContentPing';
@@ -104,7 +105,7 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
 
             <h2 className={`mt-9 ${h2}`}>Cara daftar</h2>
             <ol className="mt-4 max-w-[44ch] space-y-4">
-              {plain.steps.map((step, i) => (
+              {(usesOwnCheckout(course.slug) ? ownCheckoutSteps(plain.steps) : plain.steps).map((step, i) => (
                 <li key={step} className="flex gap-4 text-lg leading-relaxed">
                   <span
                     className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-kecap font-display text-lg font-extrabold text-white"
@@ -116,7 +117,8 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
                 </li>
               ))}
             </ol>
-            <FormGuide className="mt-6 max-w-[44ch]" />
+            {/* Our own order page is in Indonesian, so there is nothing to translate. */}
+            {!usesOwnCheckout(course.slug) && <FormGuide className="mt-6 max-w-[44ch]" />}
             {copy.heroStepsHelp && <p className="mt-5 max-w-[44ch] text-lg leading-relaxed">{copy.heroStepsHelp}</p>}
           </div>
         </div>

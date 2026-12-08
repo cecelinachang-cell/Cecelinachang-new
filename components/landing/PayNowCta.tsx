@@ -3,6 +3,7 @@
 import { Lock } from "lucide-react";
 import { trackConversion } from "@/lib/analytics";
 import { lynkCheckoutUrl, withAdTags } from "@/lib/lynk";
+import { ownCheckoutPath, usesOwnCheckout } from "@/lib/ownCheckout";
 import { parseIdr } from "@/lib/pixels";
 import { useAdSearch } from "@/lib/useAdSearch";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,10 @@ interface PayNowCtaProps {
  * form first. The Sept ad got ~960 page loads and 0 sales when every button
  * led to the quiz. Ad tags ride along (lib/lynk withAdTags) and the tap
  * reaches Meta as InitiateCheckout. Courses not on Lynk fall back to the form.
+ *
+ * For the classes in NEXT_PUBLIC_OWN_CHECKOUT_SLUGS the button opens our own
+ * order page instead (lib/ownCheckout.ts): same tap, same InitiateCheckout,
+ * and the ad tags stay in the browser (lib/adTags) rather than in the link.
  */
 export function PayNowCta({ courseSlug, courseTitle, price, label, className, variant = "primary", tabIndex }: PayNowCtaProps) {
   // Server render and hydration use the plain URL; the browser then adds the ad tags.
@@ -35,7 +40,7 @@ export function PayNowCta({ courseSlug, courseTitle, price, label, className, va
 
   return (
     <a
-      href={withAdTags(base, search)}
+      href={usesOwnCheckout(courseSlug) ? ownCheckoutPath(courseSlug) : withAdTags(base, search)}
       rel="noopener"
       tabIndex={tabIndex}
       onClick={() =>
