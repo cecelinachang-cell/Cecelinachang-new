@@ -17,6 +17,11 @@ const LYNK_CHECKOUT_IDS: Record<string, string> = {
   'lapis-legit': 'pk25xg58j5pw',
 };
 
+/** The Lynk product ("block") id of a course, or null if the course isn't on Lynk. */
+export function lynkBlockId(courseSlug: string): string | null {
+  return LYNK_CHECKOUT_IDS[courseSlug] ?? null;
+}
+
 /**
  * Lynk checkout URL for a course, tagged as website traffic, or null if the
  * course isn't on Lynk. `medium` says which page sent the buyer.
