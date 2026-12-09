@@ -124,6 +124,25 @@ export interface LandingCopy {
   guarantee?: CourseGuarantee;
   /** A bonus class with a real end date. Hidden automatically after `endsAt`. */
   bonus?: CourseBonus;
+  /** Extra promises shown with the guarantee (plain page). See CourseAssurance. */
+  assurances?: CourseAssurance[];
+}
+
+/**
+ * One more promise next to the guarantee: what the buyer can count on, in one
+ * line. `body` (full terms) also shows it as a box under "Yang kamu dapat" and
+ * in the refund answer. `endsAt` hides it after that time (a real date only).
+ */
+export interface CourseAssurance {
+  icon: 'phone' | 'clock' | 'calendar';
+  title: string;
+  short: string;
+  body?: string;
+  endsAt?: string;
+}
+
+export function activeAssurances(list: CourseAssurance[] | undefined, now: Date = new Date()): CourseAssurance[] {
+  return (list ?? []).filter((a) => !a.endsAt || new Date(a.endsAt).getTime() > now.getTime());
 }
 
 export interface CourseGuarantee {
@@ -401,6 +420,28 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       body: 'Praktikkan resepnya minimal 2 kali dalam 30 hari setelah beli, lalu kirim foto baksonya ke WhatsApp Cece. Cece bantu cek salahnya di mana. Kalau sudah dibantu dan baksonya masih belum kenyal, uang kelasnya Cece kembalikan penuh.',
       short: 'Praktik 2 kali dalam 30 hari, sudah dibantu Cece tapi baksonya belum kenyal? Uang kelas kembali penuh.',
     },
+    // Added 5 Dec 2026. Cece said no to a refund when the class cannot be
+    // opened, so the first line only promises her help (already a fact). She
+    // agreed to the 24-hour reply (told by the owner, 5 Dec). The third is her
+    // confirmed first live Q&A, Sunday 13 Dec 2026, 19.00 WIB.
+    assurances: [
+      {
+        icon: 'phone',
+        title: 'Dibantu sampai bisa dibuka.',
+        short: 'Bingung Gmail atau Google Drive? Chat WhatsApp Cece, Cece bantu sampai videonya bisa diputar di HP kamu.',
+      },
+      {
+        icon: 'clock',
+        title: 'Dibalas paling lama 1x24 jam.',
+        short: 'Kirim foto bakso pertamamu ke WhatsApp Cece, Cece kasih tahu salahnya di mana.',
+      },
+      {
+        icon: 'calendar',
+        title: 'Tanya jawab live pertama: Minggu 13 Desember, jam 19.00 WIB.',
+        short: 'Daftar sebelum itu, langsung bisa ikut tanya Cece.',
+        endsAt: '2026-12-13T19:00:00+07:00',
+      },
+    ],
     // The Go Hiong Roll bonus (until 14 Dec) was withdrawn on 2 Dec 2026 at the
     // owner's request: nothing is sold bundled. Orders paid before then keep it.
 

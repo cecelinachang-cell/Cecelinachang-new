@@ -1,5 +1,7 @@
-import { Gift, ShieldCheck } from 'lucide-react';
-import type { CourseBonus, CourseGuarantee } from '@/app/data/landing-pages';
+import { CalendarCheck, Clock, Gift, ShieldCheck, Smartphone } from 'lucide-react';
+import type { CourseAssurance, CourseBonus, CourseGuarantee } from '@/app/data/landing-pages';
+
+const ASSURANCE_ICONS = { phone: Smartphone, clock: Clock, calendar: CalendarCheck };
 
 /**
  * The guarantee and the dated bonus (LandingCopy.guarantee / .bonus), shown
@@ -51,13 +53,15 @@ export function BonusBox({
 export function OfferShortLines({
   guarantee,
   bonus,
+  assurances = [],
   className = '',
 }: {
   guarantee?: CourseGuarantee;
   bonus: CourseBonus | null;
+  assurances?: CourseAssurance[];
   className?: string;
 }) {
-  if (!guarantee && !bonus) return null;
+  if (!guarantee && !bonus && assurances.length === 0) return null;
   return (
     <ul className={`space-y-2 ${className}`}>
       {bonus && (
@@ -77,6 +81,17 @@ export function OfferShortLines({
           </span>
         </li>
       )}
+      {assurances.map((a) => {
+        const Icon = ASSURANCE_ICONS[a.icon];
+        return (
+          <li key={a.title} className="flex items-start gap-2.5 text-lg leading-snug text-kecap" data-assurance={a.icon}>
+            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-seledri" strokeWidth={2.5} aria-hidden="true" />
+            <span>
+              <strong>{a.title.replace(/([^.:])$/, '$1.')}</strong> {a.short}
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
