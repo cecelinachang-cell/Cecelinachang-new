@@ -104,7 +104,7 @@ export const courses = [
     isSignature: false,
     title: "Kelas Mocha & Pandan Sponge Cake",
     description: "Bernostalgia dengan kelezatan kue klasik favorit keluarga. Pelajari teknik memanggang sponge cake yang super lembut, anti-bantat, dan mengembang sempurna, dipadukan dengan wangi harum pandan asli dan aroma mocha yang khas.",
-    price: "Rp 299.000",
+    price: "Rp 399.000",
     students: 26,
     duration: "37 menit",
     modules: 0,
