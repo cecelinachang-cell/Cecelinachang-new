@@ -54,7 +54,7 @@ const MOCK_PRICES: Record<string, number> = {
   pq2gv02qpwv6: 299000,
   wx5m745vrwmo: 399000,
   v7xp2nxxjklm: 299000,
-  r89n5393k4v2: 299000,
+  r89n5393k4v2: 399000,
   '0erkqp3nekly': 399000,
   yrjo962jjj6j: 599000,
   pk25xg58j5pw: 699000,
