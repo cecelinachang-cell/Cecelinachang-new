@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A tiny stand-in for the two tables, answering the exact queries buyers.ts sends.
-type Order = { order_id: string; email: string; course_slug: string; paid: boolean; closed: boolean };
+type Order = { order_id: string; email: string; course_slug: string; paid: boolean; closed: boolean; sent: boolean; value: unknown; fbc: unknown };
 type Buyer = { email: string; course_slug: string; emailed: boolean };
 const db = { orders: [] as Order[], buyers: [] as Buyer[] };
 
@@ -9,9 +9,9 @@ function fakeSql(strings: TemplateStringsArray, ...values: unknown[]): Promise<R
   const q = strings.join('?').replace(/\s+/g, ' ').trim();
   const v = values as string[];
   const open = (o: Order) => !o.paid && !o.closed;
-  if (q.startsWith('create')) return Promise.resolve([]);
+  if (q.startsWith('create') || q.startsWith('alter') || q.startsWith('update own_orders set capi_sent_at = paid_at')) return Promise.resolve([]);
   if (q.startsWith('insert into own_orders')) {
-    if (!db.orders.some((o) => o.order_id === v[0])) db.orders.push({ order_id: v[0], email: v[1], course_slug: v[2], paid: false, closed: false });
+    if (!db.orders.some((o) => o.order_id === v[0])) db.orders.push({ order_id: v[0], email: v[1], course_slug: v[2], paid: false, closed: false, sent: false, value: v[3], fbc: v[4] });
     return Promise.resolve([]);
   }
   if (q.startsWith('update own_orders set paid_at')) {
@@ -51,6 +51,19 @@ function fakeSql(strings: TemplateStringsArray, ...values: unknown[]): Promise<R
     if (b) b.emailed = false;
     return Promise.resolve([]);
   }
+  if (q.startsWith('update own_orders set capi_sent_at = now()')) {
+    const o = db.orders.find((x) => x.order_id === v[0] && x.paid && !x.sent);
+    if (!o) return Promise.resolve([]);
+    o.sent = true;
+    return Promise.resolve([
+      { email: o.email, course_slug: o.course_slug, value: o.value, fbc: o.fbc, fbp: null, client_ip: null, user_agent: null, source_url: null, phone_hash: null, paid_at: new Date(0) },
+    ]);
+  }
+  if (q.startsWith('update own_orders set capi_sent_at = null')) {
+    const o = db.orders.find((x) => x.order_id === v[0]);
+    if (o) o.sent = false;
+    return Promise.resolve([]);
+  }
   throw new Error(`unexpected query: ${q}`);
 }
 
@@ -65,12 +78,24 @@ vi.mock('@/lib/lynkApi', () => ({
   },
 }));
 
+const capi = { configured: true, accept: true, sent: [] as { orderId: string; value: unknown; fbc: unknown }[] };
+vi.mock('@/lib/metaCapi', () => ({
+  isCapiConfigured: () => capi.configured,
+  sendPurchase: async (o: { orderId: string; value: unknown; fbc: unknown }) => {
+    if (capi.accept) capi.sent.push({ orderId: o.orderId, value: o.value, fbc: o.fbc });
+    return capi.accept;
+  },
+}));
+
 const buyers = await import('./buyers');
 
 beforeEach(() => {
   db.orders = [];
   db.buyers = [];
   lynk.clear();
+  capi.configured = true;
+  capi.accept = true;
+  capi.sent = [];
 });
 
 describe('buyer list', () => {
@@ -118,5 +143,29 @@ describe('buyer list', () => {
     expect(await buyers.claimReadyEmail('d@gmail.com', 'ogura-softcake')).toBe(false);
     await buyers.releaseReadyEmail('d@gmail.com', 'ogura-softcake');
     expect(await buyers.claimReadyEmail('d@gmail.com', 'ogura-softcake')).toBe(true);
+  });
+
+  it('sends one Purchase to Meta when an order is paid, with the click data from the order page', async () => {
+    const click = { fbc: 'fb.1.1797000000000.abc', fbp: null, ip: null, userAgent: null, sourceUrl: null, phoneHash: null };
+    await buyers.recordOrder('p1', 'e@gmail.com', 'bakso-sapi-premium', { value: 599000, click });
+    expect(capi.sent).toEqual([]);
+    await buyers.grantPaidOrder('p1');
+    await buyers.grantPaidOrder('p1');
+    expect(capi.sent).toEqual([{ orderId: 'p1', value: 599000, fbc: 'fb.1.1797000000000.abc' }]);
+  });
+
+  it('tries the Purchase again on the next check when Meta refuses it, and sends nothing without a token', async () => {
+    await buyers.recordOrder('p2', 'f@gmail.com', 'otak-otak', { value: 499000 });
+    capi.accept = false;
+    await buyers.grantPaidOrder('p2');
+    expect(capi.sent).toEqual([]);
+    capi.accept = true;
+    await buyers.grantPaidOrder('p2');
+    expect(capi.sent.map((x) => x.orderId)).toEqual(['p2']);
+
+    capi.configured = false;
+    await buyers.recordOrder('p3', 'g@gmail.com', 'otak-otak');
+    await buyers.grantPaidOrder('p3');
+    expect(capi.sent.map((x) => x.orderId)).toEqual(['p2']);
   });
 });

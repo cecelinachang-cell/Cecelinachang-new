@@ -6,6 +6,7 @@ import { getClientIp, isRateLimited } from '@/lib/rate-limit';
 import { sealOrderPass } from '@/lib/members/token';
 import { isBuyerListConfigured, recordOrder } from '@/lib/members/buyers';
 import { grantAndWelcome, siteOrigin } from '@/lib/members/welcome';
+import { clickDataFrom } from '@/lib/metaCapi';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -18,8 +19,9 @@ export const maxDuration = 60;
  * pay it. The price is never read from the request: Lynk sets it.
  *
  * The order, with the buyer's details, lives in the Lynk account. Our side
- * keeps only the order id, email and class (lib/members/buyers.ts), so the
- * payment can open the class on the website.
+ * keeps the order id, email and class (lib/members/buyers.ts), so the
+ * payment can open the class on the website, plus what Meta needs to credit
+ * the sale to its ad (ad click cookies, IP, browser, hashed phone).
  */
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
@@ -57,7 +59,9 @@ export async function POST(req: NextRequest) {
   // can add them by hand.
   if (isBuyerListConfigured()) {
     try {
-      await recordOrder(result.order.orderId, input.email, input.courseSlug);
+      // What Meta needs to credit the sale to the ad it came from (lib/metaCapi.ts).
+      const click = clickDataFrom(req, input.phone, req.headers.get('referer'));
+      await recordOrder(result.order.orderId, input.email, input.courseSlug, { value: result.goods, click });
       if (result.order.status === 'PAID') await grantAndWelcome(result.order.orderId, siteOrigin(req));
     } catch (err) {
       console.error('Buyer list: could not record an order:', err instanceof Error ? err.message : err);
