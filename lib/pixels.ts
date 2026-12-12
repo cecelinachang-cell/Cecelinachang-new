@@ -136,13 +136,17 @@ export function trackPurchase(orderId: string, params: PixelParams = {}): void {
  * Meta custom event (fbq trackCustom), for funnel diagnostics such as scroll
  * depth. Meta only: TikTok has no matching report. Never throws.
  */
-export function trackPixelCustom(name: string, params: { contentId?: string } = {}): void {
+export function trackPixelCustom(name: string, params: { contentId?: string; moment?: string } = {}): void {
   try {
     if (typeof window === 'undefined') return;
     if (process.env.NODE_ENV !== 'production') {
       console.debug('[pixel custom]', name, params);
     }
-    window.fbq?.('trackCustom', name, params.contentId ? { content_ids: [params.contentId] } : {});
+    window.fbq?.('trackCustom', name, {
+      ...(params.contentId ? { content_ids: [params.contentId] } : {}),
+      // Which moment opened the offer sheet (components/home/OfferPopup.tsx).
+      ...(params.moment ? { moment: params.moment } : {}),
+    });
   } catch {
     // Analytics must never break the page.
   }
