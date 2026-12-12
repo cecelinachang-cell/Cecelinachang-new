@@ -1,38 +1,40 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Hourglass, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Check, Hourglass, MessageCircle, X } from 'lucide-react';
 import type { OfferPopupData } from '@/lib/offer-popup';
 import { trackPixelCustom } from '@/lib/pixels';
 
 /**
- * Higgsfield-style offer sheet: a "limited time" tag with a live countdown,
- * a large headline, one line of proof, then the offers. Data and the rules
- * it keeps (real deadline, real prices) are in lib/offer-popup.ts.
+ * The Bakso offer sheet: a "limited time" tag with a live countdown to the
+ * next live Q&A, a large headline, one line of proof, then the offer. Data
+ * and the rules it keeps (real deadline, real prices) are in
+ * lib/offer-popup.ts.
+ *
+ * Owner, 12 Dec 2026: never on arrival. It opens only when a buyer looks like
+ * giving up:
+ * - the Bakso page the ads open (OfferPopup): the visitor looks like leaving;
+ * - our order page (useOfferSheet, from OwnCheckout): "Kembali", a long wait
+ *   on the form or on the payment code, or a payment code that ran out.
  *
  * Written for buyers 40-65 on a phone, who dislike pop-ups (elder research,
- * 11 Dec 2026), so it is gentle: it opens at most once per visit, never
- * again for 3 days after "Nanti saja", never after the deadline, and closes
- * with a large button, the Escape key or a tap outside.
+ * 11 Dec 2026), so it is gentle: each moment opens it at most once per visit,
+ * and it closes with a large button, the Escape key or a tap outside.
  *
- * When it opens (`when`):
- * - 'browse' (home): after 15 seconds, halfway down the page, or when the
- *   visitor looks like leaving.
- * - 'leaving' (the Bakso offer page, owner 12 Dec 2026): only when the
- *   visitor looks like leaving, so it never interrupts someone still reading.
- *
- * "Looks like leaving" (see watchLeaving): on a computer, the mouse heads out
- * of the top of the window, toward the tabs or the close button; on a phone,
- * a fast swipe back up after reading some of the page. The Back button is
- * never taken over: Chrome penalises sites that do, and it traps the visitor.
+ * The browser's own Back button is never taken over: Meta and Google treat
+ * that as trapping the visitor, which can get the ads or the site penalised.
  *
  * `?penawaran=1` in the address opens it at once (for checking).
  */
-const WAIT_MS = 15_000;
+
 /** Leaving signs count only after this long on the page, so a twitch on arrival never opens it. */
 const ARM_MS = 5_000;
+/** After "Nanti saja" on the class page, it stays closed for 3 days. */
 const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** What made the sheet open; sent with the pixel event to see which moments bring buyers back. */
+export type OfferMoment = 'leaving' | 'back' | 'form-wait' | 'pay-wait' | 'expired';
 
 function closedKey(id: string) {
   return `cece_offer_closed_${id}`;
@@ -45,6 +47,22 @@ function recentlyClosed(id: string): boolean {
   } catch {
     return false;
   }
+}
+
+/** True the first time `key` is asked for in this visit (tab), false after. */
+function firstThisVisit(key: string): boolean {
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, '1');
+  } catch {
+    // Private mode: no memory, so it may open once per page load.
+  }
+  return true;
+}
+
+/** `?penawaran=1`: open the sheet at once, for checking. */
+export function wantsPreview(): boolean {
+  return new URLSearchParams(window.location.search).get('penawaran') === '1';
 }
 
 /**
@@ -111,89 +129,49 @@ function Countdown({ endsAt }: { endsAt: string }) {
   );
 }
 
-export function OfferPopup({ offer, when = 'browse' }: { offer: OfferPopupData | null; when?: 'browse' | 'leaving' }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  // The countdown renders only while open, so server and browser HTML match.
-  const [isOpen, setIsOpen] = useState(false);
+/** How the sheet reads and what its buttons do, per page and moment. */
+export interface SheetWording {
+  /** Three lines; the middle one is in yellow. */
+  heading: [string, string, string];
+  /**
+   * The main green button. With `stay` it closes the sheet and keeps the buyer
+   * where they are (then runs `stay` when it is a function); without, it opens the class.
+   */
+  action: { label: string; stay?: true | (() => void) };
+  /** The quiet link at the bottom: "Nanti saja" (closes) unless a way out is given here. */
+  leave?: { label: string; href: string };
+  /** WhatsApp help, for a buyer stuck on the payment. */
+  helpHref?: string;
+  /** Show the second class (Lapis Legit). Off on the order page: one class at a time there. */
+  showSecond?: boolean;
+}
 
-  const open = useCallback(() => {
-    const d = ref.current;
-    if (!d || d.open || !offer) return;
-    if (new Date(offer.endsAt).getTime() <= Date.now()) return;
-    d.showModal();
-    setIsOpen(true);
-    trackPixelCustom('OfferPopupShown', { contentId: offer.main.slug });
-  }, [offer]);
+interface SheetProps {
+  offer: OfferPopupData;
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  isOpen: boolean;
+  onClosed: () => void;
+  onDismiss: () => void;
+  wording: SheetWording;
+  moment: OfferMoment;
+}
 
-  const close = useCallback(() => {
-    if (offer) {
-      try {
-        localStorage.setItem(closedKey(offer.id), String(Date.now()));
-      } catch {
-        // Private mode: it just may open again next visit.
-      }
-    }
-    ref.current?.close();
-  }, [offer]);
-
-  useEffect(() => {
-    if (!offer) return;
-    if (new Date(offer.endsAt).getTime() <= Date.now()) return;
-    if (new URLSearchParams(window.location.search).get('penawaran') === '1') {
-      const t = setTimeout(open, 0);
-      return () => clearTimeout(t);
-    }
-    if (recentlyClosed(offer.id)) return;
-    try {
-      if (sessionStorage.getItem(closedKey(offer.id))) return;
-    } catch {
-      // ignore
-    }
-
-    let fired = false;
-    const stops: (() => void)[] = [];
-    const cleanup = () => stops.forEach((stop) => stop());
-    const fire = () => {
-      if (fired) return;
-      fired = true;
-      cleanup();
-      try {
-        // Once per visit: marked only when it actually opens.
-        sessionStorage.setItem(closedKey(offer.id), '1');
-      } catch {
-        // ignore
-      }
-      open();
-    };
-
-    if (when === 'browse') {
-      const onScroll = () => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        if (max > 0 && window.scrollY / max >= 0.5) fire();
-      };
-      const timer = setTimeout(fire, WAIT_MS);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      stops.push(() => clearTimeout(timer), () => window.removeEventListener('scroll', onScroll));
-    }
-    const arm = setTimeout(() => stops.push(watchLeaving(fire)), ARM_MS);
-    stops.push(() => clearTimeout(arm));
-    return cleanup;
-  }, [offer, open, when]);
-
-  if (!offer) return null;
+function OfferSheet({ offer, dialogRef, isOpen, onClosed, onDismiss, wording, moment }: SheetProps) {
   const { main, second } = offer;
+  const { heading, action, leave, helpHref, showSecond } = wording;
+  const click = () => trackPixelCustom('OfferPopupClick', { contentId: main.slug, moment });
 
   return (
     <dialog
-      ref={ref}
+      ref={dialogRef}
       aria-labelledby="penawaran-judul"
-      onClose={() => setIsOpen(false)}
+      onClose={onClosed}
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        onDismiss();
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) close();
+        if (e.target === e.currentTarget) onDismiss();
       }}
       className="offer-sheet m-0 h-full max-h-none w-full max-w-none overflow-y-auto bg-ink p-0 text-paper sm:m-auto sm:h-auto sm:max-h-[92vh] sm:max-w-lg sm:rounded-[18px] sm:border-[3px] sm:border-paper"
     >
@@ -203,7 +181,7 @@ export function OfferPopup({ offer, when = 'browse' }: { offer: OfferPopupData |
         <div className="relative flex justify-end">
           <button
             type="button"
-            onClick={close}
+            onClick={onDismiss}
             className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-paper/70 px-4 text-lg font-bold text-paper hover:bg-paper/10"
           >
             <X className="h-6 w-6" strokeWidth={2.75} aria-hidden="true" />
@@ -226,9 +204,9 @@ export function OfferPopup({ offer, when = 'browse' }: { offer: OfferPopupData |
           id="penawaran-judul"
           className="relative mt-6 text-center text-[2.125rem] font-extrabold uppercase leading-[1.05] tracking-[-0.01em] text-balance sm:text-[2.75rem]"
         >
-          Daftar kelas bakso,
-          <span className="block text-mie">ikut tanya jawab live</span>
-          bareng Cece
+          {heading[0]}
+          <span className="block text-mie">{heading[1]}</span>
+          {heading[2]}
         </h2>
         <p className="relative mx-auto mt-4 max-w-[34ch] text-center text-xl leading-relaxed text-[#DCE4EE]">
           {offer.whenText}. Murid yang daftar sebelum itu langsung bisa tanya Cece.
@@ -250,16 +228,38 @@ export function OfferPopup({ offer, when = 'browse' }: { offer: OfferPopupData |
               </li>
             ))}
           </ul>
-          <Link
-            href={main.href}
-            onClick={() => trackPixelCustom('OfferPopupClick', { contentId: main.slug })}
-            className="btn-primary mt-5 w-full"
-          >
-            Daftar Kelas Bakso
-          </Link>
+          {action.stay ? (
+            <button
+              type="button"
+              onClick={() => {
+                click();
+                dialogRef.current?.close();
+                if (typeof action.stay === 'function') action.stay();
+              }}
+              className="btn-primary mt-5 w-full"
+            >
+              {action.label}
+            </button>
+          ) : (
+            <Link href={main.href} onClick={click} className="btn-primary mt-5 w-full">
+              {action.label}
+            </Link>
+          )}
         </section>
 
-        {second && (
+        {helpHref && (
+          <a
+            href={helpHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative mt-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-[12px] border-[3px] border-paper px-5 text-xl font-bold text-paper hover:bg-paper/10"
+          >
+            <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+            Bingung bayarnya? Tanya Cece
+          </a>
+        )}
+
+        {showSecond && second && (
           <section aria-label={second.title} className="relative mt-4 rounded-[14px] border-[3px] border-paper/80 p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <h3 className="text-xl font-extrabold leading-tight">{second.title}</h3>
@@ -274,7 +274,7 @@ export function OfferPopup({ offer, when = 'browse' }: { offer: OfferPopupData |
             </p>
             <Link
               href={second.href}
-              onClick={() => trackPixelCustom('OfferPopupClick', { contentId: second.slug })}
+              onClick={() => trackPixelCustom('OfferPopupClick', { contentId: second.slug, moment })}
               className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-[12px] border-[3px] border-paper px-5 text-xl font-bold text-paper hover:bg-paper/10"
             >
               Lihat Kelas Lapis Legit
@@ -283,11 +283,114 @@ export function OfferPopup({ offer, when = 'browse' }: { offer: OfferPopupData |
         )}
 
         <div className="relative mt-6 text-center">
-          <button type="button" onClick={close} className="min-h-12 px-4 text-lg font-bold text-[#DCE4EE] underline underline-offset-4">
-            Nanti saja
-          </button>
+          {leave ? (
+            <a href={leave.href} className="inline-flex min-h-12 items-center px-4 text-lg font-bold text-[#DCE4EE] underline underline-offset-4">
+              {leave.label}
+            </a>
+          ) : (
+            <button type="button" onClick={onDismiss} className="min-h-12 px-4 text-lg font-bold text-[#DCE4EE] underline underline-offset-4">
+              Nanti saja
+            </button>
+          )}
         </div>
       </div>
     </dialog>
   );
+}
+
+/**
+ * The sheet plus `show(moment)` to open it. Each moment opens it at most once
+ * per visit (`place` keeps the class page and the order page apart). `sheet`
+ * is null when there is no offer (no real deadline ahead).
+ */
+export function useOfferSheet(
+  offer: OfferPopupData | null,
+  place: 'kelas' | 'daftar',
+  wordingFor: (moment: OfferMoment) => SheetWording,
+  onDismissed?: () => void,
+): { sheet: ReactNode; show: (moment: OfferMoment, opts?: { force?: boolean }) => boolean; hide: () => void } {
+  const ref = useRef<HTMLDialogElement>(null);
+  // The countdown renders only while open, so server and browser HTML match.
+  const [isOpen, setIsOpen] = useState(false);
+  const [moment, setMoment] = useState<OfferMoment>('leaving');
+
+  const show = useCallback(
+    (next: OfferMoment, opts?: { force?: boolean }) => {
+      const d = ref.current;
+      if (!d || d.open || !offer) return false;
+      if (new Date(offer.endsAt).getTime() <= Date.now()) return false;
+      if (!opts?.force && !firstThisVisit(`cece_offer_${offer.id}_${place}_${next}`)) return false;
+      setMoment(next);
+      d.showModal();
+      setIsOpen(true);
+      trackPixelCustom('OfferPopupShown', { contentId: offer.main.slug, moment: next });
+      return true;
+    },
+    [offer, place],
+  );
+
+  const hide = useCallback(() => ref.current?.close(), []);
+
+  const dismiss = useCallback(() => {
+    ref.current?.close();
+    onDismissed?.();
+  }, [onDismissed]);
+
+  const sheet = offer ? (
+    <OfferSheet
+      offer={offer}
+      dialogRef={ref}
+      isOpen={isOpen}
+      onClosed={() => setIsOpen(false)}
+      onDismiss={dismiss}
+      wording={wordingFor(moment)}
+      moment={moment}
+    />
+  ) : null;
+
+  return { sheet, show, hide };
+}
+
+const PAGE_WORDING: SheetWording = {
+  heading: ['Daftar kelas bakso,', 'ikut tanya jawab live', 'bareng Cece'],
+  action: { label: 'Daftar Kelas Bakso' },
+  showSecond: true,
+};
+const pageWording = () => PAGE_WORDING;
+
+/** The Bakso page the ads open: the sheet appears only when the visitor looks like leaving. */
+export function OfferPopup({ offer }: { offer: OfferPopupData | null }) {
+  const snooze = useCallback(() => {
+    if (!offer) return;
+    try {
+      localStorage.setItem(closedKey(offer.id), String(Date.now()));
+    } catch {
+      // Private mode: it just may open again next visit.
+    }
+  }, [offer]);
+  const { sheet, show } = useOfferSheet(offer, 'kelas', pageWording, snooze);
+
+  useEffect(() => {
+    if (!offer) return;
+    if (new Date(offer.endsAt).getTime() <= Date.now()) return;
+    if (wantsPreview()) {
+      const t = setTimeout(() => show('leaving', { force: true }), 0);
+      return () => clearTimeout(t);
+    }
+    if (recentlyClosed(offer.id)) return;
+
+    let stop = () => {};
+    const arm = setTimeout(() => {
+      stop = watchLeaving(() => {
+        stop();
+        show('leaving');
+      });
+    }, ARM_MS);
+    return () => {
+      clearTimeout(arm);
+      stop();
+    };
+  }, [offer, show]);
+
+  return sheet;
 }

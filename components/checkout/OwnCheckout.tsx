@@ -27,6 +27,8 @@ import { lynkPurchaseEventId, parseIdr, trackPixelCustom, trackPixelEvent, track
 import { useAdSearch } from "@/lib/useAdSearch";
 import { cn } from "@/lib/utils";
 import { isInAppBrowser } from "@/lib/inAppBrowser";
+import { useOfferSheet, wantsPreview, type OfferMoment, type SheetWording } from "@/components/home/OfferPopup";
+import type { OfferPopupData } from "@/lib/offer-popup";
 
 interface OwnCheckoutProps {
   courseSlug: string;
@@ -42,7 +44,18 @@ interface OwnCheckoutProps {
   lynkUrl: string | null;
   /** "Kelas Saya", when this class already plays on the site (lib/members/ready.ts). */
   watchHref?: string;
+  /** The Bakso offer (lib/offer-popup.ts), shown when the buyer looks like giving up; null for other classes. */
+  offer?: OfferPopupData | null;
 }
+
+/** A buyer on the form this long (visible time) without pressing "Lanjut bayar" gets the offer once. */
+const FORM_WAIT_MS = 2 * 60 * 1000;
+/** A payment code still unpaid after this long (visible time) gets the offer once, with WhatsApp help. */
+const PAY_WAIT_MS = 3 * 60 * 1000;
+/** Never while the buyer is typing: this long since the last key. */
+const QUIET_MS = 30 * 1000;
+/** Back from the bank app: let the page check the payment first. */
+const SETTLE_MS = 8 * 1000;
 
 type Options =
   | { state: "loading" }
@@ -135,7 +148,7 @@ const GROUPS: { group: PayGroup; title: string; hint: string }[] = [
  * made, OC_Paid / OC_Expired / OC_Fallback for the ways it can end. The
  * Purchase itself still comes from the Lynk webhook, so it is not sent here.
  */
-export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guaranteeLine, backHref, lynkUrl, watchHref }: OwnCheckoutProps) {
+export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guaranteeLine, backHref, lynkUrl, watchHref, offer = null }: OwnCheckoutProps) {
   const [options, setOptions] = useState<Options>({ state: "loading" });
   const [phase, setPhase] = useState<Phase>("form");
   const [order, setOrder] = useState<PayOrder | null>(null);
@@ -429,6 +442,68 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
     goTo("form");
   }
 
+  // The offer, when the buyer looks like giving up (owner, 12 Dec 2026).
+  const helpHref = waLink(orderHelpMessage(courseTitle, price));
+  const offerSheet = useOfferSheet(offer, "daftar", (m: OfferMoment): SheetWording => {
+    if (m === "expired") return { ...EXPIRED_WORDING, action: { label: "Buat kode baru", stay: startOver }, helpHref };
+    if (m === "pay-wait") return { ...PAY_WORDING, action: { label: "Lanjut bayar", stay: true }, helpHref };
+    return {
+      ...FORM_WORDING,
+      action: { label: "Lanjut daftar", stay: true },
+      leave: m === "back" ? { label: "Tetap kembali ke halaman kelas", href: backHref } : undefined,
+    };
+  });
+  const showOffer = offerSheet.show;
+  const hideOffer = offerSheet.hide;
+
+  // Moments that open it: a long quiet wait on the form or on the payment code
+  // (time counted only while the page is on screen), and a code that ran out.
+  useEffect(() => {
+    if (!offer) return;
+    if (wantsPreview()) {
+      const t = setTimeout(() => showOffer(phase === "pay" ? "pay-wait" : phase === "expired" ? "expired" : "form-wait", { force: true }), 300);
+      return () => clearTimeout(t);
+    }
+    if (phase === "paid") {
+      hideOffer();
+      return;
+    }
+    if (phase === "expired") {
+      showOffer("expired");
+      return;
+    }
+    const need = phase === "pay" ? PAY_WAIT_MS : FORM_WAIT_MS;
+    const moment: OfferMoment = phase === "pay" ? "pay-wait" : "form-wait";
+    let seen = 0;
+    let last = Date.now();
+    let lastKey = 0;
+    let shownAt = document.visibilityState === "visible" ? Date.now() : 0;
+    const onKey = () => {
+      lastKey = Date.now();
+    };
+    const onVisibility = () => {
+      shownAt = document.visibilityState === "visible" ? Date.now() : 0;
+    };
+    const tick = setInterval(() => {
+      const now = Date.now();
+      if (document.visibilityState === "visible") seen += now - last;
+      last = now;
+      const quiet = now - lastKey >= QUIET_MS;
+      const settled = shownAt > 0 && now - shownAt >= SETTLE_MS;
+      if (seen >= need && quiet && settled && !busy) {
+        clearInterval(tick);
+        showOffer(moment);
+      }
+    }, 2000);
+    document.addEventListener("input", onKey, true);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(tick);
+      document.removeEventListener("input", onKey, true);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [offer, phase, busy, showOffer, hideOffer]);
+
   const help = (
     <a
       href={waLink(orderHelpMessage(courseTitle, price))}
@@ -443,6 +518,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
 
   return (
     <div data-own-checkout className="min-h-screen pb-16">
+      {offerSheet.sheet}
       {/* The page is enclosed (no site menu), so it carries Cece's face and name itself. */}
       <div className="bg-ink px-4 pb-6 pt-3 text-white sm:px-6 sm:pb-8 sm:pt-5">
         <div className="mx-auto max-w-xl">
@@ -462,7 +538,14 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
             />
           </div>
           {phase === "form" && (
-            <a href={backHref} className="-ml-1 mt-3 inline-flex min-h-12 items-center gap-1 text-lg font-bold text-white underline decoration-2 underline-offset-[0.2em]">
+            <a
+              href={backHref}
+              onClick={(e) => {
+                // First "Kembali" of the visit: the offer, with a link that still goes back.
+                if (showOffer("back")) e.preventDefault();
+              }}
+              className="-ml-1 mt-3 inline-flex min-h-12 items-center gap-1 text-lg font-bold text-white underline decoration-2 underline-offset-[0.2em]"
+            >
               <ChevronLeft className="h-6 w-6" aria-hidden="true" />
               Kembali ke halaman kelas
             </a>
@@ -1356,3 +1439,13 @@ function PayScreen({ order, courseSlug, courseTitle, onPaid, onExpired, onChange
     </div>
   );
 }
+
+const FORM_WORDING: Omit<SheetWording, "action"> = {
+  heading: ["Tinggal sedikit lagi,", "ikut tanya jawab live", "bareng Cece"],
+};
+const PAY_WORDING: Omit<SheetWording, "action"> = {
+  heading: ["Selesaikan bayarnya,", "ikut tanya jawab live", "bareng Cece"],
+};
+const EXPIRED_WORDING: Omit<SheetWording, "action"> = {
+  heading: ["Kodenya habis, tapi", "masih bisa ikut", "tanya jawab live"],
+};

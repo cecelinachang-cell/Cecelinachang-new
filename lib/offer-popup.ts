@@ -4,7 +4,9 @@ import { ownCheckoutPath, usesOwnCheckout } from '@/lib/ownCheckout';
 import { parseIdr } from '@/lib/pixels';
 
 /**
- * The offer pop-up on the home page (components/home/OfferPopup.tsx),
+ * The Bakso offer sheet (components/home/OfferPopup.tsx): on the Bakso page
+ * when a visitor looks like leaving, and on its order page when a buyer looks
+ * like giving up (never on the home page, owner 12 Dec 2026),
  * modelled on Higgsfield's pricing pop-up: a "limited time" tag with a live
  * countdown, a large headline, one line of proof, and the offers with their
  * real prices.

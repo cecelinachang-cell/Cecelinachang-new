@@ -68,7 +68,7 @@ export default async function KursusDetailPage({ params }: { params: Promise<{ s
     <>
       {structuredData && <JsonLd data={structuredData} />}
       <ClassPage course={course} others={others} />
-      {showOffer && <OfferPopup offer={offer} when="leaving" />}
+      {showOffer && <OfferPopup offer={offer} />}
     </>
   );
 }

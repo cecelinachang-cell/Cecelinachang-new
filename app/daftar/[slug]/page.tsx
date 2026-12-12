@@ -5,6 +5,7 @@ import { OwnCheckout } from '@/components/checkout/OwnCheckout';
 import { getCourseBySlug } from '@/lib/courses';
 import { lynkBlockId, lynkCheckoutUrl } from '@/lib/lynk';
 import { watchOnSiteHref } from '@/lib/members/ready';
+import { buildOfferPopup } from '@/lib/offer-popup';
 
 export const revalidate = 60;
 
@@ -43,6 +44,8 @@ export default async function OrderPage({ params }: { params: Promise<{ slug: st
       backHref={copy ? `/lp/${course.slug}` : `/kursus/${course.slug}`}
       lynkUrl={lynkCheckoutUrl(course.slug, 'landing_page')}
       watchHref={watchOnSiteHref(course.slug)}
+      // Only the Bakso order page has an offer (lib/offer-popup.ts returns null for others).
+      offer={buildOfferPopup([course])}
     />
   );
 }
