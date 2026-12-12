@@ -78,6 +78,27 @@ export const classVideos: Record<string, ClassVideo[]> = {
       ],
     },
   ],
+  'ogura-softcake': [
+    {
+      title: "Kelas Ogura Softcake (3 Varian)",
+      playbackId: '01QfnAiaekKzLKAXRv4G01SKBRv01iOwpbJLOweR6KKCYE',
+      captions: 'ogura-softcake',
+      chapters: [
+        { startTime: 0.0, title: "Pembuka" },
+        { startTime: 66.0, title: "Langkah 1 · Bahan-bahan" },
+        { startTime: 221.0, title: "Langkah 2 · Kocok meringue" },
+        { startTime: 342.0, title: "Langkah 3 · Adonan kuning telur" },
+        { startTime: 397.0, title: "Langkah 4 · Saring adonan & durian" },
+        { startTime: 533.0, title: "Langkah 5 · Campur meringue ke adonan" },
+        { startTime: 626.0, title: "Langkah 6 · Siapkan oven" },
+        { startTime: 665.0, title: "Langkah 7 · Tuang ke loyang" },
+        { startTime: 787.0, title: "Langkah 8 · Panggang au bain marie" },
+        { startTime: 842.0, title: "Langkah 9 · 10 menit terakhir di rak atas" },
+        { startTime: 970.0, title: "Langkah 10 · Keluarkan dari loyang" },
+        { startTime: 1125.0, title: "Penutup" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */
