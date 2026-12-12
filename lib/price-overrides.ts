@@ -12,7 +12,7 @@ const PRICE_OVERRIDES: Record<string, string> = {
   'go-hiong-roll': 'Rp 299.000',
   // 11 Dec 2026: the owner raised Mocha & Pandan Sponge Cake from Rp 299.000.
   'mocha-pandan-sponge': 'Rp 399.000',
-  // 12 Dec 2026: the owner raised Otak-Otak from Rp 399.000. Lynk must charge the same.
+  // 12 Dec 2026: the owner raised Otak-Otak from Rp 399.000 (Lynk charges it since 12 Dec).
   'otak-otak': 'Rp 499.000',
 };
 
