@@ -13,7 +13,9 @@ export const maxDuration = 60;
  * runs the same check for that buyer at once, so nobody has to wait for this.
  */
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  const secret = process.env.CRON_SECRET;
+  // Without a secret set, "Bearer undefined" must not pass.
+  if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
   if (!isBuyerListConfigured()) return NextResponse.json({ ok: true, skipped: 'no database' });
