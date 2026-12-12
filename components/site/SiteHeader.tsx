@@ -8,8 +8,9 @@ import { waLink } from '@/lib/links';
 import { trackConversion } from '@/lib/analytics';
 
 /**
- * The shop sign at the top of every page: Cece's real face, her name, and
- * four menu words that are always visible. Older visitors find visible
+ * The shop sign at the top of every page: "Cece Lina Chang Kitchen", the
+ * name on her product stickers (owner's pick, 12 Dec 2026), her real face,
+ * and four menu words that are always visible. Older visitors find visible
  * menus far more often than ones hidden behind a menu icon (NN/g), and the
  * WhatsApp line sits in the menu so help is one tap away on every page.
  * Not sticky: on a phone a fixed bar takes a fifth of the screen.
@@ -31,21 +32,21 @@ export function SiteHeader({ showMembers = true }: { showMembers?: boolean }) {
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-3 py-2.5 no-underline sm:py-4"
-          aria-label="Cece Lina Chang, ke halaman utama"
+          className="flex items-center justify-between gap-3 py-3 no-underline sm:py-4"
+          aria-label="Cece Lina Chang Kitchen, ke halaman utama"
         >
+          <span className="min-w-0 leading-none">
+            <span className="block text-[1.6875rem] font-extrabold tracking-[-0.01em] sm:text-[2rem]">Cece Lina Chang</span>
+            <span className="mt-1.5 block text-[0.9375rem] font-extrabold tracking-[0.32em] text-mie sm:text-base">KITCHEN</span>
+          </span>
           <Image
             src="/images/cece-wajah.webp"
             alt=""
             width={56}
             height={56}
             priority
-            className="h-14 w-14 shrink-0 rounded-full border-[3px] border-white object-cover"
+            className="h-[52px] w-[52px] shrink-0 rounded-xl border-2 border-mie object-cover sm:h-14 sm:w-14"
           />
-          <span className="min-w-0">
-            <span className="block text-[1.375rem] font-extrabold leading-tight tracking-[-0.01em]">Cece Lina Chang</span>
-            <span className="block text-base leading-snug text-white/90">Guru masak · Kota Tangerang</span>
-          </span>
         </Link>
       </div>
 
