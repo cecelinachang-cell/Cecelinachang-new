@@ -53,11 +53,12 @@ export function PayNowCta({ courseSlug, courseTitle, price, label, className, va
       className={cn(
         variant === "primary"
           ? "btn-primary"
-          : "tap-target inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-red px-4 py-3 text-center font-bold text-white active:bg-red-deep",
+          : "tap-target inline-flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-red px-3 py-3 text-center text-lg font-bold text-white active:bg-red-deep",
         className,
       )}
     >
-      <Lock className="h-6 w-6 shrink-0" aria-hidden="true" />
+      {/* The bar is narrow on a phone: the words fit on one line without the lock. */}
+      {variant === "primary" && <Lock className="h-6 w-6 shrink-0" aria-hidden="true" />}
       {text}
     </a>
   );

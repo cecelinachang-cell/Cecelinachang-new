@@ -25,6 +25,7 @@ import { BonusBox, GuaranteeBox, OfferShortLines } from '@/components/landing/Of
 import { SelfHostedPreview } from '@/components/landing/SelfHostedPreview';
 import { StudentMessages } from '@/components/kelas/StudentMessages';
 import { STUDENT_TESTIMONIALS } from '@/app/data/student-testimonials';
+import { StickyQuizBar } from '@/components/landing/StickyQuizBar';
 import { ClassRow } from '@/components/kelas/ClassRow';
 
 /**
@@ -113,9 +114,11 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
     <div>
       <ViewContentPing contentId={course.slug} contentName={course.title} contentType="course" value={parseIdr(course.price)} />
       <ScrollDepthPing contentId={course.slug} />
+      {/* Phone: the price and pay button follow the reader once the first one scrolls away. */}
+      <StickyQuizBar price={course.price} courseSlug={course.slug} courseTitle={course.title} />
 
       {/* First screen: the dish, the name, the price, the one red button. */}
-      <section className="px-4 pb-10 pt-3 sm:px-6 sm:pt-8">
+      <section id="lp-hero" className="px-4 pb-10 pt-3 sm:px-6 sm:pt-8">
         <div className="mx-auto max-w-2xl">
           <article className="plate overflow-hidden">
             <div className="relative aspect-[2/1] border-b-[3px] border-ink bg-band">
@@ -212,6 +215,8 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
           )}
           {bonus && <BonusBox bonus={bonus} size="lg" className="mt-6" />}
           {guarantee && <GuaranteeBox guarantee={guarantee} size="lg" className="mt-5" />}
+          {/* A pay button where the offer has just been read, not only at the top and the bottom. */}
+          <PayNowCta {...cta} label="Bayar Sekarang" className="mt-6 w-full" />
 
           {course.benefits.length > 0 && (
             <>
@@ -303,7 +308,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
         </div>
       </section>
 
-      <section className="border-t-[3px] border-ink bg-band px-4 py-12 sm:px-6">
+      <section data-sticky-hide className="border-t-[3px] border-ink bg-band px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <h2 className={h2}>{course.title}</h2>
           <p className="mt-4">

@@ -446,19 +446,20 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
       {/* The page is enclosed (no site menu), so it carries Cece's face and name itself. */}
       <div className="bg-ink px-4 pb-6 pt-3 text-white sm:px-6 sm:pb-8 sm:pt-5">
         <div className="mx-auto max-w-xl">
-          <div className="flex items-center gap-3">
+          {/* Same sign as the site header: "Cece Lina Chang KITCHEN" with her face on the right. */}
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 leading-none">
+              <span className="block text-[1.5rem] font-extrabold tracking-[-0.01em]">Cece Lina Chang</span>
+              <span className="mt-1.5 block text-[0.875rem] font-extrabold tracking-[0.32em] text-mie">KITCHEN</span>
+            </p>
             <Image
               src="/images/cece-wajah.webp"
               alt=""
               width={48}
               height={48}
               priority
-              className="h-12 w-12 shrink-0 rounded-full border-[3px] border-white object-cover"
+              className="h-12 w-12 shrink-0 rounded-xl border-2 border-mie object-cover"
             />
-            <p className="min-w-0 leading-tight">
-              <span className="block text-xl font-extrabold">Cece Lina Chang</span>
-              <span className="block text-base text-white/90">Kelas masak online</span>
-            </p>
           </div>
           {phase === "form" && (
             <a href={backHref} className="-ml-1 mt-3 inline-flex min-h-12 items-center gap-1 text-lg font-bold text-white underline decoration-2 underline-offset-[0.2em]">
@@ -826,7 +827,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </div>
                   )}
 
-                  <button type="submit" disabled={busy || quoting || options.state === "loading"} className={cn(primaryButton, "mt-6")}>
+                  <button type="submit" disabled={busy || quoting || options.state === "loading"} className={cn(primaryButton, "btn-pay mt-6")}>
                     {busy ? (
                       <>
                         <LoaderCircle className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
