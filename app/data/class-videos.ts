@@ -181,6 +181,28 @@ export const classVideos: Record<string, ClassVideo[]> = {
       ],
     },
   ],
+  'mocha-pandan-sponge': [
+    {
+      title: "Kelas Mocha & Pandan Sponge Cake",
+      playbackId: 'rxDiVQpfa9gryX9wRn8xfBJcEFTlvYU7aV4vOlLZyrg',
+      captions: 'mocha-pandan-sponge',
+      chapters: [
+        { startTime: 0.0, title: "Pembuka" },
+        { startTime: 184.63, title: "Bahan-bahan" },
+        { startTime: 219.83, title: "Langkah 1 · Adonan dasar: Mengocok telur, gula & SP" },
+        { startTime: 642.73, title: "Langkah 2 · Adonan dasar: Tepung, susu bubuk & margarin leleh" },
+        { startTime: 897.67, title: "Langkah 3 · Bolu Pandan: Membagi adonan & membuat adonan pandan" },
+        { startTime: 1162.87, title: "Langkah 4 · Mocha Cake: Membuat adonan mocha" },
+        { startTime: 1299.97, title: "Langkah 5 · Memanggang kedua bolu" },
+        { startTime: 1366.6, title: "Langkah 6 · Mengeluarkan & membalik bolu" },
+        { startTime: 1630.53, title: "Langkah 7 · Mocha Cake: Butter cream mocha" },
+        { startTime: 1799.5, title: "Langkah 8 · Bolu Pandan: Butter cream vanila" },
+        { startTime: 1958.77, title: "Langkah 9 · Bolu Pandan: Memotong & menghias bolu pandan" },
+        { startTime: 2342.23, title: "Langkah 10 · Mocha Cake: Memotong & menghias mocha cake" },
+        { startTime: 2703.9, title: "Hasil akhir: Mocha Cake & Bolu Pandan Jadul" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */

@@ -9,6 +9,7 @@
 export type Cue = [number, number, string];
 
 export const captionLoaders: Record<string, () => Promise<{ cues: Cue[] }>> = {
+  'mocha-pandan-sponge': () => import('./mocha-pandan-sponge'),
   'otak-otak': () => import('./otak-otak'),
   'meat-pie': () => import('./meat-pie'),
   'go-hiong-roll': () => import('./go-hiong-roll'),
