@@ -12,7 +12,8 @@ const courses = [
 
 describe('offer pop-up', () => {
   const before = new Date('2026-12-12T12:00:00+07:00');
-  const after = new Date('2026-12-13T19:00:01+07:00');
+  const afterFirst = new Date('2026-12-13T19:00:01+07:00');
+  const afterAll = new Date('2026-12-19T19:00:01+07:00');
 
   it('counts down to the live Q&A on the Bakso page', () => {
     expect(nextLiveQa(before)?.endsAt).toBe('2026-12-13T19:00:00+07:00');
@@ -32,8 +33,15 @@ describe('offer pop-up', () => {
     expect(buildOfferPopup(plain, before)?.second).toBeUndefined();
   });
 
-  it('switches itself off once the deadline has passed', () => {
-    expect(buildOfferPopup(courses, after)).toBeNull();
+  it('moves on to the next live Q&A once the first has passed', () => {
+    const offer = buildOfferPopup(courses, afterFirst);
+    expect(offer?.endsAt).toBe('2026-12-19T19:00:00+07:00');
+    expect(offer?.whenText).toBe('Sabtu, 19 Desember, jam 19.00 WIB');
+    expect(offer?.id).not.toBe(buildOfferPopup(courses, before)?.id);
+  });
+
+  it('switches itself off once the last deadline has passed', () => {
+    expect(buildOfferPopup(courses, afterAll)).toBeNull();
   });
 
   it('formats the date in Jakarta time', () => {

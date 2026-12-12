@@ -12,12 +12,26 @@ import { trackPixelCustom } from '@/lib/pixels';
  * it keeps (real deadline, real prices) are in lib/offer-popup.ts.
  *
  * Written for buyers 40-65 on a phone, who dislike pop-ups (elder research,
- * 11 Dec 2026), so it is gentle: it opens once, after 15 seconds or halfway
- * down the page, never again for 3 days after "Nanti saja", never after the
- * deadline, and closes with a large button, the Escape key or a tap outside.
+ * 11 Dec 2026), so it is gentle: it opens at most once per visit, never
+ * again for 3 days after "Nanti saja", never after the deadline, and closes
+ * with a large button, the Escape key or a tap outside.
+ *
+ * When it opens (`when`):
+ * - 'browse' (home): after 15 seconds, halfway down the page, or when the
+ *   visitor looks like leaving.
+ * - 'leaving' (the Bakso offer page, owner 12 Dec 2026): only when the
+ *   visitor looks like leaving, so it never interrupts someone still reading.
+ *
+ * "Looks like leaving" (see watchLeaving): on a computer, the mouse heads out
+ * of the top of the window, toward the tabs or the close button; on a phone,
+ * a fast swipe back up after reading some of the page. The Back button is
+ * never taken over: Chrome penalises sites that do, and it traps the visitor.
+ *
  * `?penawaran=1` in the address opens it at once (for checking).
  */
 const WAIT_MS = 15_000;
+/** Leaving signs count only after this long on the page, so a twitch on arrival never opens it. */
+const ARM_MS = 5_000;
 const SNOOZE_MS = 3 * 24 * 60 * 60 * 1000;
 
 function closedKey(id: string) {
@@ -31,6 +45,36 @@ function recentlyClosed(id: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Calls `onLeaving` when the visitor looks like leaving the page. Returns a
+ * function that stops watching.
+ */
+function watchLeaving(onLeaving: () => void): () => void {
+  // Computer: the pointer leaves through the top edge (tabs, address bar, close button).
+  const onMouseOut = (e: MouseEvent) => {
+    if (!e.relatedTarget && e.clientY <= 0) onLeaving();
+  };
+  // Phone: after reading at least one screen, a fast swipe back up (toward the
+  // address bar), of more than half a screen within half a second.
+  let deepest = window.scrollY;
+  const recent: { y: number; t: number }[] = [];
+  const onScroll = () => {
+    const y = window.scrollY;
+    const t = performance.now();
+    deepest = Math.max(deepest, y);
+    recent.push({ y, t });
+    while (recent.length && t - recent[0].t > 500) recent.shift();
+    const highest = Math.max(...recent.map((r) => r.y));
+    if (deepest > window.innerHeight && highest - y > window.innerHeight * 0.5) onLeaving();
+  };
+  document.addEventListener('mouseout', onMouseOut);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return () => {
+    document.removeEventListener('mouseout', onMouseOut);
+    window.removeEventListener('scroll', onScroll);
+  };
 }
 
 function pad(n: number) {
@@ -67,7 +111,7 @@ function Countdown({ endsAt }: { endsAt: string }) {
   );
 }
 
-export function OfferPopup({ offer }: { offer: OfferPopupData | null }) {
+export function OfferPopup({ offer, when = 'browse' }: { offer: OfferPopupData | null; when?: 'browse' | 'leaving' }) {
   const ref = useRef<HTMLDialogElement>(null);
   // The countdown renders only while open, so server and browser HTML match.
   const [isOpen, setIsOpen] = useState(false);
@@ -102,30 +146,39 @@ export function OfferPopup({ offer }: { offer: OfferPopupData | null }) {
     if (recentlyClosed(offer.id)) return;
     try {
       if (sessionStorage.getItem(closedKey(offer.id))) return;
-      sessionStorage.setItem(closedKey(offer.id), '1');
     } catch {
       // ignore
     }
 
     let fired = false;
+    const stops: (() => void)[] = [];
+    const cleanup = () => stops.forEach((stop) => stop());
     const fire = () => {
       if (fired) return;
       fired = true;
       cleanup();
+      try {
+        // Once per visit: marked only when it actually opens.
+        sessionStorage.setItem(closedKey(offer.id), '1');
+      } catch {
+        // ignore
+      }
       open();
     };
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (max > 0 && window.scrollY / max >= 0.5) fire();
-    };
-    const timer = setTimeout(fire, WAIT_MS);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    function cleanup() {
-      clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
+
+    if (when === 'browse') {
+      const onScroll = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (max > 0 && window.scrollY / max >= 0.5) fire();
+      };
+      const timer = setTimeout(fire, WAIT_MS);
+      window.addEventListener('scroll', onScroll, { passive: true });
+      stops.push(() => clearTimeout(timer), () => window.removeEventListener('scroll', onScroll));
     }
+    const arm = setTimeout(() => stops.push(watchLeaving(fire)), ARM_MS);
+    stops.push(() => clearTimeout(arm));
     return cleanup;
-  }, [offer, open]);
+  }, [offer, open, when]);
 
   if (!offer) return null;
   const { main, second } = offer;

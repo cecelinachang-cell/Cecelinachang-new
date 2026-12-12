@@ -6,6 +6,8 @@ import { courseJsonLd, courseSeoDescription, courseSeoTitle } from '@/lib/course
 import JsonLd from '@/components/seo/JsonLd';
 import { otherClasses } from '@/lib/members/classes';
 import { ClassPage } from '@/components/kelas/ClassPage';
+import { OfferPopup } from '@/components/home/OfferPopup';
+import { buildOfferPopup } from '@/lib/offer-popup';
 
 export const revalidate = 60;
 
@@ -55,12 +57,18 @@ export default async function KursusDetailPage({ params }: { params: Promise<{ s
   }
 
   const structuredData = courseJsonLd(course);
-  const others = otherClasses(await getAllCourses(), [course.slug], course.slug).slice(0, 3);
+  const all = await getAllCourses();
+  const others = otherClasses(all, [course.slug], course.slug).slice(0, 3);
+  // The offer page (owner, 12 Dec 2026): the offer sheet opens only when the
+  // visitor looks like leaving, never while they are still reading.
+  const offer = buildOfferPopup(all);
+  const showOffer = offer !== null && offer.main.slug === course.slug;
 
   return (
     <>
       {structuredData && <JsonLd data={structuredData} />}
       <ClassPage course={course} others={others} />
+      {showOffer && <OfferPopup offer={offer} when="leaving" />}
     </>
   );
 }

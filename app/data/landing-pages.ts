@@ -138,11 +138,17 @@ export interface CourseAssurance {
   title: string;
   short: string;
   body?: string;
+  /** ISO time with offset. The line shows only from this moment. */
+  startsAt?: string;
+  /** ISO time with offset. The line disappears from this moment. */
   endsAt?: string;
 }
 
 export function activeAssurances(list: CourseAssurance[] | undefined, now: Date = new Date()): CourseAssurance[] {
-  return (list ?? []).filter((a) => !a.endsAt || new Date(a.endsAt).getTime() > now.getTime());
+  const t = now.getTime();
+  return (list ?? []).filter(
+    (a) => (!a.startsAt || new Date(a.startsAt).getTime() <= t) && (!a.endsAt || new Date(a.endsAt).getTime() > t),
+  );
 }
 
 export interface CourseGuarantee {
@@ -403,13 +409,14 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     // video teaches 3 recipes (bakso sapi, bakso urat, tahu bakso); the
     // large-print recipe card is in the class Drive folder since 19 Nov; she
     // checks students' photos and helps with Gmail/Drive herself; live Q&A
-    // Sunday 19.00 WIB every 2 weeks from 13 Dec 2026.
+    // Sunday 13 Dec 2026, 19.00 WIB; the owner set the next one for Saturday
+    // 19 Dec (12 Dec), so the page no longer promises a fixed day or rhythm.
     offerIncludes: [
       '3 resep dalam 1 kelas: bakso sapi, bakso urat, dan tahu bakso',
       'Video 40 menit, ditonton di HP, akses seumur hidup',
       'E-book resep dan kartu resep huruf besar, tinggal cetak',
       'Klinik Bakso: kirim foto baksomu ke WhatsApp Cece, nanti Cece kasih tahu salahnya di mana',
-      'Tanya jawab live bareng Cece tiap 2 minggu, Minggu jam 19.00 WIB',
+      'Ikut tanya jawab live bareng Cece, jam 19.00 WIB',
       'Dibantu Cece sendiri kalau bingung buka kelasnya di Gmail atau Google Drive',
       'Sertifikat digital',
     ],
@@ -440,6 +447,14 @@ export const landingPages: Record<string, AnyLandingCopy> = {
         title: 'Tanya jawab live pertama: Minggu 13 Desember, jam 19.00 WIB.',
         short: 'Daftar sebelum itu, langsung bisa ikut tanya Cece.',
         endsAt: '2026-12-13T19:00:00+07:00',
+      },
+      {
+        // Owner, 12 Dec 2026: "the next qna will be on the next saturday". Time assumed same as the first (19.00 WIB).
+        icon: 'calendar',
+        title: 'Tanya jawab live berikutnya: Sabtu 19 Desember, jam 19.00 WIB.',
+        short: 'Daftar sebelum itu, langsung bisa ikut tanya Cece.',
+        startsAt: '2026-12-13T19:00:00+07:00',
+        endsAt: '2026-12-19T19:00:00+07:00',
       },
     ],
     // The Go Hiong Roll bonus (until 14 Dec) was withdrawn on 2 Dec 2026 at the
