@@ -1,6 +1,7 @@
 import { getSql, isDbConfigured } from '@/lib/db';
 import { getOrder } from '@/lib/lynkApi';
 import { normalizeEmail } from '@/lib/members/token';
+import { isCapiConfigured, sendPurchase, type ClickData } from '@/lib/metaCapi';
 
 /**
  * The site's own list of who bought which class on our order page (/daftar).
@@ -39,6 +40,20 @@ function ensureTables(): Promise<void> {
       paid_at timestamptz,
       closed_at timestamptz
     )`;
+    // Meta Purchase from our server (lib/metaCapi.ts): what the order page saw
+    // of the visit, and when the Purchase went out. Added 12 Dec 2026.
+    await sql`alter table own_orders
+      add column if not exists value integer,
+      add column if not exists fbc text,
+      add column if not exists fbp text,
+      add column if not exists client_ip text,
+      add column if not exists user_agent text,
+      add column if not exists source_url text,
+      add column if not exists phone_hash text,
+      add column if not exists capi_sent_at timestamptz`;
+    // Orders paid before this existed already reached Meta through Cece's script.
+    await sql`update own_orders set capi_sent_at = paid_at
+      where paid_at is not null and capi_sent_at is null and paid_at < '2026-12-13T00:00:00+07:00'`;
     await sql`create index if not exists own_orders_open_by_email on own_orders (email) where paid_at is null and closed_at is null`;
     await sql`create table if not exists class_buyers (
       email text not null,
@@ -56,11 +71,68 @@ function ensureTables(): Promise<void> {
 }
 
 /** Remembers an order made on our page, so its payment can later be matched to the email on the form. */
-export async function recordOrder(orderId: string, email: string, courseSlug: string): Promise<void> {
+export async function recordOrder(
+  orderId: string,
+  email: string,
+  courseSlug: string,
+  extra: { value?: number; click?: ClickData } = {},
+): Promise<void> {
   await ensureTables();
-  await getSql()`insert into own_orders (order_id, email, course_slug)
-    values (${orderId}, ${normalizeEmail(email)}, ${courseSlug})
+  const c = extra.click;
+  await getSql()`insert into own_orders
+      (order_id, email, course_slug, value, fbc, fbp, client_ip, user_agent, source_url, phone_hash)
+    values (${orderId}, ${normalizeEmail(email)}, ${courseSlug}, ${extra.value ?? null},
+      ${c?.fbc ?? null}, ${c?.fbp ?? null}, ${c?.ip ?? null}, ${c?.userAgent ?? null}, ${c?.sourceUrl ?? null}, ${c?.phoneHash ?? null})
     on conflict (order_id) do nothing`;
+}
+
+type PaidRow = {
+  email: string;
+  course_slug: string;
+  value: number | null;
+  fbc: string | null;
+  fbp: string | null;
+  client_ip: string | null;
+  user_agent: string | null;
+  source_url: string | null;
+  phone_hash: string | null;
+  paid_at: Date | string;
+};
+
+/**
+ * Sends the order's Purchase to Meta once (claimed in the row, so two checks
+ * seeing the same payment never send twice; released if Meta refuses, so the
+ * next check tries again). Never throws.
+ */
+export async function sendPurchaseOnce(orderId: string): Promise<boolean> {
+  if (!isCapiConfigured()) return false;
+  try {
+    await ensureTables();
+    const sql = getSql();
+    const rows = (await sql`update own_orders set capi_sent_at = now()
+      where order_id = ${orderId} and paid_at is not null and capi_sent_at is null
+      returning email, course_slug, value, fbc, fbp, client_ip, user_agent, source_url, phone_hash, paid_at`) as PaidRow[];
+    const r = rows[0];
+    if (!r) return false;
+    const ok = await sendPurchase({
+      orderId,
+      email: r.email,
+      courseSlug: r.course_slug,
+      value: r.value,
+      fbc: r.fbc,
+      fbp: r.fbp,
+      ip: r.client_ip,
+      userAgent: r.user_agent,
+      sourceUrl: r.source_url,
+      phoneHash: r.phone_hash,
+      paidAt: new Date(r.paid_at),
+    });
+    if (!ok) await sql`update own_orders set capi_sent_at = null where order_id = ${orderId}`;
+    return ok;
+  } catch (err) {
+    console.error('Meta CAPI: could not send for an order:', err instanceof Error ? err.message : err);
+    return false;
+  }
 }
 
 export interface Grant {
@@ -86,6 +158,7 @@ export async function grantPaidOrder(orderId: string): Promise<Grant | null> {
     values (${row.email}, ${row.course_slug}, ${orderId})
     on conflict (email, course_slug) do nothing
     returning email`;
+  await sendPurchaseOnce(orderId);
   return { email: row.email, courseSlug: row.course_slug, isNew: added.length > 0 };
 }
 

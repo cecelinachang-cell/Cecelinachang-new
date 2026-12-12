@@ -233,7 +233,7 @@ async function fromCheckout(c: LynkCheckout, method: PayMethod): Promise<PayOrde
 }
 
 export type CreateResult =
-  | { ok: true; order: PayOrder }
+  | { ok: true; order: PayOrder; /** What the class costs, without the payment fee: the Purchase value for Meta. */ goods: number }
   | { ok: false; code: string; fallbackUrl: string | null };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -279,7 +279,7 @@ export async function createOwnOrder(input: OwnCheckoutInput, ip?: string): Prom
   }
   const order = await fromCheckout(res.data, method);
   if (!order) return { ok: false, code: 'NO_INSTRUCTIONS', fallbackUrl };
-  return { ok: true, order };
+  return { ok: true, order, goods: Math.max(0, order.total - method.fee) };
 }
 
 export type ReadResult = { ok: true; order: PayOrder } | { ok: false; code: string };

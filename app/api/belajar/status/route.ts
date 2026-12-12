@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { lynkApiMode } from '@/lib/lynkApi';
 import { isMembersReady, membersStatus } from '@/lib/members/ready';
+import { isCapiConfigured } from '@/lib/metaCapi';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const status = membersStatus();
   return NextResponse.json(
-    { ready: isMembersReady(status), ...status, lynkApi: lynkApiMode() },
+    { ready: isMembersReady(status), ...status, lynkApi: lynkApiMode(), metaPurchaseFromServer: isCapiConfigured() },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }
