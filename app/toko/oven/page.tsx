@@ -44,17 +44,17 @@ const FAQS = [
 const GUIDE = [
   {
     title: 'Kue di rumah',
-    body: '38 liter muat untuk loyang rumahan. De Luna suhu atas dan bawahnya terpisah. De Amore masih 38 liter, dengan kipas dan rotisserie.',
+    body: '38 liter muat untuk loyang rumahan. De Luna suhu atas dan bawahnya terpisah. De Amore masih 38 liter, dengan kipas dan pemanggang ayam putar.',
     names: ['De Luna', 'De Amore'],
   },
   {
     title: 'Sering masak lebih banyak',
-    body: 'De Mooie 60 liter dan De Nero 75 liter. Keduanya punya proofing, convection, dan rotisserie, jadi ayam utuh muat.',
+    body: 'De Mooie 60 liter dan De Nero 75 liter. Keduanya punya mode mengembangkan adonan, kipas supaya panasnya merata, dan pemanggang ayam putar, jadi ayam utuh muat.',
     names: ['De Mooie', 'De Nero'],
   },
   {
     title: 'Buat jualan',
-    body: 'De Braun 150 liter. Banyak loyang sekaligus, ada proofing, convection, rotisserie, dan stay-on.',
+    body: 'De Braun 150 liter. Banyak loyang sekaligus, ada mode mengembangkan adonan, kipas supaya panasnya merata, pemanggang ayam putar, dan bisa menyala terus tanpa timer.',
     names: ['De Braun'],
   },
 ];

@@ -32,7 +32,7 @@ export const courses = [
     students: 13,
     duration: "28 menit",
     modules: 0,
-    imageUrl: "/images/uploads/courses/6f1f36b8-a34d-455d-98c7-ed7c80af1833/migrated-0-1784362979763.png",
+    imageUrl: "/images/uploads/courses/6f1f36b8-a34d-455d-98c7-ed7c80af1833/migrated-0-1784362979763.webp",
     benefits: [
       "Cara membuat adonan bakso ikan yang kenyal, padat, dan bebas bau amis",
       "Teknik membungkus isian dengan kulit tahu agar tidak robek saat dikukus maupun digoreng",
@@ -51,7 +51,7 @@ export const courses = [
     students: 47,
     duration: "21 menit",
     modules: 0,
-    imageUrl: "/images/uploads/courses/93352de0-4e79-446e-a937-884c3919769c/migrated-0-1784362977624.png",
+    imageUrl: "/images/uploads/courses/93352de0-4e79-446e-a937-884c3919769c/migrated-0-1784362977624.webp",
     benefits: [
       "Teknik meracik bumbu ngohiong otentik dengan takaran pas — tidak terlalu kuat, tidak kurang",
       "Cara menguleni dan mencampur daging agar isian tetap juicy dan tidak kering setelah dimasak",
@@ -71,7 +71,7 @@ export const courses = [
     students: 116,
     duration: "62 menit",
     modules: 0,
-    imageUrl: "/images/uploads/courses/8ce31491-0437-451f-ac08-31f4288ebbdf/migrated-0-1784362976187.png",
+    imageUrl: "/images/uploads/courses/8ce31491-0437-451f-ac08-31f4288ebbdf/migrated-0-1784362976187.webp",
     benefits: [
       "Teknik mengocok mentega dan telur hingga konsistensi adonan yang tepat —    kunci utama lapisan tidak bantat",
       "Cara mengatur suhu oven dan posisi loyang agar setiap lapisan matang merata tanpa gosong",
@@ -108,7 +108,7 @@ export const courses = [
     students: 26,
     duration: "37 menit",
     modules: 0,
-    imageUrl: "/images/uploads/courses/c0d0cfd8-deae-4110-8778-d2a9f398de01/migrated-0-1784362978856.png",
+    imageUrl: "/images/uploads/courses/c0d0cfd8-deae-4110-8778-d2a9f398de01/migrated-0-1784362978856.webp",
     benefits: [
       "Teknik mengocok telur dan gula hingga ribbon stage — rahasia sponge yang mengembang sempurna",
       "Cara melipat tepung ke dalam adonan agar kue tidak turun (deflate) dan tetap fluffy",
@@ -146,7 +146,7 @@ export const courses = [
     students: 195,
     duration: "26 menit",
     modules: 0,
-    imageUrl: "/images/uploads/courses/325a4e00-cf48-45e4-8550-a862654fed32/migrated-0-1784362980815.png",
+    imageUrl: "/images/uploads/courses/325a4e00-cf48-45e4-8550-a862654fed32/migrated-0-1784362980815.webp",
     benefits: [
       "Cara memilih dan mengolah ikan tenggiri segar agar otak-otak tidak amis   sama sekali",
       " Teknik mencampur bumbu agar rasa gurih meresap sempurna ke seluruh   adonan ikan",

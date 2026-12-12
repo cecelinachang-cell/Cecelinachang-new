@@ -41,7 +41,7 @@ export function ownCheckoutPath(courseSlug: string): string {
 export function ownCheckoutSteps(pageSteps: string[]): string[] {
   const afterPaying = pageSteps[pageSteps.length - 1];
   return [
-    'Klik "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).',
+    'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).',
     'Pilih cara bayar: transfer bank, QRIS, atau e-wallet. Total bayarnya terlihat sebelum kamu lanjut.',
     ...(afterPaying ? [afterPaying] : []),
   ];
@@ -173,7 +173,7 @@ export const FORM_ERRORS = {
   incomplete: 'Data belum lengkap.',
   name: 'Tulis nama lengkap kamu.',
   phone: 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890',
-  gmail: 'Alamat harus Gmail, yang belakangnya @gmail.com',
+  gmail: 'Kelas dikirim lewat Google Drive, jadi perlu alamat Gmail (yang belakangnya @gmail.com).',
   method: 'Pilih dulu cara bayarnya.',
 } as const;
 

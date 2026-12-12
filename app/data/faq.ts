@@ -11,7 +11,7 @@ export interface FaqItem {
 export const faqs: FaqItem[] = [
   {
     q: 'Bagaimana cara membeli alat masak?',
-    a: 'Ada dua cara. Di halaman alat, tekan "Pesan lewat WhatsApp" untuk dibantu admin kami tanpa perlu membuat akun, atau tekan "Beli di Shopee" untuk membeli sendiri di toko Shopee resmi kami.',
+    a: 'Ada dua cara. Di halaman alat, tekan "Pesan lewat WhatsApp" supaya dibantu tim toko Cece, tanpa perlu membuat akun, atau tekan "Beli di Shopee" untuk membeli sendiri di toko Shopee resmi kami.',
     category: 'general',
   },
   {
@@ -21,12 +21,12 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Bagaimana cara ikut kelas online?',
-    a: 'Pilih kelas di halaman Kursus, klik "Bayar Sekarang", lalu bayar lewat transfer bank (virtual account), QRIS, atau e-wallet. Akses kelas langsung masuk ke Gmail yang kamu isi, lewat Google Drive.',
+    a: 'Pilih kelas di menu Kelas, ketuk "Bayar Sekarang", lalu bayar lewat transfer bank (virtual account), QRIS, atau e-wallet. Akses kelas langsung masuk ke Gmail yang kamu isi, lewat Google Drive.',
     category: 'course',
   },
   {
     q: 'Di mana saya bisa mendapat resepnya?',
-    a: 'Resep yang saya ajarkan ada di dalam kelas, lengkap dengan video. Website ini tidak punya katalog resep terpisah. Pilih kelas di halaman Kursus.',
+    a: 'Resep yang saya ajarkan ada di dalam kelas, lengkap dengan video. Website ini tidak punya katalog resep terpisah. Pilih kelasnya di menu Kelas.',
     category: 'general',
   },
   {
@@ -60,7 +60,7 @@ export const faqs: FaqItem[] = [
     category: 'shipping',
   },
   {
-    q: 'Apakah biaya kelas online bisa dikembalikan (refund)?',
+    q: 'Apakah uang kelas online bisa dikembalikan?',
     a: POLICIES.COURSE_REFUND,
     category: 'refund',
   },

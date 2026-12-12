@@ -45,7 +45,7 @@ const DEFAULT_INCLUDES = [
 ];
 
 const DEFAULT_STEPS = [
-  'Klik "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).',
+  'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).',
   'Pilih cara bayar: QRIS, e-wallet, atau transfer bank. Total bayarnya terlihat sebelum kamu bayar.',
   'Setelah bayar, link kelas masuk ke Gmail kamu. Buka pakai Gmail yang sama, tonton kapan saja.',
 ];
@@ -248,7 +248,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
                 >
                   {i + 1}
                 </span>
-                <span className="pt-1.5">
+                <span className="min-w-0 pt-1.5 [overflow-wrap:anywhere]">
                   <span className="sr-only">Langkah {i + 1}: </span>
                   {step}
                 </span>
@@ -262,7 +262,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
       <section className="px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-2xl">
           <h2 className={h2}>Guru kamu: Cece Lina Chang</h2>
-          <div className="mt-5 flex gap-4">
+          <div className="mt-5 flex flex-wrap gap-4">
             <Image
               src="/images/uploads/settings/hero_image/migrated-0-1784362982350.webp"
               alt="Foto Cece Lina Chang"
@@ -271,7 +271,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
               sizes="128px"
               className="h-auto w-28 shrink-0 self-start rounded-[14px] border-[3px] border-ink sm:w-36"
             />
-            <div className="min-w-0 text-lg leading-relaxed">
+            <div className="min-w-[min(10rem,100%)] flex-1 text-lg leading-relaxed">
               <p>
                 Cece mengajar masak dan baking dari dapurnya di {STORE.city}. Lebih dari {STUDENTS_TOTAL} murid sudah
                 belajar lewat kelas online Cece.

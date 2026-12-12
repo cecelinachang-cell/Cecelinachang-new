@@ -36,11 +36,11 @@ export const bundleLandingPages: Record<string, BundleLandingCopy> = {
     what: 'Semua kelas online Cece, dari bakso sampai lapis legit. Videonya ditonton di HP dari rumah, boleh diulang-ulang.',
     priceNote: 'Sekali bayar. Akses seumur hidup.',
     steps: [
-      'Klik "Bayar Sekarang". Isi nama, email, dan nomor WhatsApp, lalu tulis alamat Gmail kamu (yang belakangnya @gmail.com).',
+      'Ketuk "Bayar Sekarang". Isi nama, email, dan nomor WhatsApp, lalu tulis alamat Gmail kamu (yang belakangnya @gmail.com).',
       'Pilih cara bayar: QRIS, e-wallet, atau transfer bank (Virtual Account). Ada biaya admin kecil dari cara bayarnya.',
       'Ke-8 kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja.',
     ],
-    stepsHelp: 'Belum punya Gmail atau bingung caranya? Klik "Tanya Cece dulu lewat WhatsApp", nanti dibantu.',
+    stepsHelp: 'Belum punya Gmail atau bingung caranya? Ketuk "Tanya Cece dulu lewat WhatsApp", nanti dibantu.',
     includes: ['E-book resep (PDF) untuk tiap kelas', 'Konsultasi langsung dengan Cece lewat WhatsApp'],
     // Web copy of the S1 ad video without its price card (the page shows the
     // price itself): Cece's own voice over clips from five of her reels.
@@ -68,7 +68,7 @@ export const bundleLandingPages: Record<string, BundleLandingCopy> = {
       {
         question: 'Saya nggak punya Gmail, gimana?',
         answer:
-          'Akses kelasnya lewat Google Drive, jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, klik "Tanya Cece dulu lewat WhatsApp", nanti dibantu.',
+          'Akses kelasnya lewat Google Drive, jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, ketuk "Tanya Cece dulu lewat WhatsApp", nanti dibantu.',
       },
       {
         question: 'Sudah bayar tapi kelasnya belum masuk?',

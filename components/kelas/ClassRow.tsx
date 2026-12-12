@@ -21,9 +21,9 @@ export function ClassRow({
     <li>
       <Link
         href={href}
-        className="plate group flex items-stretch gap-4 p-3 no-underline hover:bg-band sm:p-4"
+        className="plate group flex flex-wrap items-stretch gap-4 p-3 no-underline hover:bg-band sm:p-4"
       >
-        <span className="relative block w-28 shrink-0 overflow-hidden rounded-[10px] border-2 border-ink bg-band sm:w-40">
+        <span className="relative block min-h-24 w-28 shrink-0 overflow-hidden rounded-[10px] border-2 border-ink bg-band sm:w-40">
           <Image
             src={course.imageUrl}
             alt=""
@@ -33,7 +33,7 @@ export function ClassRow({
             className="object-cover"
           />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-1">
+        <span className="flex min-w-[min(9rem,100%)] flex-1 flex-col justify-center gap-1.5 py-1">
           <span className="text-xl font-extrabold leading-snug">{course.title}</span>
           <span className="figures text-lg font-bold">{course.price}</span>
           {showStudents(course.students) && (

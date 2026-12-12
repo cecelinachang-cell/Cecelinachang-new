@@ -84,6 +84,8 @@
     background: var(--color-paper);
     font-variant-numeric: lining-nums;
     caret-color: var(--color-red);
+    /* Large phone text: a long word (a Gmail address, a price) breaks instead of pushing the page sideways. */
+    overflow-wrap: break-word;
   }
   ::selection {
     background: var(--color-focus);
@@ -186,7 +188,10 @@
     font-weight: 800;
     font-variant-numeric: tabular-nums lining-nums;
     letter-spacing: -0.01em;
-    white-space: nowrap;
+    /* Large phone text: wrap inside the plate instead of being cut off by the card. */
+    flex-wrap: wrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .figures { font-variant-numeric: tabular-nums lining-nums; }

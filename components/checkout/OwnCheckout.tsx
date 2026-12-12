@@ -24,6 +24,7 @@ import {
 import { lynkPurchaseEventId, parseIdr, trackPixelCustom, trackPixelEvent, trackPurchase } from "@/lib/pixels";
 import { useAdSearch } from "@/lib/useAdSearch";
 import { cn } from "@/lib/utils";
+import { isInAppBrowser } from "@/lib/inAppBrowser";
 
 interface OwnCheckoutProps {
   courseSlug: string;
@@ -108,9 +109,9 @@ const quietButton = "btn-secondary w-full";
 const textLink = "link text-lg";
 
 const GROUPS: { group: PayGroup; title: string; hint: string }[] = [
-  { group: "bank", title: "Transfer bank", hint: "BCA, Mandiri, BRI, BNI dan bank lain" },
-  { group: "qris", title: "QRIS", hint: "Scan dari m-banking atau e-wallet apa saja" },
-  { group: "ewallet", title: "E-wallet", hint: "ShopeePay, OVO atau DANA" },
+  { group: "bank", title: "Transfer bank", hint: "Dapat nomor khusus untuk transfer dari m-banking atau ATM. BCA, Mandiri, BRI, BNI dan bank lain" },
+  { group: "qris", title: "QRIS", hint: "Kode kotak yang di-scan dari aplikasi bank, GoPay, OVO, DANA atau ShopeePay" },
+  { group: "ewallet", title: "E-wallet", hint: "Bayar dari aplikasi ShopeePay, OVO atau DANA" },
 ];
 
 /**
@@ -485,7 +486,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                 <strong className="font-display text-[1.75rem] font-extrabold tracking-[-0.02em]">
                   {classPrice ? formatRupiah(classPrice) : price}
                 </strong>
-                {priceNote && <span className="ml-2">{priceNote}</span>}
+                {priceNote && <span className="ml-2 inline-block max-w-full">{priceNote}</span>}
               </p>
               {guaranteeLine && (
                 <p className="mt-3 flex items-start gap-2 text-lg leading-snug">
@@ -535,13 +536,13 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
-                      placeholder="0812 3456 7890"
+                      hint="Contoh: 0812 3456 7890"
                     />
                     <div>
                       <Field
                         id="oc-gmail"
                         label="Alamat Gmail"
-                        hint="Kelasnya dikirim ke Gmail ini lewat Google Drive."
+                        hint="Kelasnya dikirim ke Gmail ini lewat Google Drive. Contoh: namakamu@gmail.com"
                         value={gmail}
                         onChange={(v) => {
                           setGmail(v);
@@ -552,7 +553,6 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                         inputMode="email"
                         autoComplete="email"
                         autoCapitalize="none"
-                        placeholder="namakamu@gmail.com"
                       />
                       {suggestEmailFix(gmail.trim()) && (
                         <button
@@ -566,6 +566,19 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           Maksudnya {suggestEmailFix(gmail.trim())}? Ketuk untuk perbaiki
                         </button>
                       )}
+                      <details className="mt-3 text-lg leading-snug">
+                        <summary className="link min-h-12 cursor-pointer py-2">Lupa Gmail kamu, atau belum punya?</summary>
+                        <p className="mt-2">
+                          Di HP Android, buka <strong>Pengaturan</strong>, lalu <strong>Google</strong>. Alamat Gmail kamu ada di bagian paling atas.
+                        </p>
+                        <p className="mt-2">
+                          Belum punya Gmail?{" "}
+                          <a href={waLink(`Halo Cece, saya mau beli ${courseTitle} tapi belum punya Gmail.`)} target="_blank" rel="noopener noreferrer" className="link">
+                            Tanya Cece lewat WhatsApp
+                          </a>
+                          , nanti dibantu.
+                        </p>
+                      </details>
                     </div>
                     {/* Honeypot: hidden from people, filled by bots. */}
                     <div className="hidden" aria-hidden="true">
@@ -576,7 +589,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </div>
                   </div>
 
-                  <fieldset className="mt-10" aria-describedby={errors.method ? "oc-method-error" : undefined}>
+                  <fieldset className="mt-10 min-w-0" aria-describedby={errors.method ? "oc-method-error" : undefined}>
                     <legend className={h2}>Pilih cara bayar</legend>
                     {options.state === "loading" ? (
                       <p className="mt-4 flex items-center gap-2 text-lg text-steel" role="status">
@@ -613,9 +626,14 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                                 >
                                   {open && <Check className="h-5 w-5" strokeWidth={4} />}
                                 </span>
-                                <span>
+                                <span className="min-w-0 [overflow-wrap:anywhere]">
                                   <span className="block text-xl font-extrabold leading-tight">{g.title}</span>
                                   <span className={cn("block text-lg leading-snug", open ? "text-white/90" : "text-ink-soft")}>{g.hint}</span>
+                                  {feeRange(inGroup) && (
+                                    <span className={cn("mt-1 block text-lg font-bold leading-snug", open ? "text-white" : "text-ink")}>
+                                      Biaya admin {feeRange(inGroup)}
+                                    </span>
+                                  )}
                                 </span>
                               </label>
                               {open && inGroup.length > 1 && (
@@ -874,14 +892,17 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                   <p className="mt-2 text-base leading-snug text-steel">Halaman ini hanya bisa dibuka satu kali. Link yang sama ada di email bukti bayar.</p>
                 </div>
               )}
-              <p className="mt-8 text-lg leading-relaxed">Belum masuk setelah 10 menit? Kabari Cece, nanti dibantu.</p>
+              <p className="mt-8 text-lg leading-relaxed">
+                Mau menonton lagi minggu depan? Buka <strong>cecelinachang.com</strong>, lalu ketuk menu <strong>Kelas Saya</strong> di atas.
+              </p>
+              <p className="mt-4 text-lg leading-relaxed">Belum masuk setelah 10 menit? Kabari Cece, nanti dibantu.</p>
               <div className="mt-2">{help}</div>
             </div>
           )}
 
           {phase === "expired" && (
             <div>
-              <p className="text-lg leading-relaxed">Kode pembayaran yang tadi sudah tidak berlaku. Kalau kamu belum sempat bayar, buat kode baru. Datanya tinggal dikirim lagi.</p>
+              <p className="text-lg leading-relaxed">Kode pembayaran yang tadi sudah tidak berlaku. Kalau kamu belum sempat bayar, buat kode baru: periksa lagi nama, WhatsApp dan Gmail, lalu tekan Lanjut bayar.</p>
               <button type="button" onClick={startOver} className={cn(primaryButton, "mt-6")}>
                 Buat kode baru
               </button>
@@ -927,11 +948,11 @@ function AddonOffer({ addon, checked, disabled, onChange }: AddonOfferProps) {
       <h2 id={`${id}-title`} className={h2}>
         Mau sekalian?
       </h2>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-3">
         {addon.imageUrl && (
           <Image src={addon.imageUrl} alt="" width={80} height={80} sizes="80px" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
         )}
-        <p className="min-w-0 text-lg font-bold leading-snug">{addon.name}</p>
+        <p className="min-w-[min(8rem,100%)] flex-1 text-lg font-bold leading-snug">{addon.name}</p>
       </div>
       {addon.pitch && <p className="mt-3 text-base leading-snug">{addon.pitch}</p>}
       <p className="mt-3 text-lg leading-snug">
@@ -957,7 +978,7 @@ function AddonOffer({ addon, checked, disabled, onChange }: AddonOfferProps) {
           onChange={(e) => onChange(e.target.checked)}
           className="h-7 w-7 shrink-0 accent-[var(--color-seledri)]"
         />
-        <span className="text-lg font-bold leading-tight">Ya, tambahkan ke pesanan saya</span>
+        <span className="min-w-0 flex-1 text-lg font-bold leading-tight">Ya, tambahkan ke pesanan saya</span>
       </label>
     </section>
   );
@@ -1051,6 +1072,15 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 /** "7007014001234567" -> "7007 0140 0123 4567": easier to read back, same digits. */
+/** "Rp 3.000" or "Rp 3.000–4.400": the payment fees in one group, from Lynk's own figures. */
+function feeRange(methods: { fee: number }[]): string | null {
+  const fees = methods.map((m) => m.fee).filter((f) => f > 0);
+  if (!fees.length) return null;
+  const lo = Math.min(...fees);
+  const hi = Math.max(...fees);
+  return lo === hi ? formatRupiah(lo) : `${formatRupiah(lo)}–${formatRupiah(hi).replace(/^Rp\s*/, "")}`;
+}
+
 function spaced(digits: string): string {
   return digits.replace(/(.{4})(?=.)/g, "$1 ");
 }
@@ -1074,6 +1104,8 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
   const [now, setNow] = useState(() => Date.now());
   const [checking, setChecking] = useState(false);
   const [notYet, setNotYet] = useState(false);
+  // The pay screen only ever renders in the browser (after the order is made), so this reads the real user agent.
+  const [inApp] = useState(() => typeof navigator !== "undefined" && isInAppBrowser(navigator.userAgent));
   const done = useRef(false);
   const onPaidRef = useRef(onPaid);
   const onExpiredRef = useRef(onExpired);
@@ -1167,7 +1199,17 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
           </p>
           <div className="mt-3 rounded-xl border-2 border-kecap bg-white p-4">
             <p className="text-base font-semibold text-steel">Nomor Virtual Account</p>
-            <p className="mt-1 whitespace-nowrap font-display text-[clamp(1.3rem,6.4vw,2rem)] font-extrabold tabular-nums tracking-[-0.01em]">{spaced(order.vaNumber)}</p>
+            <p className="mt-1 font-display text-[clamp(1.3rem,6.4vw,2rem)] font-extrabold tabular-nums tracking-[-0.01em]">
+              {/* Groups of four never split, so large phone text wraps between groups, not mid-number. */}
+              {spaced(order.vaNumber)
+                .split(" ")
+                .map((group, i) => (
+                  <span key={i} className="whitespace-nowrap">
+                    {group}
+                    {" "}
+                  </span>
+                ))}
+            </p>
             <CopyButton text={order.vaNumber} label="Salin nomor" />
           </div>
           <div className="mt-3 rounded-xl border-2 border-kecap bg-white p-4">
@@ -1193,11 +1235,16 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
           </div>
           <h2 className={cn(h2, "mt-8")}>Cara bayar dari HP ini</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-6 text-lg leading-relaxed marker:font-bold">
-            <li>Tekan &quot;Simpan gambar QR&quot;. Kalau tidak bisa, tekan lama gambarnya lalu pilih simpan, atau screenshot.</li>
+            {inApp ? (
+              <li>Screenshot layar ini: tekan tombol power dan volume bawah bersamaan.</li>
+            ) : (
+              <li>Tekan &quot;Simpan gambar QR&quot;. Kalau tidak bisa, screenshot layar ini (tombol power dan volume bawah bersamaan).</li>
+            )}
             <li>Buka aplikasi bank atau e-wallet kamu, pilih menu QRIS atau Scan.</li>
             <li>Pilih ambil dari galeri, lalu pilih gambar QR tadi.</li>
             <li>Cek jumlahnya {total}, lalu bayar.</li>
           </ol>
+          <p className="mt-4 text-lg leading-relaxed">Bingung, atau hanya punya satu HP? Tekan &quot;Ganti cara bayar&quot; di bawah dan pilih Transfer bank.</p>
         </>
       )}
 
@@ -1235,8 +1282,8 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
           <h2 className={cn(h2, "mt-8")}>Cara transfer</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-6 text-lg leading-relaxed marker:font-bold">
             <li>Buka m-banking {order.methodLabel.startsWith("Bank lain") ? "bank kamu" : order.methodLabel}, atau pergi ke ATM.</li>
-            <li>Pilih menu Transfer, lalu Virtual Account.</li>
-            <li>Tempel nomor di atas. Pastikan jumlahnya {total}.</li>
+            <li>Pilih menu Transfer, lalu Virtual Account (di BRImo namanya BRIVA).</li>
+            <li>Tempel nomor tadi: tekan lama kolom nomornya, lalu pilih Tempel. Pastikan jumlahnya {total}.</li>
             <li>Selesaikan transfernya.</li>
           </ol>
         </>

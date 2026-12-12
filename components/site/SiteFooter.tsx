@@ -17,7 +17,7 @@ export function SiteFooter({ showMembers = true }: { showMembers?: boolean }) {
         <div className="rounded-[18px] border-[3px] border-white/80 p-4 sm:p-6">
           <h2 className="text-2xl font-extrabold leading-tight">Ada yang mau ditanyakan?</h2>
           <p className="mt-2 text-lg leading-relaxed text-white/90">
-            Chat Cece di WhatsApp <span className="whitespace-nowrap">{STORE.phoneDisplay}</span>. Tulis saja pertanyaannya, seperti chat biasa.
+            Chat Cece di WhatsApp <span className="inline-block">{STORE.phoneDisplay}</span>. Tulis saja pertanyaannya, seperti chat biasa.
           </p>
           <a
             href={waLink('Halo Cece, saya mau tanya.\n\nNama saya: ')}

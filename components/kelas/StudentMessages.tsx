@@ -86,7 +86,7 @@ export async function StudentMessages({
 
 function QuotedMessage({ image, quote, source }: { image: Shot; quote: string; source: string }) {
   return (
-    <li className="plate flex gap-4 p-4">
+    <li className="plate flex flex-wrap gap-4 p-4">
       <a
         href={image.src}
         target="_blank"
@@ -103,7 +103,7 @@ function QuotedMessage({ image, quote, source }: { image: Shot; quote: string; s
           className="h-auto w-full rounded-[8px] border-2 border-line"
         />
       </a>
-      <figure className="min-w-0">
+      <figure className="min-w-[min(10rem,100%)] flex-1">
         <blockquote className="text-lg leading-relaxed">“{quote}”</blockquote>
         <figcaption className="mt-2 text-base font-bold text-ink-soft">{source}</figcaption>
       </figure>
