@@ -1,5 +1,6 @@
 import { classVideos } from '@/app/data/class-videos';
 import { isAccessConfigured } from '@/lib/members/access';
+import { isGoogleSignInConfigured } from '@/lib/members/google';
 import { isMuxSigningConfigured, playbackTokens } from '@/lib/members/mux';
 import { isMemberLoginConfigured } from '@/lib/members/session';
 import { isResendConfigured } from '@/lib/resend';
@@ -20,6 +21,8 @@ export interface MembersStatus {
   muxSigning: boolean;
   /** The Mux private key can actually sign (a wrongly pasted key is present but useless). */
   muxKeyWorks: boolean;
+  /** GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET: "Masuk dengan Google" (optional; the email link always works). */
+  google: boolean;
   /** Classes with at least one Mux video in app/data/class-videos.ts. */
   classesWithVideo: string[];
 }
@@ -39,6 +42,7 @@ export function membersStatus(): MembersStatus {
     access: isAccessConfigured(),
     muxSigning: isMuxSigningConfigured(),
     muxKeyWorks,
+    google: isGoogleSignInConfigured(),
     classesWithVideo: Object.keys(classVideos).filter((slug) => classVideos[slug]?.length),
   };
 }

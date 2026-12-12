@@ -90,6 +90,46 @@ export async function openToken(
   }
 }
 
+/**
+ * The order pass: made when our order page creates a Lynk order, kept only in
+ * that buyer's browser, and traded for a session once Lynk says the order is
+ * PAID (app/api/belajar/pesanan). It ties the order to the Gmail typed on the
+ * form, so the paid screen can sign the buyer in with no email step and the
+ * site still keeps no buyer list.
+ */
+export const ORDER_PASS_MS = 3 * 24 * 60 * 60 * 1000;
+const ORDER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
+export async function sealOrderPass(email: string, orderId: string, secret: string, now = Date.now()): Promise<string> {
+  // Same sealing as sealToken, with p: 'order', so a pass can never open as a session or a link.
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const body = JSON.stringify({ e: normalizeEmail(email), o: orderId, p: 'order', x: now + ORDER_PASS_MS });
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(secret), encoder.encode(body)));
+  const out = new Uint8Array(iv.length + sealed.length);
+  out.set(iv);
+  out.set(sealed, iv.length);
+  return toBase64Url(out);
+}
+
+export async function openOrderPass(
+  token: string | undefined | null,
+  secret: string | undefined,
+  now = Date.now(),
+): Promise<{ email: string; orderId: string } | null> {
+  if (!token || !secret || token.length > 2000) return null;
+  const bytes = fromBase64Url(token);
+  if (!bytes || bytes.length < 13 + 16) return null;
+  try {
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, await keyFor(secret), bytes.slice(12));
+    const v = JSON.parse(decoder.decode(plain)) as { e?: unknown; o?: unknown; p?: unknown; x?: unknown };
+    if (v.p !== 'order' || typeof v.e !== 'string' || typeof v.o !== 'string' || typeof v.x !== 'number') return null;
+    if (v.x <= now || !ORDER_ID_RE.test(v.o) || !isEmailAddress(v.e)) return null;
+    return { email: v.e, orderId: v.o };
+  } catch {
+    return null;
+  }
+}
+
 /** Any address with one @ and a dot after it. Most buyers use Gmail, but old students may not. */
 export function isEmailAddress(email: string): boolean {
   const e = normalizeEmail(email);

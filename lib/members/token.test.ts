@@ -46,3 +46,14 @@ describe('member tokens', () => {
     expect(isEmailAddress('')).toBe(false);
   });
 });
+
+describe('order pass', () => {
+  it('opens to the Gmail and order it was made for, and never as a session', async () => {
+    const { sealOrderPass, openOrderPass, openToken } = await import('./token');
+    const pass = await sealOrderPass('Ibu.Contoh@gmail.com', 'abc123', 'secret-1');
+    expect(await openOrderPass(pass, 'secret-1')).toEqual({ email: 'ibu.contoh@gmail.com', orderId: 'abc123' });
+    expect(await openOrderPass(pass, 'other-secret')).toBeNull();
+    expect(await openToken(pass, 'session', 'secret-1')).toBeNull();
+    expect(await openOrderPass(pass, 'secret-1', Date.now() + 4 * 24 * 60 * 60 * 1000)).toBeNull();
+  });
+});

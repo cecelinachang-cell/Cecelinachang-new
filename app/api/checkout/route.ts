@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkoutErrorText, parseOwnCheckoutBody } from '@/lib/ownCheckout';
 import { createOwnOrder } from '@/lib/ownCheckoutServer';
 import { getClientIp, isRateLimited } from '@/lib/rate-limit';
+import { sealOrderPass } from '@/lib/members/token';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -44,5 +45,9 @@ export async function POST(req: NextRequest) {
       { status, headers: NO_STORE },
     );
   }
-  return NextResponse.json({ ok: true, order: result.order }, { headers: NO_STORE });
+  // Kelas Saya: a sealed note tying this order to the Gmail on the form, kept
+  // only in this browser, so the paid screen can sign the buyer in.
+  const secret = process.env.MEMBER_SESSION_SECRET;
+  const pass = secret ? await sealOrderPass(input.gmail, result.order.orderId, secret) : undefined;
+  return NextResponse.json({ ok: true, order: result.order, pass }, { headers: NO_STORE });
 }

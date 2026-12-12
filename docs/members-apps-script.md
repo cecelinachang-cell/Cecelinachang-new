@@ -33,14 +33,17 @@ function kelasSayaAccess_(body) {
 
   var slugs = [];
   Object.keys(CLASS_FOLDERS).forEach(function (slug) {
-    var folder = DriveApp.getFolderById(CLASS_FOLDERS[slug]);
-    var people = folder.getViewers().concat(folder.getEditors());
-    for (var i = 0; i < people.length; i++) {
-      if (String(people[i].getEmail()).toLowerCase() === email) {
-        slugs.push(slug);
-        break;
+    // One wrong or missing folder ID must not hide the buyer's other classes.
+    try {
+      var folder = DriveApp.getFolderById(CLASS_FOLDERS[slug]);
+      var people = folder.getViewers().concat(folder.getEditors());
+      for (var i = 0; i < people.length; i++) {
+        if (String(people[i].getEmail()).toLowerCase() === email) {
+          slugs.push(slug);
+          break;
+        }
       }
-    }
+    } catch (err) {}
   });
   return { ok: true, slugs: slugs };
 }

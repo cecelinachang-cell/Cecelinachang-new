@@ -10,6 +10,7 @@ const ready: MembersStatus = {
   access: true,
   muxSigning: true,
   muxKeyWorks: true,
+  google: false,
   classesWithVideo: ['bakso-sapi-premium'],
 };
 

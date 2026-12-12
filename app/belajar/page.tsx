@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { MessageCircle, PlayCircle } from 'lucide-react';
 import { MembersHeader } from '@/components/members/MembersHeader';
 import { SignInForm } from '@/components/members/SignInForm';
 import { h2, primaryButton, quietButton, textLink } from '@/components/members/styles';
 import { getAllCourses } from '@/lib/courses';
 import { getOwnedSlugs } from '@/lib/members/access';
+import { isGoogleSignInConfigured, isInAppBrowser } from '@/lib/members/google';
 import { otherClasses, ownedClasses } from '@/lib/members/classes';
 import { getMemberEmail } from '@/lib/members/session';
 import { waLink } from '@/lib/links';
@@ -24,6 +26,8 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
   const email = await getMemberEmail();
 
   if (!email) {
+    const googleReady = isGoogleSignInConfigured();
+    const inApp = isInAppBrowser((await headers()).get('user-agent'));
     return (
       <div className="min-h-screen pb-16">
         <MembersHeader title="Kelas Saya" />
@@ -32,7 +36,12 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
             <p className="mb-8 text-xl leading-relaxed">
               Tonton kelas yang sudah kamu beli langsung di sini, tanpa buka Google Drive.
             </p>
-            <SignInForm linkExpired={params.link === 'habis'} />
+            <SignInForm
+              linkExpired={params.link === 'habis'}
+              googleHref={googleReady && !inApp ? '/api/belajar/google' : undefined}
+              googleInAppNote={googleReady && inApp}
+              notice={typeof params.masuk === 'string' ? params.masuk : undefined}
+            />
           </div>
         </main>
       </div>

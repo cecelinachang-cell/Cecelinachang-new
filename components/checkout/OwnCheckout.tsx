@@ -61,6 +61,8 @@ interface StoredOrder {
   orderId: string;
   label: string;
   at: number;
+  /** Kelas Saya order pass (app/api/belajar/pesanan): signs the buyer in once the order is paid. */
+  pass?: string;
 }
 
 function readStored(slug: string): StoredOrder | null {
@@ -70,7 +72,13 @@ function readStored(slug: string): StoredOrder | null {
     const v = JSON.parse(raw) as Partial<StoredOrder> | null;
     if (!v || v.slug !== slug || !isOrderId(v.orderId) || typeof v.at !== "number") return null;
     if (Date.now() - v.at > STORE_MAX_AGE_MS) return null;
-    return { slug, orderId: v.orderId, label: typeof v.label === "string" ? v.label : "", at: v.at };
+    return {
+      slug,
+      orderId: v.orderId,
+      label: typeof v.label === "string" ? v.label : "",
+      at: v.at,
+      pass: typeof v.pass === "string" ? v.pass : undefined,
+    };
   } catch {
     return null;
   }
@@ -128,6 +136,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
   const [options, setOptions] = useState<Options>({ state: "loading" });
   const [phase, setPhase] = useState<Phase>("form");
   const [order, setOrder] = useState<PayOrder | null>(null);
+  const [pass, setPass] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [gmail, setGmail] = useState("");
@@ -222,9 +231,11 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
         const found = { ...json.order, methodLabel: json.order.methodLabel || stored.label };
         if (found.status === "PENDING") {
           setOrder(found);
+          setPass(stored.pass ?? null);
           setPhase("pay");
         } else if (found.status === "PAID") {
           setOrder(found);
+          setPass(stored.pass ?? null);
           setPhase("paid");
         } else {
           writeStored(null);
@@ -380,11 +391,12 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
         body: JSON.stringify({ ...fields, attempt, website }),
       });
       const json = (await res.json().catch(() => null)) as
-        | { ok?: boolean; order?: PayOrder; error?: string; field?: FieldName; fallbackUrl?: string | null }
+        | { ok?: boolean; order?: PayOrder; pass?: string; error?: string; field?: FieldName; fallbackUrl?: string | null }
         | null;
       if (json?.ok && json.order) {
         lastSubmit.current = null;
-        writeStored({ slug: courseSlug, orderId: json.order.orderId, label: json.order.methodLabel, at: Date.now() });
+        writeStored({ slug: courseSlug, orderId: json.order.orderId, label: json.order.methodLabel, at: Date.now(), pass: json.pass });
+        setPass(json.pass ?? null);
         trackPixelEvent("AddPaymentInfo", { contentId: courseSlug, contentName: courseTitle, contentType: "course", value: goods });
         setOrder(json.order);
         goTo(json.order.status === "PAID" ? "paid" : "pay");
@@ -407,6 +419,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
   function startOver() {
     writeStored(null);
     setOrder(null);
+    setPass(null);
     setErrors({});
     goTo("form");
   }
@@ -836,12 +849,21 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
               {watchHref && (
                 <div className="mt-6">
                   <p className="text-lg leading-relaxed">
-                    Bisa juga ditonton langsung di website Cece, tanpa buka Google Drive. Masuk pakai Gmail yang sama, beberapa menit
-                    setelah bayar.
+                    Bisa juga ditonton langsung di website Cece, tanpa buka Google Drive. Kelasnya muncul beberapa menit setelah bayar.
                   </p>
-                  <a href={watchHref} className={cn(quietButton, "mt-3")}>
-                    Tonton di Kelas Saya
-                  </a>
+                  {pass ? (
+                    // Signs the buyer in with the Gmail from this form once Lynk confirms payment: no email step.
+                    <form method="post" action="/api/belajar/pesanan" className="mt-3">
+                      <input type="hidden" name="pass" value={pass} />
+                      <button type="submit" className={quietButton}>
+                        Tonton di Kelas Saya
+                      </button>
+                    </form>
+                  ) : (
+                    <a href={watchHref} className={cn(quietButton, "mt-3")}>
+                      Tonton di Kelas Saya
+                    </a>
+                  )}
                 </div>
               )}
               {order?.purchaseUrl && (
