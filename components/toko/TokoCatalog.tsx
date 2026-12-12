@@ -1,13 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ShoppingBag } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
 import { normalizeCategory } from "@/lib/categories";
-import { Button } from "@/components/ui/Button";
 import ProductCard from "@/components/ProductCard";
 import type { Product } from "@/lib/products";
 
 const PAGE_SIZE = 12;
+
+// Plain Indonesian names for catalogue categories stored in English.
+const CATEGORY_LABELS: Record<string, string> = {
+  "Pots & Pans": "Panci & wajan",
+  Servingware: "Alat saji",
+  Stove: "Kompor",
+  Grill: "Panggangan",
+};
+const labelOf = (category: string) => CATEGORY_LABELS[category] ?? category;
 
 /**
  * Client island for /toko's interactive bits (category filter + "Muat lagi"
@@ -19,14 +27,25 @@ export default function TokoCatalog({ products }: { products: Product[] }) {
   const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
+  // Categories ordered by how many products they hold. Only the five biggest
+  // show at first: sixteen buttons before the first product read as a
+  // marketplace to older buyers.
   const categories = useMemo(() => {
-    const cats = new Set(["Semua"]);
+    const counts = new Map<string, number>();
     products.forEach((p) => {
       const normalized = normalizeCategory(p.category);
-      if (normalized) cats.add(normalized);
+      if (normalized) counts.set(normalized, (counts.get(normalized) ?? 0) + 1);
     });
-    return Array.from(cats);
+    return ["Semua", ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name)];
   }, [products]);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const FIRST_CATEGORIES = 6; // "Semua" + five
+  const shownCategories =
+    showAllCategories || categories.length <= FIRST_CATEGORIES + 1
+      ? categories
+      : categories.slice(0, FIRST_CATEGORIES).concat(
+          categories.slice(FIRST_CATEGORIES).includes(selectedCategory) ? [selectedCategory] : [],
+        );
 
   const filteredProducts = useMemo(() => {
     if (selectedCategory === "Semua") return products;
@@ -42,68 +61,76 @@ export default function TokoCatalog({ products }: { products: Product[] }) {
 
   return (
     <>
-      {/* Category Filter */}
-      <div className="flex sm:flex-wrap sm:justify-center gap-2 mb-8 sm:mb-12 overflow-x-auto hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-        {categories.map((category) => (
+      {/* Category buttons: they wrap onto new lines instead of scrolling
+          sideways, and the chosen one turns navy with a tick. */}
+      <div role="group" aria-label="Pilih jenis alat" className="mb-8 flex flex-wrap gap-2.5">
+        {shownCategories.map((category) => {
+          const chosen = selectedCategory === category;
+          return (
+            <button
+              key={category}
+              type="button"
+              onClick={() => selectCategory(category)}
+              aria-pressed={chosen}
+              className={`inline-flex min-h-12 items-center gap-1.5 rounded-[12px] border-[3px] px-4 text-lg font-bold ${
+                chosen ? "border-ink bg-ink text-white" : "border-ink bg-white text-ink hover:bg-band"
+              }`}
+            >
+              {chosen && <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />}
+              {labelOf(category)}
+            </button>
+          );
+        })}
+        {shownCategories.length < categories.length && (
           <button
-            key={category}
-            onClick={() => selectCategory(category)}
-            className={`tap-target shrink-0 px-5 rounded-full text-sm font-medium transition-all ${
-              selectedCategory === category
-                ? "bg-terracotta text-white shadow-md scale-105"
-                : "bg-white text-charcoal-brown/70 border border-butter/40 hover:border-terracotta/50 hover:text-terracotta"
-            }`}
+            type="button"
+            onClick={() => setShowAllCategories(true)}
+            className="inline-flex min-h-12 items-center px-2 text-lg font-bold underline decoration-2 underline-offset-[0.2em]"
           >
-            {category}
+            Jenis lainnya ({categories.length - shownCategories.length})
           </button>
-        ))}
+        )}
       </div>
 
       {/* Product Grid */}
       {filteredProducts.length > 0 ? (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-8">
+          <div className="grid gap-4 lg:grid-cols-2">
             {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
           {visibleCount < filteredProducts.length && (
             <div className="mt-8 text-center">
-              <Button
+              <button
                 type="button"
                 onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                variant="secondary"
-                size="md"
-                fullWidth
-                className="sm:w-fit sm:mx-auto"
+                className="btn-secondary w-full sm:w-auto"
               >
-                Muat {Math.min(PAGE_SIZE, filteredProducts.length - visibleCount)} produk lagi
-              </Button>
-              <p className="text-xs text-charcoal-brown/50 mt-2">
+                Lihat {Math.min(PAGE_SIZE, filteredProducts.length - visibleCount)} produk lagi
+              </button>
+              <p className="mt-2 text-lg">
                 Menampilkan {visibleProducts.length} dari {filteredProducts.length} produk
               </p>
             </div>
           )}
         </>
       ) : (
-        <div className="text-center py-24 bg-butter/10 rounded-3xl border border-butter/30">
-          <div className="w-24 h-24 bg-stone-200 rounded-full flex items-center justify-center mx-auto mb-6">
-            <ShoppingBag className="w-10 h-10 text-stone-400" />
-          </div>
-          <h2 className="text-2xl font-bold text-charcoal-brown mb-2">
-            Belum Ada Produk
-          </h2>
-          <p className="text-charcoal-brown/60 max-w-md mx-auto">
+        <div className="plate p-6">
+          <ShoppingBag className="h-10 w-10 text-ink" aria-hidden="true" />
+          <h2 className="mt-3 text-2xl font-extrabold">Belum ada produk</h2>
+          <p className="mt-2 text-lg">
             {selectedCategory === "Semua"
               ? "Produk sedang diperbarui. Kembali lagi sebentar lagi, ya."
-              : `Belum ada produk di kategori "${selectedCategory}".`}
+              : `Belum ada produk di kategori "${labelOf(selectedCategory)}".`}
           </p>
           {selectedCategory !== "Semua" && (
             <button
               onClick={() => selectCategory("Semua")}
-              className="mt-6 px-6 py-2 bg-butter/30 text-rust-ink font-medium rounded-full hover:bg-butter/50 transition-colors"
+              type="button"
+              className="btn-secondary mt-5 w-full sm:w-auto"
             >
-              Lihat Semua Produk
+              Lihat semua produk
             </button>
           )}
         </div>

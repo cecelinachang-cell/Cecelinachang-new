@@ -10,8 +10,8 @@ interface WhatsAppAskProps {
   courseSlug: string;
   courseTitle: string;
   price: string;
-  /** "button" is the full-width hero button; "icon" the square one in the sticky bar. */
-  variant?: "button" | "icon";
+  /** "button" is a full-width plate; "link" an underlined line of text; "icon" the square one in the sticky bar. */
+  variant?: "button" | "icon" | "link";
   /** Button text; "Tanya Cece" unless a page needs to say more. */
   label?: string;
   className?: string;
@@ -54,6 +54,22 @@ export function WhatsAppAsk({ courseSlug, courseTitle, price, variant = "button"
         )}
       >
         <MessageCircle className="h-5 w-5" aria-hidden="true" />
+      </a>
+    );
+  }
+
+  if (variant === "link") {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={track}
+        tabIndex={tabIndex}
+        className={cn("link inline-flex min-h-12 items-center gap-2 text-lg", className)}
+      >
+        <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+        {label}
       </a>
     );
   }

@@ -24,18 +24,18 @@ const good = {
   courseSlug: 'bakso-sapi-premium',
   name: '  Ibu   Contoh ',
   phone: '0812 3456 7890',
-  gmail: ' Contoh.Ibu@Gmail.com ',
+  email: ' Contoh.Ibu@Gmail.com ',
   method: 'bc',
   attempt: 'a1b2c3d4-e5f6',
 };
 
 describe('parseOwnCheckoutBody', () => {
-  it('cleans a good form: one space in the name, 62 phone, lower-case Gmail, upper-case method', () => {
+  it('cleans a good form: one space in the name, 62 phone, lower-case email, upper-case method', () => {
     expect(parseOwnCheckoutBody(good)).toEqual({
       courseSlug: 'bakso-sapi-premium',
       name: 'Ibu Contoh',
       phone: '6281234567890',
-      gmail: 'contoh.ibu@gmail.com',
+      email: 'contoh.ibu@gmail.com',
       method: 'BC',
       attempt: 'a1b2c3d4-e5f6',
       addons: [],
@@ -46,7 +46,19 @@ describe('parseOwnCheckoutBody', () => {
   it('names the field that is wrong, in Indonesian', () => {
     expect(parseOwnCheckoutBody({ ...good, name: 'A' })).toEqual({ error: FORM_ERRORS.name, field: 'name' });
     expect(parseOwnCheckoutBody({ ...good, phone: '12345' })).toEqual({ error: FORM_ERRORS.phone, field: 'phone' });
-    expect(parseOwnCheckoutBody({ ...good, gmail: 'ibu@yahoo.com' })).toEqual({ error: FORM_ERRORS.gmail, field: 'gmail' });
+    expect(parseOwnCheckoutBody({ ...good, email: 'ibu@yahoo.com' })).toEqual({ error: FORM_ERRORS.gmail, field: 'email' });
+  });
+
+  it('takes any email for a class that plays on the website', () => {
+    const parsed = parseOwnCheckoutBody({ ...good, email: ' Ibu@Yahoo.co.id ' }, { anyEmail: true });
+    expect('email' in parsed && parsed.email).toBe('ibu@yahoo.co.id');
+    expect(parseOwnCheckoutBody({ ...good, email: 'ibu yahoo' }, { anyEmail: true })).toEqual({ error: FORM_ERRORS.email, field: 'email' });
+  });
+
+  it('still reads the old field name from a page loaded before a deploy', () => {
+    const { email: _ignored, ...rest } = good;
+    const parsed = parseOwnCheckoutBody({ ...rest, gmail: 'ibu@gmail.com' });
+    expect('email' in parsed && parsed.email).toBe('ibu@gmail.com');
     expect(parseOwnCheckoutBody({ ...good, method: '' })).toEqual({ error: FORM_ERRORS.method, field: 'method' });
   });
 
@@ -59,7 +71,7 @@ describe('parseOwnCheckoutBody', () => {
 
   it('never reads a price from the form', () => {
     const parsed = parseOwnCheckoutBody({ ...good, price: 1, amount: 1, total: 1 });
-    expect(Object.keys(parsed).sort()).toEqual(['addons', 'attempt', 'courseSlug', 'gmail', 'method', 'name', 'phone', 'voucher']);
+    expect(Object.keys(parsed).sort()).toEqual(['addons', 'attempt', 'courseSlug', 'email', 'method', 'name', 'phone', 'voucher']);
   });
 });
 
@@ -189,6 +201,13 @@ describe('ownCheckoutSteps', () => {
     expect(steps[2]).toBe(page[2]);
   });
 
+  it('drops the Gmail and Drive steps when the class plays on the website', () => {
+    const steps = ownCheckoutSteps(page, true);
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).toMatch(/alamat email kamu/);
+    expect(steps.join(' ')).not.toMatch(/Gmail|Drive/);
+  });
+
   it('quotes no fee and no separate email field', () => {
     const text = ownCheckoutSteps(page).slice(0, 2).join(' ');
     expect(text).not.toMatch(/Rp|email/i);
@@ -289,5 +308,25 @@ describe('pitchLine', () => {
 
   it('gives nothing for an empty description', () => {
     expect(pitchLine('<p> </p>')).toBeUndefined();
+  });
+});
+
+describe('saveCodeMessage', () => {
+  it('carries the payment details in plain lines, and no personal details', async () => {
+    const { saveCodeMessage } = await import('./ownCheckout');
+    const text = saveCodeMessage({ courseTitle: 'Kelas Bakso Sapi Premium', bank: 'BCA', vaNumber: '1234567890123456', total: 'Rp 603.000', deadline: 'Sabtu 13 Des, 17.30 WIB' });
+    expect(text).toBe(
+      'Halo Cece, ini kode bayar saya untuk Kelas Bakso Sapi Premium:\nBank: BCA\nNomor Virtual Account: 1234 5678 9012 3456\nJumlah: Rp 603.000\nBayar sebelum: Sabtu 13 Des, 17.30 WIB',
+    );
+    expect(saveCodeMessage({ courseTitle: 'X', bank: 'BRI', vaNumber: '12345', total: 'Rp 1', deadline: null })).not.toContain('Bayar sebelum');
+  });
+});
+
+describe('deadlineText absolute', () => {
+  it('names the day instead of "besok" for a saved message', async () => {
+    const { deadlineText } = await import('./ownCheckout');
+    const now = new Date('2026-12-12T08:00:00+07:00');
+    expect(deadlineText('2026-12-13T08:23:00+07:00', now)).toBe('besok jam 08.23 WIB');
+    expect(deadlineText('2026-12-13T08:23:00+07:00', now, { absolute: true })).toBe('Minggu, 13 Desember jam 08.23 WIB');
   });
 });

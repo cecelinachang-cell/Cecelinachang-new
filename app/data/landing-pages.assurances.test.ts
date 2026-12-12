@@ -7,10 +7,17 @@ describe('activeAssurances', () => {
   it('shows the first live Q&A line until it starts', () => {
     const before = activeAssurances(list, new Date('2026-12-13T18:59:00+07:00'));
     expect(before.map((a) => a.icon)).toEqual(['phone', 'clock', 'calendar']);
+    expect(before[2].title).toContain('Minggu 13 Desember');
   });
 
-  it('drops the dated line once the live Q&A has started', () => {
+  it('moves on to the next live Q&A once the first has started', () => {
     const after = activeAssurances(list, new Date('2026-12-13T19:00:00+07:00'));
+    expect(after.map((a) => a.icon)).toEqual(['phone', 'clock', 'calendar']);
+    expect(after[2].title).toContain('Sabtu 19 Desember');
+  });
+
+  it('drops the dated lines once the last live Q&A has started', () => {
+    const after = activeAssurances(list, new Date('2026-12-19T19:00:00+07:00'));
     expect(after.map((a) => a.icon)).toEqual(['phone', 'clock']);
   });
 

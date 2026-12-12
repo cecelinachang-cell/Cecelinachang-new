@@ -1,11 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import { pageSocialMetadata } from "@/lib/seo";
 import Faq from "@/components/Faq";
-import { Button } from "@/components/ui/Button";
+import { faqs } from "@/app/data/faq";
+import { POLICIES } from "@/lib/policies";
 import { waLink } from "@/lib/links";
-import { Marginalia } from "@/components/Marginalia";
+import { STORE } from "@/lib/localStore";
 import { getAllProducts } from "@/lib/products";
 import TokoCatalog from "@/components/toko/TokoCatalog";
 
@@ -28,66 +29,44 @@ export default async function TokoPage() {
   const products = await getAllProducts();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div className="text-center mb-8 sm:mb-12">
-        <h1 className="text-fluid-h1 font-serif font-bold text-rust-ink mb-2 sm:mb-4">
-          Toko Alat Baking Signora
-        </h1>
-        <Marginalia rotate={-2} className="block mb-3">
-          alat yang beneran aku pakai sendiri, bukan sekedar endorse
-        </Marginalia>
-        <p className="text-base sm:text-lg text-charcoal-brown/70 max-w-2xl mx-auto">
-          Alat yang saya pakai sendiri di setiap video, jadi Anda yang belajar masak &amp; baking
-          dari nol bisa pakai alat yang sama. Tokonya di Kota Tangerang. Bisa lihat unitnya, atau kami kirim.
-        </p>
-        <p className="text-sm text-charcoal-brown/70 max-w-2xl mx-auto mt-4">
-          <Link href="/toko/oven" className="text-terracotta font-medium hover:text-rust-ink">Toko oven</Link>
-          {" · "}
-          <Link href="/toko/signora" className="text-terracotta font-medium hover:text-rust-ink">Signora</Link>
-          {" · "}
-          <Link href="/toko/peralatan-masak" className="text-terracotta font-medium hover:text-rust-ink">Peralatan masak</Link>
-        </p>
-      </div>
+    <div className="pb-4">
+      <section className="border-b-[3px] border-ink bg-band px-4 pb-8 pt-6 sm:px-6 sm:pt-10">
+        <div className="mx-auto max-w-5xl">
+          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-[-0.015em] sm:text-[2.875rem]">Toko alat masak Cece</h1>
+          <p className="mt-3 max-w-[44ch] text-xl leading-relaxed">
+            Alat yang Cece pakai di video kelas. Tokonya di {STORE.city}: boleh datang melihat unitnya, atau kami kirim ke
+            rumahmu.
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-lg">
+            <li><Link href="/toko/oven" className="link">Oven</Link></li>
+            <li><Link href="/toko/signora" className="link">Signora</Link></li>
+            <li><Link href="/toko/peralatan-masak" className="link">Peralatan masak</Link></li>
+            <li><a href={STORE.mapsUrl} target="_blank" rel="noopener noreferrer" className="link">Lokasi toko di peta</a></li>
+          </ul>
+        </div>
+      </section>
 
-      <TokoCatalog products={products} />
+      <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
+        <TokoCatalog products={products} />
 
-      {/* Banner Promo */}
-      <div className="mt-10 sm:mt-16 bg-rust-ink rounded-3xl overflow-hidden shadow-xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 items-center">
-          <div className="p-6 sm:p-8 md:p-12 text-center md:text-left">
-            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 sm:mb-4">
-              Butuh Rekomendasi Alat?
-            </h2>
-            <p className="text-butter/90 text-base sm:text-lg mb-6 sm:mb-8">
-              Jangan bingung memilih. Chat admin kami via WhatsApp — respon
-              cepat, gratis konsultasi alat baking yang cocok untuk kebutuhan
-              Anda.
-            </p>
-            <Button
-              href={waLink("Halo Admin, saya butuh rekomendasi alat baking")}
-              external
-              variant="secondary"
-              size="lg"
-              fullWidth
-              className="sm:w-fit bg-white text-rust-ink border-transparent hover:bg-butter/15"
-            >
-              Chat Admin Sekarang
-            </Button>
-          </div>
-          <div className="relative h-56 sm:h-64 md:h-full min-h-[240px] md:min-h-[300px]">
-            <Image
-              src="/images/bakso-sapi-premium.webp"
-              alt="Alat Masak Signora"
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-              referrerPolicy="no-referrer"
-            />
-          </div>
+        <div className="plate mt-12 p-5 sm:p-6">
+          <h2 className="text-2xl font-extrabold leading-tight">Bingung pilih alat?</h2>
+          <p className="mt-2 text-lg leading-relaxed">
+            Ceritakan mau masak apa dan untuk berapa orang. Admin bantu pilihkan alat yang cocok, gratis.
+          </p>
+          <a
+            href={waLink("Halo Admin, saya butuh rekomendasi alat masak")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary mt-4 w-full sm:w-auto"
+          >
+            <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+            Tanya admin di WhatsApp
+          </a>
         </div>
       </div>
 
-      <Faq categories={["shipping", "refund"]} />
+      <Faq items={faqs.filter((f) => f.category === "shipping" || f.a === POLICIES.PRODUCT_RETURN)} />
     </div>
   );
 }

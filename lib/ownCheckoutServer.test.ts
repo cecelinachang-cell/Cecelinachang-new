@@ -17,7 +17,7 @@ const input = (over: Partial<Parameters<typeof createOwnOrder>[0]> = {}) => ({
   courseSlug: 'bakso-sapi-premium',
   name: 'Ibu Contoh',
   phone: '6281234567890',
-  gmail: 'ibu.contoh@gmail.com',
+  email: 'ibu.contoh@gmail.com',
   method: 'BC',
   attempt: 'attempt-0001',
   addons: [] as string[],

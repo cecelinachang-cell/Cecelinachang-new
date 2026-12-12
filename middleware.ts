@@ -1,40 +1,16 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { ADMIN_COOKIE, verifySessionToken } from '@/lib/adminSession';
-import { landingPages } from '@/app/data/landing-pages';
-import { matchAdVariant } from '@/lib/adVariant';
-import { LP_SPLIT_COOKIE, LP_SPLIT_MAX_AGE, armPath, chooseArm, isSplitActive } from '@/lib/lpSplit';
-
-// Landing pages. Two things pick the page a visitor sees, both by rewrite so
-// the address bar and the ad tags stay on /lp/[slug]:
-// 1. Ad-matched headline: a visitor from the "pabrik" ad gets the "pabrik"
-//    headline (copy.adVariants, matched on utm_content = the ad name).
-// 2. The first-screen split test (lib/lpSplit.ts): arm A or B, kept in a
-//    cookie so a returning visitor sees the same version.
-// Anything else under /lp passes straight through.
-function landingRewrite(request: NextRequest): NextResponse {
-  const m = /^\/lp\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
+// Old landing pages. Since the Dec 2026 redesign every class has one page,
+// /kursus/[slug]. /lp/[slug] (and its old test arms /b, /c, /v/...) send the
+// visitor there with the whole query string, so ad tags (utm_*, fbclid) are
+// kept. /lp/semua-kelas goes to the class list. Temporary (307) redirects,
+// so the old pages can come back without browsers having cached the move.
+function landingRedirect(request: NextRequest): NextResponse {
+  const m = /^\/lp\/([^/]+)/.exec(request.nextUrl.pathname);
   const slug = m?.[1];
-  const copy = slug ? landingPages[slug] : undefined;
-  if (!slug || !copy) return NextResponse.next();
-
-  const key = matchAdVariant(copy.adVariants, request.nextUrl.searchParams.get('utm_content'));
-  const split = isSplitActive(slug)
-    ? chooseArm(request.nextUrl.searchParams.get('lp'), request.cookies.get(LP_SPLIT_COOKIE)?.value)
-    : null;
-
-  const target = armPath(slug, split?.arm ?? 'a', key);
-  let response: NextResponse;
-  if (target === request.nextUrl.pathname.replace(/\/$/, '')) {
-    response = NextResponse.next();
-  } else {
-    const url = request.nextUrl.clone();
-    url.pathname = target;
-    response = NextResponse.rewrite(url);
-  }
-  if (split?.fresh) {
-    response.cookies.set(LP_SPLIT_COOKIE, split.arm, { maxAge: LP_SPLIT_MAX_AGE, path: '/', sameSite: 'lax' });
-  }
-  return response;
+  const url = request.nextUrl.clone();
+  url.pathname = !slug || slug === 'semua-kelas' ? '/kursus' : `/kursus/${slug}`;
+  return NextResponse.redirect(url, 307);
 }
 
 // Server-side gate for the admin area. The /admin layout only redirects in
@@ -48,8 +24,8 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Landing pages are public; never fall through to the admin gate below.
-  if (pathname.startsWith('/lp/')) {
-    return landingRewrite(request);
+  if (pathname === '/lp' || pathname.startsWith('/lp/')) {
+    return landingRedirect(request);
   }
 
   if (PUBLIC_ADMIN_PATHS.has(pathname)) {
@@ -74,5 +50,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/admin/:path*', '/lp/:path*'],
+  matcher: ['/admin/:path*', '/api/admin/:path*', '/lp', '/lp/:path*'],
 };

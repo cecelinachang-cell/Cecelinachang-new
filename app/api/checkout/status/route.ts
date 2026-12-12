@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isOrderId } from '@/lib/ownCheckout';
 import { readOwnOrder } from '@/lib/ownCheckoutServer';
 import { getClientIp, isRateLimited } from '@/lib/rate-limit';
+import { grantAndWelcome, siteOrigin } from '@/lib/members/welcome';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -23,5 +24,7 @@ export async function GET(req: NextRequest) {
     const gone = result.code === 'ORDER_NOT_FOUND' || result.code === 'INVALID_ORDER_ID';
     return NextResponse.json({ ok: false, retry: !gone }, { status: gone ? 404 : 503, headers: NO_STORE });
   }
+  // Paid: the class goes on the buyer's list now, while they are still on the page.
+  if (result.order.status === 'PAID') await grantAndWelcome(orderId, siteOrigin(req));
   return NextResponse.json({ ok: true, order: result.order }, { headers: NO_STORE });
 }

@@ -79,7 +79,7 @@ export default async function SignoraStorePage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="mx-auto max-w-5xl px-4 pb-4 pt-6 sm:px-6 sm:pt-10">
       <JsonLd
         data={localPageJsonLd({
           path: PATH,
@@ -100,14 +100,14 @@ export default async function SignoraStorePage() {
       <VisitStore message="Halo Admin, saya cari Signora di Tangerang. Boleh konsultasi dan lihat unitnya?" />
 
       <section className="mb-10 sm:mb-14">
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink mb-3">
+        <h2 className="text-[1.75rem] font-extrabold leading-tight mb-3">
           Yang biasanya dicari orang
         </h2>
-        <p className="text-charcoal-brown/75 max-w-3xl mb-6 leading-relaxed">
+        <p className="text-ink max-w-3xl mb-6 leading-relaxed">
           Sebagian besar yang datang nyari oven atau alat yang kelihatan di video. Kalau kamu sudah tahu modelnya, sebut saja di WhatsApp. Kalau belum, ceritakan dulu mau dipakai masak apa.
         </p>
         {uniqueFeatured.length > 0 && (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-8">
+          <div className="grid gap-4 lg:grid-cols-2">
             {uniqueFeatured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -117,31 +117,31 @@ export default async function SignoraStorePage() {
 
       {counts.length > 0 && (
         <section className="mb-10">
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink mb-4">
+          <h2 className="text-[1.75rem] font-extrabold leading-tight mb-4">
             Isi toko sekarang
           </h2>
           <ul className="flex flex-wrap gap-2">
             {counts.map((category) => (
-              <li key={category.name} className="bg-white border border-butter/40 rounded-full px-4 py-2 text-sm text-charcoal-brown">
+              <li key={category.name} className="rounded-[12px] border-2 border-ink px-4 py-2 text-lg font-extrabold">
                 {category.name}
-                <span className="text-charcoal-brown/50"> · {category.count}</span>
+                <span className="text-ink"> · {category.count}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <p className="text-charcoal-brown/80 leading-relaxed max-w-3xl">
+      <p className="text-ink leading-relaxed max-w-3xl">
         Daftar lengkap dan harganya ada di{' '}
-        <Link href="/toko" className="text-terracotta font-medium hover:text-rust-ink">
+        <Link href="/toko" className="link">
           toko
         </Link>
         . Kalau yang kamu cari oven, buka{' '}
-        <Link href="/toko/oven" className="text-terracotta font-medium hover:text-rust-ink">
+        <Link href="/toko/oven" className="link">
           toko oven Tangerang
         </Link>
         . Untuk panci, wajan, dan presto, lihat{' '}
-        <Link href="/toko/peralatan-masak" className="text-terracotta font-medium hover:text-rust-ink">
+        <Link href="/toko/peralatan-masak" className="link">
           peralatan masak
         </Link>
         .

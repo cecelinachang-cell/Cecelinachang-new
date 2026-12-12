@@ -138,11 +138,17 @@ export interface CourseAssurance {
   title: string;
   short: string;
   body?: string;
+  /** ISO time with offset. The line shows only from this moment. */
+  startsAt?: string;
+  /** ISO time with offset. The line disappears from this moment. */
   endsAt?: string;
 }
 
 export function activeAssurances(list: CourseAssurance[] | undefined, now: Date = new Date()): CourseAssurance[] {
-  return (list ?? []).filter((a) => !a.endsAt || new Date(a.endsAt).getTime() > now.getTime());
+  const t = now.getTime();
+  return (list ?? []).filter(
+    (a) => (!a.startsAt || new Date(a.startsAt).getTime() <= t) && (!a.endsAt || new Date(a.endsAt).getTime() > t),
+  );
 }
 
 export interface CourseGuarantee {
@@ -278,11 +284,11 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     // Lynk adds its payment fee after the buyer picks a method (QRIS +Rp 3.493
     // on 14 Nov 2026), so the total is named here before it surprises anyone.
     heroSteps: [
-      'Klik "Bayar Sekarang", lalu pilih cara bayar: QRIS, e-wallet, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya, untuk QRIS sekitar Rp 3.500.',
+      'Ketuk "Bayar Sekarang", lalu pilih cara bayar: QRIS, e-wallet, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya, untuk QRIS sekitar Rp 3.500.',
       'Tulis alamat Gmail kamu (yang belakangnya @gmail.com) di formulir pembayaran.',
       'Link kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja, akses seumur hidup.',
     ],
-    heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Klik "Tanya Cece", nanti dibantu lewat WhatsApp.',
+    heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
     heroTrustLine: 'Diajarin langsung sama Cece, yang 18 tahun punya pabrik bakso (1998–2016).',
     // Verbatim from wa-ayam-cucu.jpg (shown in full further down the page).
     heroTestimonial: {
@@ -297,7 +303,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       what: 'Kelas video 40 menit, 3 resep: bakso sapi, bakso urat, dan tahu bakso. Ditonton di HP dari rumah, boleh diulang-ulang. Buat keluarga, buat cucu, atau buat jualan juga bisa.',
       priceNote: 'Sekali bayar. Akses seumur hidup.',
       steps: [
-        'Klik "Bayar Sekarang". Isi nama, email, dan nomor WhatsApp, lalu tulis alamat Gmail kamu (yang belakangnya @gmail.com).',
+        'Ketuk "Bayar Sekarang". Isi nama, email, dan nomor WhatsApp, lalu tulis alamat Gmail kamu (yang belakangnya @gmail.com).',
         'Pilih cara bayar: QRIS, e-wallet, atau transfer bank (Virtual Account). Ada biaya admin kecil dari cara bayarnya, untuk QRIS sekitar Rp 3.500.',
         'Kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja.',
       ],
@@ -403,13 +409,14 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     // video teaches 3 recipes (bakso sapi, bakso urat, tahu bakso); the
     // large-print recipe card is in the class Drive folder since 19 Nov; she
     // checks students' photos and helps with Gmail/Drive herself; live Q&A
-    // Sunday 19.00 WIB every 2 weeks from 13 Dec 2026.
+    // Sunday 13 Dec 2026, 19.00 WIB; the owner set the next one for Saturday
+    // 19 Dec (12 Dec), so the page no longer promises a fixed day or rhythm.
     offerIncludes: [
       '3 resep dalam 1 kelas: bakso sapi, bakso urat, dan tahu bakso',
       'Video 40 menit, ditonton di HP, akses seumur hidup',
       'E-book resep dan kartu resep huruf besar, tinggal cetak',
       'Klinik Bakso: kirim foto baksomu ke WhatsApp Cece, nanti Cece kasih tahu salahnya di mana',
-      'Tanya jawab live bareng Cece tiap 2 minggu, Minggu jam 19.00 WIB',
+      'Ikut tanya jawab live bareng Cece, jam 19.00 WIB',
       'Dibantu Cece sendiri kalau bingung buka kelasnya di Gmail atau Google Drive',
       'Sertifikat digital',
     ],
@@ -440,6 +447,14 @@ export const landingPages: Record<string, AnyLandingCopy> = {
         title: 'Tanya jawab live pertama: Minggu 13 Desember, jam 19.00 WIB.',
         short: 'Daftar sebelum itu, langsung bisa ikut tanya Cece.',
         endsAt: '2026-12-13T19:00:00+07:00',
+      },
+      {
+        // Owner, 12 Dec 2026: "the next qna will be on the next saturday". Time assumed same as the first (19.00 WIB).
+        icon: 'calendar',
+        title: 'Tanya jawab live berikutnya: Sabtu 19 Desember, jam 19.00 WIB.',
+        short: 'Daftar sebelum itu, langsung bisa ikut tanya Cece.',
+        startsAt: '2026-12-13T19:00:00+07:00',
+        endsAt: '2026-12-19T19:00:00+07:00',
       },
     ],
     // The Go Hiong Roll bonus (until 14 Dec) was withdrawn on 2 Dec 2026 at the
@@ -560,12 +575,12 @@ export const landingPages: Record<string, AnyLandingCopy> = {
         question: 'Saya nggak punya Gmail, gimana?',
         nearQuiz: true,
         answer:
-          'Kelasnya ada di Google Drive, jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, klik "Tanya Cece", nanti dibantu lewat WhatsApp.',
+          'Kelasnya ada di Google Drive, jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
       },
       {
         question: 'Sudah bayar tapi kelasnya belum masuk?',
         answer:
-          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, klik "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
+          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
       },
       {
         question: 'Alat apa yang dibutuhkan?',
@@ -603,11 +618,11 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     // Same steps as Bakso. No fee amount here: Lynk's fee was only checked
     // on the Bakso price.
     heroSteps: [
-      'Klik "Bayar Sekarang", lalu pilih cara bayar: QRIS, GoPay, ShopeePay, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya.',
+      'Ketuk "Bayar Sekarang", lalu pilih cara bayar: QRIS, GoPay, ShopeePay, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya.',
       'Tulis alamat Gmail kamu (yang belakangnya @gmail.com) di formulir pembayaran.',
       'Link kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja, akses seumur hidup.',
     ],
-    heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Klik "Tanya Cece", nanti dibantu lewat WhatsApp.',
+    heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
     // Verbatim from wa-berhasil-sekali-coba.jpg (shown in full below the hero).
     heroQuote: { text: 'Berhasil Ce, sekali coba. Terimakasih Ce ilmunya.', source: 'Murid kelas lapis legit' },
     // The three Nov 2026 ad cuts: "lapis-A-kering", "lapis-B-takut-gagal",
@@ -741,7 +756,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Bagaimana cara akses kelasnya?',
         answer:
-          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), akses folder kelas di Google Drive langsung masuk ke Gmail yang kamu isi waktu bayar. Jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, klik "Tanya Cece", nanti dibantu lewat WhatsApp.',
+          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), akses folder kelas di Google Drive langsung masuk ke Gmail yang kamu isi waktu bayar. Jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
       },
       {
         question: 'Alat apa yang dibutuhkan?',
@@ -756,7 +771,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Sudah bayar tapi kelasnya belum masuk?',
         answer:
-          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, klik "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
+          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
       },
     ],
   },
@@ -787,11 +802,11 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       'Bayar lewat QRIS, GoPay, ShopeePay, atau Virtual Account. Akses kelas langsung masuk ke Gmail kamu lewat Google Drive.',
     // Same steps as Bakso and Lapis.
     heroSteps: [
-      'Klik "Bayar Sekarang", lalu pilih cara bayar: QRIS, GoPay, ShopeePay, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya.',
+      'Ketuk "Bayar Sekarang", lalu pilih cara bayar: QRIS, GoPay, ShopeePay, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya.',
       'Tulis alamat Gmail kamu (yang belakangnya @gmail.com) di formulir pembayaran.',
       'Link kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja, akses seumur hidup.',
     ],
-    heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Klik "Tanya Cece", nanti dibantu lewat WhatsApp.',
+    heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
 
     proofTitle: 'Hasil otak-otak murid',
     proofIntro: 'Foto dan pesan asli dari murid, dikirim ke Cece setelah mereka coba resepnya.',
@@ -853,7 +868,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
           note: 'Cece mencetak pakai pisau makan yang dibalik. Spatula kecil juga bisa. Pemula boleh cetak bulat dulu.',
         },
       ],
-      note: 'Food processor yang Cece pakai ada di CeceLinaChang Store. Kalau ragu alat di rumah bisa dipakai atau tidak, klik "Tanya Cece" dulu.',
+      note: 'Food processor yang Cece pakai ada di CeceLinaChang Store. Kalau ragu alat di rumah bisa dipakai atau tidak, ketuk "Tanya Cece" dulu.',
     },
 
     offerIncludes: [
@@ -883,7 +898,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Bagaimana cara akses kelasnya?',
         answer:
-          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), akses folder kelas di Google Drive langsung masuk ke Gmail yang kamu isi waktu bayar. Jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, klik "Tanya Cece", nanti dibantu lewat WhatsApp.',
+          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), akses folder kelas di Google Drive langsung masuk ke Gmail yang kamu isi waktu bayar. Jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
       },
       {
         question: 'Alat apa yang dibutuhkan?',
@@ -898,7 +913,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Sudah bayar tapi kelasnya belum masuk?',
         answer:
-          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, klik "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
+          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
       },
     ],
   },

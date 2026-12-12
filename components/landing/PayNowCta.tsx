@@ -51,14 +51,14 @@ export function PayNowCta({ courseSlug, courseTitle, price, label, className, va
         })
       }
       className={cn(
-        "tap-target inline-flex items-center justify-center gap-2 rounded-xl text-center font-bold text-white transition-[transform,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mie motion-reduce:transition-none",
         variant === "primary"
-          ? "min-h-14 bg-sambal px-6 py-4 text-base shadow-[0_6px_0_0_var(--color-sambal-deep)] active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-sambal-deep)] sm:text-lg"
-          : "min-h-12 flex-1 bg-sambal px-4 py-3 active:bg-sambal-deep",
+          ? "btn-primary"
+          : "tap-target inline-flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-go px-3 py-3 text-center text-lg font-bold text-white active:bg-go-deep",
         className,
       )}
     >
-      <Lock className="h-5 w-5 shrink-0" aria-hidden="true" />
+      {/* The bar is narrow on a phone: the words fit on one line without the lock. */}
+      {variant === "primary" && <Lock className="h-6 w-6 shrink-0" aria-hidden="true" />}
       {text}
     </a>
   );

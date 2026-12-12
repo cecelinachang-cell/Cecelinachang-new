@@ -5,12 +5,14 @@ import Image from "next/image";
 import { Check, ChevronLeft, CircleCheck, Clock, Copy, Download, LoaderCircle, Lock, MessageCircle, Ticket } from "lucide-react";
 import { waLink } from "@/lib/links";
 import { suggestEmailFix, isValidIndonesianPhone } from "@/lib/leadValidation";
+import { isEmailAddress } from "@/lib/members/token";
 import { withAdTags } from "@/lib/lynk";
 import {
   FORM_ERRORS,
   countdownText,
   deadlineText,
   formatRupiah,
+  saveCodeMessage,
   isGmailAddress,
   isOrderId,
   normalizeVoucher,
@@ -24,6 +26,7 @@ import {
 import { lynkPurchaseEventId, parseIdr, trackPixelCustom, trackPixelEvent, trackPurchase } from "@/lib/pixels";
 import { useAdSearch } from "@/lib/useAdSearch";
 import { cn } from "@/lib/utils";
+import { isInAppBrowser } from "@/lib/inAppBrowser";
 
 interface OwnCheckoutProps {
   courseSlug: string;
@@ -37,6 +40,8 @@ interface OwnCheckoutProps {
   backHref: string;
   /** The class's own Lynk checkout page, for when ours cannot take the order. */
   lynkUrl: string | null;
+  /** "Kelas Saya", when this class already plays on the site (lib/members/ready.ts). */
+  watchHref?: string;
 }
 
 type Options =
@@ -46,7 +51,7 @@ type Options =
 
 type Phase = "form" | "pay" | "paid" | "expired";
 
-type FieldName = "name" | "phone" | "gmail" | "method";
+type FieldName = "name" | "phone" | "email" | "method";
 
 type QuoteAnswer = { ok: true } | { ok: false; code: string; error: string };
 
@@ -59,6 +64,8 @@ interface StoredOrder {
   orderId: string;
   label: string;
   at: number;
+  /** Kelas Saya order pass (app/api/belajar/pesanan): signs the buyer in once the order is paid. */
+  pass?: string;
 }
 
 function readStored(slug: string): StoredOrder | null {
@@ -68,7 +75,13 @@ function readStored(slug: string): StoredOrder | null {
     const v = JSON.parse(raw) as Partial<StoredOrder> | null;
     if (!v || v.slug !== slug || !isOrderId(v.orderId) || typeof v.at !== "number") return null;
     if (Date.now() - v.at > STORE_MAX_AGE_MS) return null;
-    return { slug, orderId: v.orderId, label: typeof v.label === "string" ? v.label : "", at: v.at };
+    return {
+      slug,
+      orderId: v.orderId,
+      label: typeof v.label === "string" ? v.label : "",
+      at: v.at,
+      pass: typeof v.pass === "string" ? v.pass : undefined,
+    };
   } catch {
     return null;
   }
@@ -91,23 +104,16 @@ function newAttemptId(): string {
   }
 }
 
-// Same red apron band as the landing pages.
-const apronStripes = {
-  backgroundColor: "var(--color-sambal)",
-  backgroundImage: "repeating-linear-gradient(90deg, transparent 0 14px, rgba(255,255,255,0.08) 14px 16px)",
-};
-
-const h2 = "font-display text-[1.5rem] font-extrabold leading-tight tracking-[-0.015em]";
-const primaryButton =
-  "tap-target inline-flex min-h-16 w-full items-center justify-center gap-2 rounded-xl bg-sambal px-6 py-4 text-center text-lg font-bold text-white shadow-[0_6px_0_0_var(--color-sambal-deep)] transition-[transform,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mie active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-sambal-deep)] disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none sm:text-xl";
-const quietButton =
-  "tap-target inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-kecap bg-white px-5 py-3 text-center text-lg font-bold text-kecap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-mie active:bg-enamel";
-const textLink = "text-lg text-seledri underline decoration-seledri/40 underline-offset-4";
+// The site's enamel style (app/globals.css): one green button, navy the rest.
+const h2 = "text-[1.625rem] font-extrabold leading-tight tracking-[-0.01em]";
+const primaryButton = "btn-primary w-full disabled:cursor-wait disabled:opacity-80";
+const quietButton = "btn-secondary w-full";
+const textLink = "link text-lg";
 
 const GROUPS: { group: PayGroup; title: string; hint: string }[] = [
-  { group: "bank", title: "Transfer bank", hint: "BCA, Mandiri, BRI, BNI dan bank lain" },
-  { group: "qris", title: "QRIS", hint: "Scan dari m-banking atau e-wallet apa saja" },
-  { group: "ewallet", title: "E-wallet", hint: "ShopeePay, OVO atau DANA" },
+  { group: "bank", title: "Transfer bank", hint: "Dapat nomor khusus untuk transfer dari m-banking atau ATM. BCA, Mandiri, BRI, BNI dan bank lain" },
+  { group: "qris", title: "QRIS", hint: "Kode kotak yang di-scan dari aplikasi bank, GoPay, OVO, DANA atau ShopeePay" },
+  { group: "ewallet", title: "E-wallet", hint: "Bayar dari aplikasi ShopeePay, OVO atau DANA" },
 ];
 
 /**
@@ -129,13 +135,16 @@ const GROUPS: { group: PayGroup; title: string; hint: string }[] = [
  * made, OC_Paid / OC_Expired / OC_Fallback for the ways it can end. The
  * Purchase itself still comes from the Lynk webhook, so it is not sent here.
  */
-export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guaranteeLine, backHref, lynkUrl }: OwnCheckoutProps) {
+export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guaranteeLine, backHref, lynkUrl, watchHref }: OwnCheckoutProps) {
   const [options, setOptions] = useState<Options>({ state: "loading" });
   const [phase, setPhase] = useState<Phase>("form");
   const [order, setOrder] = useState<PayOrder | null>(null);
+  const [pass, setPass] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [gmail, setGmail] = useState("");
+  const [email, setEmail] = useState("");
+  // A class that plays on the website takes any email; one still sent through Google Drive needs a Gmail.
+  const playsOnSite = Boolean(watchHref);
   const [website, setWebsite] = useState("");
   const [group, setGroup] = useState<PayGroup | null>(null);
   const [methodCode, setMethodCode] = useState<string | null>(null);
@@ -227,9 +236,11 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
         const found = { ...json.order, methodLabel: json.order.methodLabel || stored.label };
         if (found.status === "PENDING") {
           setOrder(found);
+          setPass(stored.pass ?? null);
           setPhase("pay");
         } else if (found.status === "PAID") {
           setOrder(found);
+          setPass(stored.pass ?? null);
           setPhase("paid");
         } else {
           writeStored(null);
@@ -337,7 +348,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
     const found: Partial<Record<FieldName, string>> = {};
     if (name.trim().length < 2) found.name = FORM_ERRORS.name;
     if (!isValidIndonesianPhone(phone.trim())) found.phone = FORM_ERRORS.phone;
-    if (!isGmailAddress(gmail)) found.gmail = FORM_ERRORS.gmail;
+    if (playsOnSite ? !isEmailAddress(email.trim()) : !isGmailAddress(email)) found.email = playsOnSite ? FORM_ERRORS.email : FORM_ERRORS.gmail;
     if (!method) found.method = FORM_ERRORS.method;
     return found;
   }
@@ -347,7 +358,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
     if (busy) return;
     const found = validate();
     setErrors(found);
-    const first = (["name", "phone", "gmail", "method"] as const).find((f) => found[f]);
+    const first = (["name", "phone", "email", "method"] as const).find((f) => found[f]);
     if (first) {
       document.getElementById(`oc-${first}`)?.focus();
       return;
@@ -366,7 +377,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
       courseSlug,
       name: name.trim(),
       phone: phone.trim(),
-      gmail: gmail.trim().toLowerCase(),
+      email: email.trim().toLowerCase(),
       method: method.code,
       addons: addonIds,
       voucher,
@@ -385,11 +396,12 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
         body: JSON.stringify({ ...fields, attempt, website }),
       });
       const json = (await res.json().catch(() => null)) as
-        | { ok?: boolean; order?: PayOrder; error?: string; field?: FieldName; fallbackUrl?: string | null }
+        | { ok?: boolean; order?: PayOrder; pass?: string; error?: string; field?: FieldName; fallbackUrl?: string | null }
         | null;
       if (json?.ok && json.order) {
         lastSubmit.current = null;
-        writeStored({ slug: courseSlug, orderId: json.order.orderId, label: json.order.methodLabel, at: Date.now() });
+        writeStored({ slug: courseSlug, orderId: json.order.orderId, label: json.order.methodLabel, at: Date.now(), pass: json.pass });
+        setPass(json.pass ?? null);
         trackPixelEvent("AddPaymentInfo", { contentId: courseSlug, contentName: courseTitle, contentType: "course", value: goods });
         setOrder(json.order);
         goTo(json.order.status === "PAID" ? "paid" : "pay");
@@ -412,6 +424,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
   function startOver() {
     writeStored(null);
     setOrder(null);
+    setPass(null);
     setErrors({});
     goTo("form");
   }
@@ -430,20 +443,36 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
 
   return (
     <div data-own-checkout className="min-h-screen pb-16">
-      <div style={apronStripes} className="px-4 pb-6 pt-4 text-white sm:px-6 sm:pb-8 sm:pt-6">
+      {/* The page is enclosed (no site menu), so it carries Cece's face and name itself. */}
+      <div className="bg-ink px-4 pb-6 pt-3 text-white sm:px-6 sm:pb-8 sm:pt-5">
         <div className="mx-auto max-w-xl">
+          {/* Same sign as the site header: "Cece Lina Chang KITCHEN" with her face on the right. */}
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 leading-none">
+              <span className="block text-[1.5rem] font-extrabold tracking-[-0.01em]">Cece Lina Chang</span>
+              <span className="mt-1.5 block text-[0.875rem] font-extrabold tracking-[0.32em] text-mie">KITCHEN</span>
+            </p>
+            <Image
+              src="/images/cece-wajah.webp"
+              alt=""
+              width={48}
+              height={48}
+              priority
+              className="h-12 w-12 shrink-0 rounded-xl border-2 border-mie object-cover"
+            />
+          </div>
           {phase === "form" && (
-            <a href={backHref} className="tap-target -ml-1 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-white/90 underline-offset-4 hover:underline">
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              Kembali
+            <a href={backHref} className="-ml-1 mt-3 inline-flex min-h-12 items-center gap-1 text-lg font-bold text-white underline decoration-2 underline-offset-[0.2em]">
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+              Kembali ke halaman kelas
             </a>
           )}
           <h1
             ref={headingRef}
             tabIndex={-1}
             className={cn(
-              "font-display text-[1.75rem] font-extrabold leading-[1.15] tracking-[-0.025em] text-balance outline-none sm:text-4xl",
-              phase === "form" ? "mt-2" : "mt-3",
+              "text-[1.875rem] font-extrabold leading-[1.15] tracking-[-0.015em] text-balance outline-none sm:text-4xl",
+              phase === "form" ? "mt-1" : "mt-4",
             )}
           >
             {phase === "form" && `Daftar ${courseTitle}`}
@@ -462,7 +491,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                 <strong className="font-display text-[1.75rem] font-extrabold tracking-[-0.02em]">
                   {classPrice ? formatRupiah(classPrice) : price}
                 </strong>
-                {priceNote && <span className="ml-2">{priceNote}</span>}
+                {priceNote && <span className="ml-2 inline-block max-w-full">{priceNote}</span>}
               </p>
               {guaranteeLine && (
                 <p className="mt-3 flex items-start gap-2 text-lg leading-snug">
@@ -512,37 +541,61 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
-                      placeholder="0812 3456 7890"
+                      hint="Contoh: 0812 3456 7890"
                     />
                     <div>
                       <Field
-                        id="oc-gmail"
-                        label="Alamat Gmail"
-                        hint="Kelasnya dikirim ke Gmail ini lewat Google Drive."
-                        value={gmail}
+                        id="oc-email"
+                        label={playsOnSite ? "Email" : "Alamat Gmail"}
+                        hint={
+                          playsOnSite
+                            ? "Bukti bayar dan tombol untuk membuka kelas dikirim ke email ini. Contoh: namakamu@gmail.com"
+                            : "Kelasnya dikirim ke Gmail ini lewat Google Drive. Contoh: namakamu@gmail.com"
+                        }
+                        value={email}
                         onChange={(v) => {
-                          setGmail(v);
-                          if (errors.gmail) setErrors((e) => ({ ...e, gmail: undefined }));
+                          setEmail(v);
+                          if (errors.email) setErrors((e) => ({ ...e, email: undefined }));
                         }}
-                        error={errors.gmail}
+                        error={errors.email}
                         type="email"
                         inputMode="email"
                         autoComplete="email"
                         autoCapitalize="none"
-                        placeholder="namakamu@gmail.com"
                       />
-                      {suggestEmailFix(gmail.trim()) && (
+                      {suggestEmailFix(email.trim()) && (
                         <button
                           type="button"
                           onClick={() => {
-                            setGmail(suggestEmailFix(gmail.trim()) ?? gmail);
-                            setErrors((e) => ({ ...e, gmail: undefined }));
+                            setEmail(suggestEmailFix(email.trim()) ?? email);
+                            setErrors((e) => ({ ...e, email: undefined }));
                           }}
                           className={cn("tap-target mt-2 min-h-11 text-left", textLink)}
                         >
-                          Maksudnya {suggestEmailFix(gmail.trim())}? Ketuk untuk perbaiki
+                          Maksudnya {suggestEmailFix(email.trim())}? Ketuk untuk perbaiki
                         </button>
                       )}
+                      <details className="mt-3 text-lg leading-snug">
+                        <summary className="link min-h-12 cursor-pointer py-2">
+                          {playsOnSite ? "Lupa alamat email kamu?" : "Lupa Gmail kamu, atau belum punya?"}
+                        </summary>
+                        <p className="mt-2">
+                          Di HP Android, buka <strong>Pengaturan</strong>, lalu <strong>Google</strong>. Alamat Gmail kamu ada di bagian paling atas.
+                          {playsOnSite && " Email lain, seperti Yahoo, juga boleh."}
+                        </p>
+                        <p className="mt-2">
+                          {playsOnSite ? "Belum punya email?" : "Belum punya Gmail?"}{" "}
+                          <a
+                            href={waLink(`Halo Cece, saya mau beli ${courseTitle} tapi belum punya ${playsOnSite ? "email" : "Gmail"}.`)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link"
+                          >
+                            Tanya Cece lewat WhatsApp
+                          </a>
+                          , nanti dibantu.
+                        </p>
+                      </details>
                     </div>
                     {/* Honeypot: hidden from people, filled by bots. */}
                     <div className="hidden" aria-hidden="true">
@@ -553,7 +606,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </div>
                   </div>
 
-                  <fieldset className="mt-10" aria-describedby={errors.method ? "oc-method-error" : undefined}>
+                  <fieldset className="mt-10 min-w-0" aria-describedby={errors.method ? "oc-method-error" : undefined}>
                     <legend className={h2}>Pilih cara bayar</legend>
                     {options.state === "loading" ? (
                       <p className="mt-4 flex items-center gap-2 text-lg text-steel" role="status">
@@ -566,30 +619,50 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           const inGroup = methods.filter((m) => m.group === g.group);
                           const open = group === g.group;
                           return (
-                            <div key={g.group} className={cn("rounded-xl border-2 bg-white", open ? "border-kecap" : "border-steel-line")}>
-                              <label className="tap-target flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3">
+                            // Signature choice: the picked option turns into a navy plate with a big white tick.
+                            <div key={g.group} className="overflow-hidden rounded-[14px] border-[3px] border-ink bg-white">
+                              <label
+                                className={cn(
+                                  "flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-[6px] has-[:focus-visible]:outline-focus",
+                                  open ? "bg-ink text-white" : "bg-white hover:bg-band",
+                                )}
+                              >
                                 <input
                                   type="radio"
                                   name="oc-group"
                                   checked={open}
                                   onChange={() => pickGroup(g.group)}
-                                  className="h-6 w-6 shrink-0 accent-[var(--color-sambal)]"
+                                  className="sr-only"
                                 />
-                                <span>
-                                  <span className="block text-lg font-bold leading-tight">{g.title}</span>
-                                  <span className="block text-base leading-snug text-steel">{g.hint}</span>
+                                <span
+                                  aria-hidden="true"
+                                  className={cn(
+                                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[3px]",
+                                    open ? "border-white bg-white text-ink" : "border-ink bg-white",
+                                  )}
+                                >
+                                  {open && <Check className="h-5 w-5" strokeWidth={4} />}
+                                </span>
+                                <span className="min-w-0 [overflow-wrap:anywhere]">
+                                  <span className="block text-xl font-extrabold leading-tight">{g.title}</span>
+                                  <span className={cn("block text-lg leading-snug", open ? "text-white/90" : "text-ink-soft")}>{g.hint}</span>
+                                  {feeRange(inGroup) && (
+                                    <span className={cn("mt-1 block text-lg font-bold leading-snug", open ? "text-white" : "text-ink")}>
+                                      Biaya admin {feeRange(inGroup)}
+                                    </span>
+                                  )}
                                 </span>
                               </label>
                               {open && inGroup.length > 1 && (
-                                <div className="border-t-2 border-steel-line px-4 pb-4 pt-3">
-                                  <p className="text-base font-semibold">{g.group === "bank" ? "Bank kamu yang mana?" : "Pakai yang mana?"}</p>
+                                <div className="px-4 pb-4 pt-3">
+                                  <p className="text-lg font-bold">{g.group === "bank" ? "Bank kamu yang mana?" : "Pakai yang mana?"}</p>
                                   <div className="mt-2 grid grid-cols-2 gap-2">
                                     {inGroup.map((m) => (
                                       <label
                                         key={m.code}
                                         className={cn(
-                                          "tap-target flex min-h-13 cursor-pointer items-center justify-center rounded-lg border-2 px-2 py-2 text-center text-base font-bold leading-tight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mie",
-                                          m.code === methodCode ? "border-kecap bg-kecap text-white" : "border-steel-line bg-white",
+                                          "flex min-h-14 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border-[3px] px-2 py-2 text-center text-lg font-bold leading-tight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
+                                          m.code === methodCode ? "border-ink bg-ink text-white" : "border-steel-line bg-white hover:bg-band",
                                           m.label.length > 14 && "col-span-2",
                                         )}
                                       >
@@ -603,6 +676,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                                             setErrors((e) => ({ ...e, method: undefined, form: undefined }));
                                           }}
                                         />
+                                        {m.code === methodCode && <Check className="h-5 w-5 shrink-0" strokeWidth={4} aria-hidden="true" />}
                                         {m.label}
                                       </label>
                                     ))}
@@ -729,7 +803,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           setVoucherOpen(true);
                           requestAnimationFrame(() => document.getElementById("oc-voucher")?.focus());
                         }}
-                        className="tap-target inline-flex min-h-11 items-center gap-2 text-base text-steel underline decoration-steel/40 underline-offset-4"
+                        className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-ink underline decoration-2 underline-offset-[0.2em]"
                       >
                         <Ticket className="h-5 w-5 shrink-0" aria-hidden="true" />
                         Punya kode voucher?
@@ -767,7 +841,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     )}
                   </button>
                   <p className="mt-4 text-base leading-snug text-steel">
-                    Pembayaran diproses oleh Lynk.id. Bukti bayar dikirim ke Gmail kamu.{" "}
+                    Pembayaran diproses oleh Lynk.id. Bukti bayar dikirim ke {playsOnSite ? "email" : "Gmail"} kamu.{" "}
                     <a href="/kebijakan-privasi" className="underline underline-offset-2">
                       Kebijakan privasi
                     </a>
@@ -782,6 +856,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
             <PayScreen
               order={order}
               courseSlug={courseSlug}
+              courseTitle={courseTitle}
               onPaid={(paid) => {
                 setOrder(paid);
                 goTo("paid");
@@ -803,26 +878,55 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                   {chosenAddons.length > 0 ? `${courseTitle} dan ${chosenAddons.map((a) => a.name).join(", ")}` : courseTitle} sudah jadi milik kamu.
                 </span>
               </p>
-              <p className="mt-5 text-lg leading-relaxed">
-                Kelas langsung masuk ke Gmail kamu lewat Google Drive{gmail ? ` (${gmail.trim().toLowerCase()})` : ""}. Buka pakai Gmail yang sama, tonton kapan saja.
-              </p>
-              <p className="mt-3 text-lg leading-relaxed">Bukti bayar dari Lynk.id juga dikirim ke Gmail itu.</p>
-              {order?.purchaseUrl && (
-                <div className="mt-6">
-                  <a href={order.purchaseUrl} target="_blank" rel="noopener noreferrer" className={quietButton}>
-                    Buka halaman akses dari Lynk
-                  </a>
-                  <p className="mt-2 text-base leading-snug text-steel">Halaman ini hanya bisa dibuka satu kali. Link yang sama ada di email bukti bayar.</p>
-                </div>
+              {watchHref ? (
+                <>
+                  <p className="mt-5 text-lg leading-relaxed">Kelasnya sudah bisa ditonton sekarang, langsung di website Cece.</p>
+                  {pass ? (
+                    // Signs the buyer in with the email from this form once Lynk confirms payment: no email step.
+                    <form method="post" action="/api/belajar/pesanan" className="mt-5">
+                      <input type="hidden" name="pass" value={pass} />
+                      <button type="submit" className={primaryButton}>
+                        Tonton Kelas Sekarang
+                      </button>
+                    </form>
+                  ) : (
+                    <a href={watchHref} className={cn(primaryButton, "mt-5")}>
+                      Tonton Kelas Sekarang
+                    </a>
+                  )}
+                  <p className="mt-5 text-lg leading-relaxed">
+                    Kami juga kirim email ke {email ? <strong className="break-all">{email.trim().toLowerCase()}</strong> : "alamat email kamu"} berisi tombol untuk membuka kelas ini lagi. Bukti bayar dari Lynk.id dikirim ke email yang sama.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-5 text-lg leading-relaxed">
+                    Kelas langsung masuk ke Gmail kamu lewat Google Drive{email ? ` (${email.trim().toLowerCase()})` : ""}. Buka pakai Gmail yang sama, tonton kapan saja.
+                  </p>
+                  <p className="mt-3 text-lg leading-relaxed">Bukti bayar dari Lynk.id juga dikirim ke Gmail itu.</p>
+                  {order?.purchaseUrl && (
+                    <div className="mt-6">
+                      <a href={order.purchaseUrl} target="_blank" rel="noopener noreferrer" className={quietButton}>
+                        Buka halaman akses dari Lynk
+                      </a>
+                      <p className="mt-2 text-base leading-snug text-steel">Halaman ini hanya bisa dibuka satu kali. Link yang sama ada di email bukti bayar.</p>
+                    </div>
+                  )}
+                </>
               )}
-              <p className="mt-8 text-lg leading-relaxed">Belum masuk setelah 10 menit? Kabari Cece, nanti dibantu.</p>
+              <p className="mt-8 text-lg leading-relaxed">
+                Mau menonton lagi minggu depan? Buka <strong>cecelinachang.com</strong>, lalu ketuk menu <strong>Kelas Saya</strong> di atas.
+              </p>
+              <p className="mt-4 text-lg leading-relaxed">
+                {watchHref ? "Kelasnya belum bisa dibuka? Kabari Cece, nanti dibantu." : "Belum masuk setelah 10 menit? Kabari Cece, nanti dibantu."}
+              </p>
               <div className="mt-2">{help}</div>
             </div>
           )}
 
           {phase === "expired" && (
             <div>
-              <p className="text-lg leading-relaxed">Kode pembayaran yang tadi sudah tidak berlaku. Kalau kamu belum sempat bayar, buat kode baru. Datanya tinggal dikirim lagi.</p>
+              <p className="text-lg leading-relaxed">Kode pembayaran yang tadi sudah tidak berlaku. Kalau kamu belum sempat bayar, buat kode baru: periksa lagi nama, WhatsApp dan {playsOnSite ? "email" : "Gmail"}, lalu tekan Lanjut bayar.</p>
               <button type="button" onClick={startOver} className={cn(primaryButton, "mt-6")}>
                 Buat kode baru
               </button>
@@ -863,16 +967,16 @@ function AddonOffer({ addon, checked, disabled, onChange }: AddonOfferProps) {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn("mt-8 rounded-xl border-2 border-dashed p-4", checked ? "border-seledri bg-white" : "border-kecap bg-mie/15")}
+      className={cn("mt-8 rounded-xl border-2 border-dashed p-4", checked ? "border-seledri bg-white" : "border-kecap bg-band")}
     >
       <h2 id={`${id}-title`} className={h2}>
         Mau sekalian?
       </h2>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-3 flex flex-wrap items-center gap-3">
         {addon.imageUrl && (
           <Image src={addon.imageUrl} alt="" width={80} height={80} sizes="80px" className="h-20 w-20 shrink-0 rounded-lg object-cover" />
         )}
-        <p className="min-w-0 text-lg font-bold leading-snug">{addon.name}</p>
+        <p className="min-w-[min(8rem,100%)] flex-1 text-lg font-bold leading-snug">{addon.name}</p>
       </div>
       {addon.pitch && <p className="mt-3 text-base leading-snug">{addon.pitch}</p>}
       <p className="mt-3 text-lg leading-snug">
@@ -898,7 +1002,7 @@ function AddonOffer({ addon, checked, disabled, onChange }: AddonOfferProps) {
           onChange={(e) => onChange(e.target.checked)}
           className="h-7 w-7 shrink-0 accent-[var(--color-seledri)]"
         />
-        <span className="text-lg font-bold leading-tight">Ya, tambahkan ke pesanan saya</span>
+        <span className="min-w-0 flex-1 text-lg font-bold leading-tight">Ya, tambahkan ke pesanan saya</span>
       </label>
     </section>
   );
@@ -946,7 +1050,7 @@ function Field({ id, label, hint, value, onChange, error, type = "text", inputMo
         aria-invalid={error ? true : undefined}
         aria-describedby={[hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
         className={cn(
-          "mt-2 block h-14 w-full rounded-xl border-2 bg-white px-4 text-lg text-kecap caret-sambal placeholder:text-steel/70 focus:border-kecap focus:outline-3 focus:outline-offset-0 focus:outline-mie",
+          "mt-2 block h-14 w-full rounded-xl border-2 bg-white px-4 text-lg text-kecap caret-sambal placeholder:text-ink-soft focus:border-kecap focus:outline-3 focus:outline-offset-0 focus:outline-mie",
           error ? "border-sambal" : "border-steel-line",
         )}
       />
@@ -992,6 +1096,15 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 /** "7007014001234567" -> "7007 0140 0123 4567": easier to read back, same digits. */
+/** "Rp 3.000" or "Rp 3.000–4.400": the payment fees in one group, from Lynk's own figures. */
+function feeRange(methods: { fee: number }[]): string | null {
+  const fees = methods.map((m) => m.fee).filter((f) => f > 0);
+  if (!fees.length) return null;
+  const lo = Math.min(...fees);
+  const hi = Math.max(...fees);
+  return lo === hi ? formatRupiah(lo) : `${formatRupiah(lo)}–${formatRupiah(hi).replace(/^Rp\s*/, "")}`;
+}
+
 function spaced(digits: string): string {
   return digits.replace(/(.{4})(?=.)/g, "$1 ");
 }
@@ -999,6 +1112,7 @@ function spaced(digits: string): string {
 interface PayScreenProps {
   order: PayOrder;
   courseSlug: string;
+  courseTitle: string;
   onPaid: (order: PayOrder) => void;
   onExpired: () => void;
   onChange: () => void;
@@ -1011,10 +1125,12 @@ const POLL_FAST_MS = 6000;
 const POLL_SLOW_MS = 15000;
 const POLL_FAST_FOR_MS = 3 * 60 * 1000;
 
-function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: PayScreenProps) {
+function PayScreen({ order, courseSlug, courseTitle, onPaid, onExpired, onChange, help }: PayScreenProps) {
   const [now, setNow] = useState(() => Date.now());
   const [checking, setChecking] = useState(false);
   const [notYet, setNotYet] = useState(false);
+  // The pay screen only ever renders in the browser (after the order is made), so this reads the real user agent.
+  const [inApp] = useState(() => typeof navigator !== "undefined" && isInAppBrowser(navigator.userAgent));
   const done = useRef(false);
   const onPaidRef = useRef(onPaid);
   const onExpiredRef = useRef(onExpired);
@@ -1108,7 +1224,17 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
           </p>
           <div className="mt-3 rounded-xl border-2 border-kecap bg-white p-4">
             <p className="text-base font-semibold text-steel">Nomor Virtual Account</p>
-            <p className="mt-1 whitespace-nowrap font-display text-[clamp(1.3rem,6.4vw,2rem)] font-extrabold tabular-nums tracking-[-0.01em]">{spaced(order.vaNumber)}</p>
+            <p className="mt-1 font-display text-[clamp(1.3rem,6.4vw,2rem)] font-extrabold tabular-nums tracking-[-0.01em]">
+              {/* Groups of four never split, so large phone text wraps between groups, not mid-number. */}
+              {spaced(order.vaNumber)
+                .split(" ")
+                .map((group, i) => (
+                  <span key={i} className="whitespace-nowrap">
+                    {group}
+                    {" "}
+                  </span>
+                ))}
+            </p>
             <CopyButton text={order.vaNumber} label="Salin nomor" />
           </div>
           <div className="mt-3 rounded-xl border-2 border-kecap bg-white p-4">
@@ -1134,11 +1260,16 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
           </div>
           <h2 className={cn(h2, "mt-8")}>Cara bayar dari HP ini</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-6 text-lg leading-relaxed marker:font-bold">
-            <li>Tekan &quot;Simpan gambar QR&quot;. Kalau tidak bisa, tekan lama gambarnya lalu pilih simpan, atau screenshot.</li>
+            {inApp ? (
+              <li>Screenshot layar ini: tekan tombol power dan volume bawah bersamaan.</li>
+            ) : (
+              <li>Tekan &quot;Simpan gambar QR&quot;. Kalau tidak bisa, screenshot layar ini (tombol power dan volume bawah bersamaan).</li>
+            )}
             <li>Buka aplikasi bank atau e-wallet kamu, pilih menu QRIS atau Scan.</li>
             <li>Pilih ambil dari galeri, lalu pilih gambar QR tadi.</li>
             <li>Cek jumlahnya {total}, lalu bayar.</li>
           </ol>
+          <p className="mt-4 text-lg leading-relaxed">Bingung, atau hanya punya satu HP? Tekan &quot;Ganti cara bayar&quot; di bawah dan pilih Transfer bank.</p>
         </>
       )}
 
@@ -1176,10 +1307,29 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
           <h2 className={cn(h2, "mt-8")}>Cara transfer</h2>
           <ol className="mt-3 list-decimal space-y-2 pl-6 text-lg leading-relaxed marker:font-bold">
             <li>Buka m-banking {order.methodLabel.startsWith("Bank lain") ? "bank kamu" : order.methodLabel}, atau pergi ke ATM.</li>
-            <li>Pilih menu Transfer, lalu Virtual Account.</li>
-            <li>Tempel nomor di atas. Pastikan jumlahnya {total}.</li>
+            <li>Pilih menu Transfer, lalu Virtual Account (di BRImo namanya BRIVA).</li>
+            <li>Tempel nomor tadi: tekan lama kolom nomornya, lalu pilih Tempel. Pastikan jumlahnya {total}.</li>
             <li>Selesaikan transfernya.</li>
           </ol>
+          {order.vaNumber && (
+            <div className="mt-6">
+              {/* Instagram and Facebook often close this page while the buyer is in her bank app; the code then lives in her WhatsApp. */}
+              <a
+                href={waLink(saveCodeMessage({ courseTitle, bank: order.methodLabel, vaNumber: order.vaNumber, total, deadline: deadlineText(order.expiresAt, new Date(now), { absolute: true }) }))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackPixelCustom("OC_SaveCodeWA", { contentId: courseSlug })}
+                className={quietButton}
+              >
+                <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Simpan kode bayar ini di WhatsApp
+              </a>
+              <p className="mt-2 text-base leading-snug text-steel">
+                Membuka chat WhatsApp dengan Cece, sudah berisi nomor dan jumlahnya. Tekan kirim. Kalau halaman ini tertutup, kodenya
+                tetap ada di chat itu.
+              </p>
+            </div>
+          )}
         </>
       )}
 

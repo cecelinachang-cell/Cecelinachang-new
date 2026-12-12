@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { MessageCircle, Mail, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import Faq from '@/components/Faq';
 import { STORE } from '@/lib/localStore';
-import { CONTACT_EMAIL } from '@/lib/links';
+import { CONTACT_EMAIL, waLink } from '@/lib/links';
 
 export default function KontakPage() {
   const [name, setName] = useState('');
@@ -34,73 +34,56 @@ export default function KontakPage() {
     }
   };
 
+  const field = "w-full min-h-14 rounded-[12px] border-2 border-steel-line bg-white px-4 py-3 text-lg text-ink placeholder:text-ink-soft focus:border-ink";
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-24">
-      <div className="text-center mb-10 sm:mb-16">
-        <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-rust-ink mb-4 sm:mb-6">Hubungi Saya</h1>
-        <p className="text-base sm:text-lg text-charcoal-brown/70 max-w-2xl mx-auto">
-          Punya pertanyaan seputar resep, ingin konsultasi alat baking, atau butuh bantuan pendaftaran kelas? Jangan ragu untuk menghubungi saya.
-        </p>
-      </div>
+    <div className="pb-4">
+      <section className="border-b-[3px] border-ink bg-band px-4 pb-8 pt-6 sm:px-6 sm:pt-10">
+        <div className="mx-auto max-w-3xl">
+          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-[-0.015em] sm:text-[2.875rem]">Hubungi Cece</h1>
+          <p className="mt-3 text-xl leading-relaxed">
+            Tanya soal resep, alat masak, atau cara daftar kelas. Paling cepat lewat WhatsApp.
+          </p>
+          <a href={waLink('Halo Cece, saya mau tanya.\n\nNama saya: ')} target="_blank" rel="noopener noreferrer" className="btn-primary mt-5 w-full sm:w-auto sm:px-8">
+            <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+            Chat WhatsApp <span className="whitespace-nowrap">{STORE.phoneDisplay}</span>
+          </a>
+          <p className="mt-2 text-lg">Admin membalas jam 09.00–17.00.</p>
+        </div>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16">
-        {/* Contact Info & WhatsApp */}
-        <div className="flex flex-col justify-center">
-          <div className="bg-butter/15 rounded-3xl p-6 sm:p-8 lg:p-12 border border-butter/30 mb-6 sm:mb-8">
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-rust-ink mb-6 sm:mb-8">Cara Tercepat Menghubungi Kami</h2>
-
-            <a
-              href="https://wa.me/6281284250718"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center w-full bg-green-500 hover:bg-green-600 text-white p-4 sm:p-6 rounded-2xl transition-colors shadow-md mb-6 sm:mb-8 group"
-            >
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-full flex items-center justify-center mr-4 sm:mr-6 shrink-0 group-hover:scale-110 transition-transform">
-                <MessageCircle className="w-6 h-6 sm:w-8 sm:h-8" />
-              </div>
-              <div>
-                <div className="text-base sm:text-xl font-bold mb-1">Chat WhatsApp Admin</div>
-                <div className="text-sm sm:text-base text-green-100">Respon cepat di jam kerja (09:00 - 17:00)</div>
-              </div>
-            </a>
-
-            <div className="space-y-5 sm:space-y-6">
-              <div className="flex items-start">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-terracotta mr-4 shadow-sm flex-shrink-0">
-                  <Mail className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="font-bold text-charcoal-brown mb-1">Email</div>
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="text-charcoal-brown/70 hover:text-terracotta transition-colors">{CONTACT_EMAIL}</a>
-                </div>
-              </div>
-              <div className="flex items-start">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-terracotta mr-4 shadow-sm flex-shrink-0">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="font-bold text-charcoal-brown mb-1">{STORE.name}</div>
-                  <a href={STORE.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-charcoal-brown/70 hover:text-terracotta transition-colors">
-                    {STORE.addressLine}
-                  </a>
-                  <div className="text-charcoal-brown/70 mt-2">Sabtu 10.00–13.30. Minggu tutup. Senin buka pukul 10.00.<br/>Bisa lihat unit, janji dulu lewat WhatsApp. Pengiriman ke seluruh Indonesia.</div>
-                </div>
-              </div>
+      <div className="mx-auto grid max-w-3xl gap-10 px-4 pt-8 sm:px-6">
+        <section aria-labelledby="alamat" className="space-y-5 text-lg leading-relaxed">
+          <h2 id="alamat" className="text-[1.75rem] font-extrabold leading-tight">Alamat dan email</h2>
+          <div className="flex items-start gap-3">
+            <MapPin className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-extrabold">{STORE.name}</p>
+              <a href={STORE.mapsUrl} target="_blank" rel="noopener noreferrer" className="link font-normal">
+                {STORE.addressLine}
+              </a>
+              <p className="mt-1">Sabtu 10.00–13.30. Minggu tutup. Senin buka pukul 10.00. Mau lihat unit? Janjian dulu lewat WhatsApp.</p>
             </div>
           </div>
-        </div>
+          <div className="flex items-start gap-3">
+            <Mail className="mt-1 h-6 w-6 shrink-0" aria-hidden="true" />
+            <div>
+              <p className="font-extrabold">Email</p>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="link inline-flex min-h-12 items-center font-normal">{CONTACT_EMAIL}</a>
+            </div>
+          </div>
+        </section>
 
-        {/* Contact Form */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 lg:p-12 shadow-lg border border-butter/30">
-          <h2 className="font-serif text-xl sm:text-2xl font-bold text-rust-ink mb-6 sm:mb-8">Kirim Pesan</h2>
+        <section aria-labelledby="kirim-pesan" className="plate p-5 sm:p-6">
+          <h2 id="kirim-pesan" className="text-[1.75rem] font-extrabold leading-tight">Atau tulis pesan di sini</h2>
+          <p className="mt-2 text-lg">Balasannya dikirim ke WhatsApp kamu.</p>
           {status === 'sent' ? (
-            <div className="flex flex-col items-center text-center py-8">
-              <CheckCircle2 className="w-12 h-12 text-green-500 mb-4" />
-              <p className="font-bold text-charcoal-brown mb-1">Pesan terkirim!</p>
-              <p className="text-charcoal-brown/60 text-sm">Kami akan membalas via WhatsApp secepatnya.</p>
+            <div role="status" className="mt-5 flex items-start gap-3 rounded-[12px] bg-green-soft p-4 text-lg">
+              <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-green" aria-hidden="true" />
+              <p><strong>Pesan terkirim.</strong> Admin akan membalas lewat WhatsApp.</p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="mt-5 space-y-5">
               <input
                 type="text"
                 className="hidden"
@@ -110,20 +93,11 @@ export default function KontakPage() {
                 onChange={(e) => setWebsite(e.target.value)}
               />
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-charcoal-brown mb-2">Nama Lengkap</label>
-                <input
-                  type="text"
-                  id="name"
-                  required
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-5 py-4 rounded-xl border border-butter/40 focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-transparent bg-butter/5"
-                  placeholder="Masukkan nama Anda"
-                />
+                <label htmlFor="name" className="mb-2 block text-lg font-extrabold">Nama</label>
+                <input type="text" id="name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={field} />
               </div>
               <div>
-                <label htmlFor="whatsapp" className="block text-sm font-medium text-charcoal-brown mb-2">Nomor WhatsApp</label>
+                <label htmlFor="whatsapp" className="mb-2 block text-lg font-extrabold">Nomor WhatsApp</label>
                 <input
                   type="tel"
                   id="whatsapp"
@@ -132,38 +106,23 @@ export default function KontakPage() {
                   autoComplete="tel"
                   value={whatsapp}
                   onChange={(e) => setWhatsapp(e.target.value)}
-                  className="w-full px-5 py-4 rounded-xl border border-butter/40 focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-transparent bg-butter/5"
-                  placeholder="Contoh: 0812xxxx"
+                  className={field}
+                  placeholder="0812 3456 7890"
                 />
               </div>
               <div>
-                <label htmlFor="message" className="block text-sm font-medium text-charcoal-brown mb-2">Pesan Anda</label>
-                <textarea
-                  id="message"
-                  rows={5}
-                  required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-5 py-4 rounded-xl border border-butter/40 focus:outline-none focus:ring-2 focus:ring-terracotta focus:border-transparent bg-butter/5 resize-none"
-                  placeholder="Tuliskan pertanyaan atau pesan Anda di sini..."
-                ></textarea>
+                <label htmlFor="message" className="mb-2 block text-lg font-extrabold">Pesan</label>
+                <textarea id="message" rows={5} required value={message} onChange={(e) => setMessage(e.target.value)} className={`${field} resize-y`} />
               </div>
-              <button
-                type="submit"
-                disabled={status === 'submitting'}
-                className="w-full flex justify-center items-center px-8 py-4 text-lg font-bold rounded-xl text-white bg-terracotta hover:bg-rust-ink transition-colors shadow-md disabled:opacity-60"
-              >
-                <Send className="w-5 h-5 mr-3" /> {status === 'submitting' ? 'Mengirim...' : 'Kirim Pesan'}
+              <button type="submit" disabled={status === 'submitting'} className="btn-secondary w-full disabled:cursor-wait">
+                <Send className="h-5 w-5 shrink-0" aria-hidden="true" /> {status === 'submitting' ? 'Mengirim…' : 'Kirim pesan'}
               </button>
               {status === 'error' && (
-                <p className="text-sm text-red-600 text-center">Gagal mengirim. Coba lagi atau chat WhatsApp di atas.</p>
+                <p role="alert" className="text-lg font-bold text-red-deep">Pesannya belum terkirim. Coba lagi, atau chat WhatsApp di atas.</p>
               )}
-              <p className="text-sm text-charcoal-brown/60 text-center mt-4">
-                Kami akan membalas pesan Anda melalui WhatsApp secepatnya.
-              </p>
             </form>
           )}
-        </div>
+        </section>
       </div>
 
       <Faq categories={['general', 'shipping', 'course', 'refund']} />

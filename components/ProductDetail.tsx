@@ -3,17 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Star, ShoppingBag, CheckCircle2, ShieldCheck, Truck } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowLeft, MessageCircle, Star, ShoppingBag, ShieldCheck, Truck } from 'lucide-react';
 import { notFound } from 'next/navigation';
-import { TestimonialCarousel } from '@/components/TestimonialCarousel';
 import { POLICIES } from '@/lib/policies';
 import { waLink, shopeeLink } from '@/lib/links';
 import { trackConversion } from '@/lib/analytics';
 import { parseIdr } from '@/lib/pixels';
 import { stripHtml } from '@/lib/utils';
 import { ViewContentPing } from '@/components/ViewContentPing';
-import { MobileProductBar } from '@/components/MobileProductBar';
 
 interface Product {
   id: string;
@@ -110,29 +107,29 @@ export default function ProductDetail({ slug, initialProduct }: { slug: string; 
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-pulse">
-        <div className="w-32 h-6 bg-stone-200 rounded mb-8"></div>
+        <div className="w-32 h-6 bg-band rounded mb-8"></div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
           <div className="space-y-4">
-            <div className="h-96 sm:h-[500px] bg-stone-200 rounded-3xl"></div>
+            <div className="h-96 sm:h-[500px] bg-band rounded-3xl"></div>
             <div className="grid grid-cols-4 gap-4">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-24 sm:h-32 bg-stone-200 rounded-xl"></div>
+                <div key={i} className="h-24 sm:h-32 bg-band rounded-xl"></div>
               ))}
             </div>
           </div>
           <div className="flex flex-col space-y-6">
-            <div className="h-12 bg-stone-200 rounded w-3/4"></div>
+            <div className="h-12 bg-band rounded w-3/4"></div>
             <div className="flex gap-4">
-              <div className="h-6 bg-stone-200 rounded w-24"></div>
-              <div className="h-6 bg-stone-200 rounded w-24"></div>
+              <div className="h-6 bg-band rounded w-24"></div>
+              <div className="h-6 bg-band rounded w-24"></div>
             </div>
-            <div className="h-10 bg-stone-200 rounded w-1/3"></div>
+            <div className="h-10 bg-band rounded w-1/3"></div>
             <div className="space-y-4">
-              <div className="h-4 bg-stone-200 rounded w-full"></div>
-              <div className="h-4 bg-stone-200 rounded w-full"></div>
-              <div className="h-4 bg-stone-200 rounded w-5/6"></div>
+              <div className="h-4 bg-band rounded w-full"></div>
+              <div className="h-4 bg-band rounded w-full"></div>
+              <div className="h-4 bg-band rounded w-5/6"></div>
             </div>
-            <div className="h-16 bg-stone-200 rounded-2xl w-full mt-8"></div>
+            <div className="h-16 bg-band rounded-2xl w-full mt-8"></div>
           </div>
         </div>
       </div>
@@ -145,175 +142,114 @@ export default function ProductDetail({ slug, initialProduct }: { slug: string; 
 
   const productImages = parseImageUrls(product.imageUrl);
 
+  const pixel = {
+    contentId: product.id,
+    contentName: product.name,
+    contentType: 'product' as const,
+    value: parseIdr(product.price),
+  };
+
+  // One column on phones, photo first, then the name, the price, one red
+  // button (WhatsApp, where 80% of store orders come from) and Shopee as the
+  // second choice. No entrance animation, no sticky bar, no carousel.
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12"
-    >
-      <ViewContentPing
-        contentId={product.id}
-        contentName={product.name}
-        contentType="product"
-        value={parseIdr(product.price)}
-      />
-      <Link href="/toko" className="inline-flex items-center text-terracotta hover:text-rust-ink font-medium mb-8 hover:translate-x-[-4px] transition-transform">
-        <ArrowLeft className="w-5 h-5 mr-2" /> Kembali ke Toko
+    <div className="mx-auto max-w-5xl px-4 pb-12 pt-4 sm:px-6 sm:pt-8">
+      <ViewContentPing contentId={product.id} contentName={product.name} contentType="product" value={parseIdr(product.price)} />
+      <Link href="/toko" className="link inline-flex min-h-12 items-center gap-1 text-lg">
+        <ArrowLeft className="h-5 w-5" aria-hidden="true" /> Semua alat di toko
       </Link>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-        {/* Product Images */}
-        <div className="space-y-4">
-          <div className="relative aspect-square sm:aspect-auto sm:h-[500px] rounded-3xl overflow-hidden shadow-lg border border-butter/30 bg-white flex items-center justify-center">
+      <div className="mt-3 grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <div>
+          <div className="plate relative aspect-[4/3] overflow-hidden lg:aspect-square">
             <Image
-              src={selectedImage || 'https://picsum.photos/seed/placeholder/800/800'}
+              src={selectedImage || productImages[0] || '/images/cece-wajah.webp'}
               alt={product.name}
               fill
+              priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain p-8"
+              className="object-contain p-6"
               referrerPolicy="no-referrer"
             />
-            <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-bold text-rust-ink shadow-sm flex items-center">
-              <Star className="w-4 h-4 text-yellow-500 fill-current mr-2" />
-              Dipakai di video saya
-            </div>
           </div>
           {productImages.length > 1 && (
-            <div className="grid grid-cols-4 gap-2 sm:gap-4">
+            <div className="mt-3 grid grid-cols-5 gap-2 sm:gap-3">
               {productImages.map((imgObj, i) => (
-                <div
-                  key={i}
+                <button
+                  key={imgObj}
+                  type="button"
                   onClick={() => setSelectedImage(imgObj)}
-                  className={`relative h-20 sm:h-32 rounded-xl overflow-hidden cursor-pointer border-2 transition-colors bg-white flex items-center justify-center ${selectedImage === imgObj ? 'border-terracotta' : 'border-transparent hover:border-butter'}`}
+                  aria-label={`Lihat foto ${i + 1}`}
+                  aria-pressed={selectedImage === imgObj}
+                  className={`relative aspect-square overflow-hidden rounded-[10px] bg-white ${
+                    selectedImage === imgObj ? 'border-[3px] border-ink' : 'border-2 border-line'
+                  }`}
                 >
-                  <Image
-                    src={imgObj}
-                    alt={`Thumbnail ${i}`}
-                    fill
-                    className="object-contain p-2"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
+                  <Image src={imgObj} alt="" fill sizes="96px" className="object-contain p-1.5" referrerPolicy="no-referrer" />
+                </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* Product Info */}
-        <div className="flex flex-col">
-          <div className="mb-6">
-            <h1 className="font-serif text-3xl sm:text-4xl font-bold text-rust-ink mb-4 leading-tight">
-              {product.name}
-            </h1>
-            <div className="flex items-center gap-4 text-stone-600 mb-4">
-              {typeof product.rating === "number" && (
-                <>
-                  <div className="flex items-center">
-                    <Star className="w-5 h-5 text-yellow-400 fill-current" />
-                    <span className="font-bold text-stone-800 ml-1.5">{product.rating}</span>
-                    <span className="ml-1">({product.reviews ?? 0} Ulasan)</span>
-                  </div>
-                  <div className="w-1.5 h-1.5 rounded-full bg-stone-300"></div>
-                </>
-              )}
-              <div className="text-green-600 font-medium">Stok Tersedia</div>
-            </div>
-            <div className="flex items-center gap-4 mb-6">
-              <div className="font-serif text-4xl text-rust-ink font-bold">
-                {product.price}
-              </div>
-              {product.originalPrice && (
-                <div className="text-xl text-stone-400 line-through font-medium">
-                  {product.originalPrice}
-                </div>
-              )}
-            </div>
-          </div>
+        <div>
+          <h1 className="text-[2rem] font-extrabold leading-[1.15] tracking-[-0.015em] text-balance sm:text-[2.375rem]">{product.name}</h1>
+          {typeof product.rating === 'number' && (
+            <p className="mt-2 flex items-center gap-1.5 text-lg">
+              <Star className="h-5 w-5 fill-current text-ink" aria-hidden="true" />
+              <strong>{product.rating}</strong> dari {product.reviews ?? 0} ulasan
+            </p>
+          )}
+          <p className="mt-4">
+            <span className="price-plate text-[1.75rem]">{product.price}</span>
+          </p>
 
-          {/* Description */}
-          <div className="bg-butter/15 rounded-2xl p-6 sm:p-8 border border-butter/30 mb-8 text-stone-700 space-y-4">
+          <a
+            href={waLink(`Halo Admin, saya mau beli ${product.name}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackConversion('whatsapp_open', undefined, pixel)}
+            className="btn-primary mt-5 w-full"
+          >
+            <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+            Pesan lewat WhatsApp
+          </a>
+          <a
+            href={shopeeLink(product.shopeeUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackConversion('shopee_open', undefined, pixel)}
+            className="btn-secondary mt-3 w-full"
+          >
+            <ShoppingBag className="h-6 w-6 shrink-0" aria-hidden="true" />
+            Beli di Shopee
+          </a>
+
+          <ul className="mt-6 space-y-3 text-lg">
+            <li className="flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-green" aria-hidden="true" />
+              {POLICIES.PRODUCT_WARRANTY_SHORT}
+            </li>
+            <li className="flex items-start gap-3">
+              <Truck className="mt-0.5 h-6 w-6 shrink-0 text-green" aria-hidden="true" />
+              Bisa diambil di toko atau dikirim
+            </li>
+          </ul>
+
+          <h2 className="mt-10 text-2xl font-extrabold">Tentang alat ini</h2>
+          <div className="mt-3 text-lg leading-relaxed">
             {sanitizedDescription ? (
-              <div dangerouslySetInnerHTML={{ __html: sanitizedDescription }} className="prose prose-stone max-w-none" />
+              <div dangerouslySetInnerHTML={{ __html: sanitizedDescription }} className="text-lg leading-relaxed [&_a]:underline [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-extrabold [&_h3]:mt-5 [&_h3]:font-extrabold [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_p+p]:mt-3 [&_strong]:font-extrabold [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6" />
             ) : product.description ? (
               <p>{stripHtml(product.description)}</p>
             ) : (
-              <p>Deskripsi produk belum tersedia.</p>
+              <p>Deskripsi belum ada. Tanya admin di WhatsApp untuk detailnya.</p>
             )}
           </div>
 
-          {/* Trust Badges */}
-          <div className="grid grid-cols-2 gap-4 mb-8">
-            <div className="flex items-center p-4 bg-white border border-stone-200 rounded-xl">
-              <ShieldCheck className="w-8 h-8 text-terracotta mr-3" />
-              <div className="text-sm font-medium text-stone-700">{POLICIES.PRODUCT_WARRANTY_SHORT}</div>
-            </div>
-            <div className="flex items-center p-4 bg-white border border-stone-200 rounded-xl">
-              <Truck className="w-8 h-8 text-terracotta mr-3" />
-              <div className="text-sm font-medium text-stone-700">Pengiriman Aman</div>
-            </div>
-          </div>
-
-          {/* Buy Action */}
-          <div className="mt-auto">
-            <p className="text-sm text-stone-500 mb-4 text-center">
-              Pembelian langsung via WhatsApp atau lewat toko Shopee kami.
-            </p>
-            <p className="text-xs text-stone-500 mb-4 text-center">
-              {POLICIES.PRODUCT_RETURN_SHORT}
-            </p>
-            <div className="flex flex-col gap-3">
-              <a
-                href={waLink(`Halo Admin, saya mau beli ${product.name}`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackConversion('whatsapp_open', undefined, {
-                    contentId: product.id,
-                    contentName: product.name,
-                    contentType: 'product',
-                    value: parseIdr(product.price),
-                  })
-                }
-                className="w-full flex justify-center items-center px-8 py-5 text-xl font-bold rounded-full text-white bg-green-500 hover:bg-green-600 transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1 hover:scale-[1.02] active:scale-95"
-              >
-                <ShoppingBag className="w-6 h-6 mr-3" /> Beli via WhatsApp
-              </a>
-              <a
-                href={shopeeLink(product.shopeeUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() =>
-                  trackConversion('shopee_open', undefined, {
-                    contentId: product.id,
-                    contentName: product.name,
-                    contentType: 'product',
-                    value: parseIdr(product.price),
-                  })
-                }
-                className="w-full flex justify-center items-center px-8 py-5 text-xl font-bold rounded-full text-white bg-[#EE4D2D] hover:bg-[#d8431f] transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1 hover:scale-[1.02] active:scale-95"
-              >
-                <ShoppingBag className="w-6 h-6 mr-3" /> Beli via Shopee
-              </a>
-            </div>
-          </div>
+          <p className="mt-6 text-lg leading-relaxed">{POLICIES.PRODUCT_RETURN_SHORT}</p>
         </div>
       </div>
-
-      {/* Testimonials */}
-      <div className="border-t border-butter/30 pt-16">
-        <TestimonialCarousel />
-      </div>
-
-      <MobileProductBar
-        product={{
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          originalPrice: product.originalPrice,
-          shopeeUrl: product.shopeeUrl,
-        }}
-      />
-    </motion.div>
+    </div>
   );
 }
