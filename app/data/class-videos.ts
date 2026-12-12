@@ -57,6 +57,27 @@ export const classVideos: Record<string, ClassVideo[]> = {
       ],
     },
   ],
+  'fu-kian': [
+    {
+      title: "Kelas Fu Kian",
+      playbackId: 'ZOLTF4EpJgDPjCG2hoHdR00P7YjFgCqlrsHvuq9hCp5w',
+      captions: 'fu-kian',
+      chapters: [
+        { startTime: 0.0, title: "Pembuka" },
+        { startTime: 64.93, title: "Bahan-bahan" },
+        { startTime: 88.4, title: "Langkah 1 · Menggiling ikan, bawang & es batu" },
+        { startTime: 190.67, title: "Langkah 2 · Garam, putih telur & bumbu" },
+        { startTime: 328.43, title: "Langkah 3 · Sagu & cek tekstur adonan" },
+        { startTime: 447.27, title: "Langkah 4 · Mengisi piping bag" },
+        { startTime: 588.8, title: "Langkah 5 · Menyemprot adonan di kulit tahu" },
+        { startTime: 698.63, title: "Langkah 6 · Menggulung & merekatkan" },
+        { startTime: 976.47, title: "Langkah 7 · Menggunting miring" },
+        { startTime: 1064.87, title: "Langkah 8 · Menggoreng dengan square pan" },
+        { startTime: 1309.47, title: "Langkah 9 · Menggoreng di wajan biasa" },
+        { startTime: 1481.4, title: "Hasil akhir · Penyajian & penyimpanan" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */
