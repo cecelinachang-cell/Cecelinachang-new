@@ -40,7 +40,7 @@ const STORIES: {
     quote: 'Lapis legit ini resep dari neneknya Koko, turun ke mamanya Koko, dan sekarang turun ke Cece.',
     story:
       'Lapis legit selalu ada di meja waktu Lebaran, Imlek, dan Natal. Di kelas ini Cece tunjukkan selapis demi selapis: mengocok telur dan butter, memanggang tiap lapis, sampai memotongnya keesokan hari supaya lapisannya rapi.',
-    photoAlt: 'Lapis legit buatan Cece yang sudah dipotong, lapisan-lapisannya terlihat',
+    photoAlt: 'Lapis legit buatan Cece, utuh dan diiris, di atas papan kayu',
   },
 ];
 
