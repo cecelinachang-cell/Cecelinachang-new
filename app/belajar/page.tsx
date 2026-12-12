@@ -39,7 +39,9 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  const [access, courses] = await Promise.all([getOwnedSlugs(email), getAllCourses()]);
+  // "Cek lagi" asks Cece's script again instead of the 5-minute cache: a buyer
+  // who just paid arrives before the Drive share does.
+  const [access, courses] = await Promise.all([getOwnedSlugs(email, { fresh: params.cek === '1' }), getAllCourses()]);
   const owned = access.state === 'ok' ? ownedClasses(courses, access.slugs) : [];
   const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug).slice(0, 3) : [];
   const help = (text: string) => (
@@ -74,6 +76,10 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
               <p className="mt-3 text-xl leading-relaxed">
                 Kelas terdaftar di Gmail yang kamu tulis waktu membeli. Kalau kamu pakai Gmail lain, keluar dulu lalu masuk dengan Gmail itu.
               </p>
+              <p className="mt-3 text-xl leading-relaxed">Baru saja bayar? Kelasnya muncul beberapa menit setelah pembayaran.</p>
+              <Link href="/belajar?cek=1" prefetch={false} className={cn(quietButton, 'mt-5')}>
+                Cek lagi
+              </Link>
               <div className="mt-5">{help('Sudah beli tapi tidak muncul? Tanya Cece lewat WhatsApp')}</div>
             </section>
           ) : (

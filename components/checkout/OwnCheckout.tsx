@@ -37,6 +37,8 @@ interface OwnCheckoutProps {
   backHref: string;
   /** The class's own Lynk checkout page, for when ours cannot take the order. */
   lynkUrl: string | null;
+  /** "Kelas Saya", when this class already plays on the site (lib/members/ready.ts). */
+  watchHref?: string;
 }
 
 type Options =
@@ -122,7 +124,7 @@ const GROUPS: { group: PayGroup; title: string; hint: string }[] = [
  * made, OC_Paid / OC_Expired / OC_Fallback for the ways it can end. The
  * Purchase itself still comes from the Lynk webhook, so it is not sent here.
  */
-export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guaranteeLine, backHref, lynkUrl }: OwnCheckoutProps) {
+export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guaranteeLine, backHref, lynkUrl, watchHref }: OwnCheckoutProps) {
   const [options, setOptions] = useState<Options>({ state: "loading" });
   const [phase, setPhase] = useState<Phase>("form");
   const [order, setOrder] = useState<PayOrder | null>(null);
@@ -831,6 +833,17 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                 Kelas langsung masuk ke Gmail kamu lewat Google Drive{gmail ? ` (${gmail.trim().toLowerCase()})` : ""}. Buka pakai Gmail yang sama, tonton kapan saja.
               </p>
               <p className="mt-3 text-lg leading-relaxed">Bukti bayar dari Lynk.id juga dikirim ke Gmail itu.</p>
+              {watchHref && (
+                <div className="mt-6">
+                  <p className="text-lg leading-relaxed">
+                    Bisa juga ditonton langsung di website Cece, tanpa buka Google Drive. Masuk pakai Gmail yang sama, beberapa menit
+                    setelah bayar.
+                  </p>
+                  <a href={watchHref} className={cn(quietButton, "mt-3")}>
+                    Tonton di Kelas Saya
+                  </a>
+                </div>
+              )}
               {order?.purchaseUrl && (
                 <div className="mt-6">
                   <a href={order.purchaseUrl} target="_blank" rel="noopener noreferrer" className={quietButton}>
