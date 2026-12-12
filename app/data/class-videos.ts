@@ -162,6 +162,25 @@ export const classVideos: Record<string, ClassVideo[]> = {
       ],
     },
   ],
+  'otak-otak': [
+    {
+      title: "Kelas Otak-Otak",
+      playbackId: 'o00Y1wMiCebOuCHWNsOa98t7JjdPdBIo02stISNbEctXw',
+      captions: 'otak-otak',
+      chapters: [
+        { startTime: 0.0, title: "Pembukaan" },
+        { startTime: 35.23, title: "Bahan-bahan" },
+        { startTime: 114.37, title: "Langkah 1 · Menggiling ikan & bumbu" },
+        { startTime: 248.67, title: "Langkah 2 · Mencampur tepung" },
+        { startTime: 328.67, title: "Langkah 3 · Mencetak panjang & merebus" },
+        { startTime: 406.53, title: "Langkah 4 · Mencetak bulat dengan sendok" },
+        { startTime: 452.8, title: "Langkah 5 · Hasil rebusan & otak-otak sate" },
+        { startTime: 553.63, title: "Langkah 6 · Membuat saus cocolan" },
+        { startTime: 603.93, title: "Langkah 7 · Menggoreng" },
+        { startTime: 824.03, title: "Hasil akhir · Banyak ikan atau banyak sagu" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */
