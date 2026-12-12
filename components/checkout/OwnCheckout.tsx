@@ -11,6 +11,7 @@ import {
   countdownText,
   deadlineText,
   formatRupiah,
+  saveCodeMessage,
   isGmailAddress,
   isOrderId,
   normalizeVoucher,
@@ -839,6 +840,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
             <PayScreen
               order={order}
               courseSlug={courseSlug}
+              courseTitle={courseTitle}
               onPaid={(paid) => {
                 setOrder(paid);
                 goTo("paid");
@@ -1088,6 +1090,7 @@ function spaced(digits: string): string {
 interface PayScreenProps {
   order: PayOrder;
   courseSlug: string;
+  courseTitle: string;
   onPaid: (order: PayOrder) => void;
   onExpired: () => void;
   onChange: () => void;
@@ -1100,7 +1103,7 @@ const POLL_FAST_MS = 6000;
 const POLL_SLOW_MS = 15000;
 const POLL_FAST_FOR_MS = 3 * 60 * 1000;
 
-function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: PayScreenProps) {
+function PayScreen({ order, courseSlug, courseTitle, onPaid, onExpired, onChange, help }: PayScreenProps) {
   const [now, setNow] = useState(() => Date.now());
   const [checking, setChecking] = useState(false);
   const [notYet, setNotYet] = useState(false);
@@ -1286,6 +1289,25 @@ function PayScreen({ order, courseSlug, onPaid, onExpired, onChange, help }: Pay
             <li>Tempel nomor tadi: tekan lama kolom nomornya, lalu pilih Tempel. Pastikan jumlahnya {total}.</li>
             <li>Selesaikan transfernya.</li>
           </ol>
+          {order.vaNumber && (
+            <div className="mt-6">
+              {/* Instagram and Facebook often close this page while the buyer is in her bank app; the code then lives in her WhatsApp. */}
+              <a
+                href={waLink(saveCodeMessage({ courseTitle, bank: order.methodLabel, vaNumber: order.vaNumber, total, deadline: deadlineText(order.expiresAt, new Date(now), { absolute: true }) }))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackPixelCustom("OC_SaveCodeWA", { contentId: courseSlug })}
+                className={quietButton}
+              >
+                <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Simpan kode bayar ini di WhatsApp
+              </a>
+              <p className="mt-2 text-base leading-snug text-steel">
+                Membuka chat WhatsApp dengan Cece, sudah berisi nomor dan jumlahnya. Tekan kirim. Kalau halaman ini tertutup, kodenya
+                tetap ada di chat itu.
+              </p>
+            </div>
+          )}
         </>
       )}
 

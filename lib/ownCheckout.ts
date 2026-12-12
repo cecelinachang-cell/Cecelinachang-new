@@ -416,13 +416,18 @@ function jakartaDay(d: Date): string {
  * 09.10 WIB" or "Senin, 7 Des jam 09.10 WIB". Always Jakarta time, said out
  * loud as WIB, because buyers in WITA and WIT read the same page.
  */
-export function deadlineText(expiresAt: string | null, now: Date = new Date()): string | null {
+export function deadlineText(expiresAt: string | null, now: Date = new Date(), opts: { absolute?: boolean } = {}): string | null {
   if (!expiresAt) return null;
   const end = new Date(expiresAt);
   if (Number.isNaN(end.getTime())) return null;
   const time = new Intl.DateTimeFormat('id-ID', { timeZone: JAKARTA, hour: '2-digit', minute: '2-digit', hour12: false })
     .format(end)
     .replace(':', '.');
+  // A saved message is read later, when "besok" may already be today: name the day.
+  if (opts.absolute) {
+    const date = new Intl.DateTimeFormat('id-ID', { timeZone: JAKARTA, weekday: 'long', day: 'numeric', month: 'long' }).format(end);
+    return `${date} jam ${time} WIB`;
+  }
   const today = jakartaDay(now);
   const day = jakartaDay(end);
   if (day === today) return `hari ini jam ${time} WIB`;
@@ -446,4 +451,20 @@ export function countdownText(expiresAt: string | null, now: number): string | n
 /** The pre-filled chat for someone stuck on our order page; ends on "Nama saya: " like the other buttons. */
 export function orderHelpMessage(courseTitle: string, price: string): string {
   return `Halo Cece, saya mau daftar ${courseTitle} (${price}) tapi butuh bantuan untuk pembayarannya.\n\nNama saya: `;
+}
+
+/**
+ * The WhatsApp text behind "Simpan kode bayar ini di WhatsApp" on the pay
+ * screen: payment details only, never the buyer's name, number or Gmail.
+ * Sending it keeps the code in the buyer's chat with Cece if the page closes.
+ */
+export function saveCodeMessage(o: { courseTitle: string; bank: string; vaNumber: string; total: string; deadline: string | null }): string {
+  const lines = [
+    `Halo Cece, ini kode bayar saya untuk ${o.courseTitle}:`,
+    `Bank: ${o.bank}`,
+    `Nomor Virtual Account: ${o.vaNumber.replace(/(.{4})(?=.)/g, '$1 ')}`,
+    `Jumlah: ${o.total}`,
+  ];
+  if (o.deadline) lines.push(`Bayar sebelum: ${o.deadline}`);
+  return lines.join('\n');
 }

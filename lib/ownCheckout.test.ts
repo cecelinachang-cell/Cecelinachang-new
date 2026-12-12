@@ -291,3 +291,23 @@ describe('pitchLine', () => {
     expect(pitchLine('<p> </p>')).toBeUndefined();
   });
 });
+
+describe('saveCodeMessage', () => {
+  it('carries the payment details in plain lines, and no personal details', async () => {
+    const { saveCodeMessage } = await import('./ownCheckout');
+    const text = saveCodeMessage({ courseTitle: 'Kelas Bakso Sapi Premium', bank: 'BCA', vaNumber: '1234567890123456', total: 'Rp 603.000', deadline: 'Sabtu 13 Des, 17.30 WIB' });
+    expect(text).toBe(
+      'Halo Cece, ini kode bayar saya untuk Kelas Bakso Sapi Premium:\nBank: BCA\nNomor Virtual Account: 1234 5678 9012 3456\nJumlah: Rp 603.000\nBayar sebelum: Sabtu 13 Des, 17.30 WIB',
+    );
+    expect(saveCodeMessage({ courseTitle: 'X', bank: 'BRI', vaNumber: '12345', total: 'Rp 1', deadline: null })).not.toContain('Bayar sebelum');
+  });
+});
+
+describe('deadlineText absolute', () => {
+  it('names the day instead of "besok" for a saved message', async () => {
+    const { deadlineText } = await import('./ownCheckout');
+    const now = new Date('2026-12-12T08:00:00+07:00');
+    expect(deadlineText('2026-12-13T08:23:00+07:00', now)).toBe('besok jam 08.23 WIB');
+    expect(deadlineText('2026-12-13T08:23:00+07:00', now, { absolute: true })).toBe('Minggu, 13 Desember jam 08.23 WIB');
+  });
+});
