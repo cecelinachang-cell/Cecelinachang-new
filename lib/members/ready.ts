@@ -15,7 +15,7 @@ export interface MembersStatus {
   signIn: boolean;
   /** RESEND_API_KEY: the sign-in email can be sent. */
   email: boolean;
-  /** MEMBERS_ACCESS_URL + MEMBERS_ACCESS_KEY: the site can ask Cece's Apps Script who owns what. */
+  /** The site knows who owns what: its buyer list (DATABASE_URL), and optionally Cece's Apps Script. */
   access: boolean;
   /** MUX_SIGNING_KEY_ID + MUX_SIGNING_KEY_PRIVATE are present. */
   muxSigning: boolean;

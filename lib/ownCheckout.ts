@@ -1,3 +1,4 @@
+import { isEmailAddress } from '@/lib/members/token';
 import { isValidIndonesianPhone } from '@/lib/leadValidation';
 
 /**
@@ -36,9 +37,18 @@ export function ownCheckoutPath(courseSlug: string): string {
  * The "Cara daftar" steps for a class on our own order page. The page's own
  * steps follow Lynk's form (a separate email field, a fee quoted in advance);
  * ours asks three things and shows the exact total before the buyer goes on.
- * The last step, what happens after paying, is the page's own and stays.
+ * The last step, what happens after paying, is the page's own and stays,
+ * unless the class plays on the website: then the page's Drive step is wrong
+ * and ours replaces it.
  */
-export function ownCheckoutSteps(pageSteps: string[]): string[] {
+export function ownCheckoutSteps(pageSteps: string[], playsOnSite = false): string[] {
+  if (playsOnSite) {
+    return [
+      'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat email kamu.',
+      'Pilih cara bayar: transfer bank, QRIS, atau e-wallet. Total bayarnya terlihat sebelum kamu lanjut.',
+      'Setelah bayar, kelasnya langsung bisa ditonton di website Cece. Tombol untuk membukanya lagi juga dikirim ke email kamu.',
+    ];
+  }
   const afterPaying = pageSteps[pageSteps.length - 1];
   return [
     'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).',
@@ -140,7 +150,11 @@ export function toPayMethods(items: LynkPaymentMethod[], price: number): PayMeth
 // ---------------------------------------------------------------------------
 // The order form
 
-/** The class video is shared through Google Drive, so the address must be a Gmail one. */
+/**
+ * While a class is delivered through Google Drive, the address must be a
+ * Gmail one. A class that plays on the website takes any email address
+ * (isEmailAddress), since the site keeps its own buyer list.
+ */
 const GMAIL_RE = /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@gmail\.com$/;
 
 export function isGmailAddress(email: string): boolean {
@@ -158,7 +172,8 @@ export interface OwnCheckoutInput {
   name: string;
   /** 62812… */
   phone: string;
-  gmail: string;
+  /** Where the class and the receipt go; a Gmail address unless the class plays on the website. */
+  email: string;
   /** A `code` from the payment methods. */
   method: string;
   /** One value per order attempt; the same value again never makes a second order. */
@@ -174,6 +189,7 @@ export const FORM_ERRORS = {
   name: 'Tulis nama lengkap kamu.',
   phone: 'Nomor WhatsApp belum benar. Contoh: 0812 3456 7890',
   gmail: 'Kelas dikirim lewat Google Drive, jadi perlu alamat Gmail (yang belakangnya @gmail.com).',
+  email: 'Tulis alamat email lengkap. Contoh: namakamu@gmail.com',
   method: 'Pilih dulu cara bayarnya.',
 } as const;
 
@@ -198,7 +214,10 @@ function parseExtras(b: Record<string, unknown>): { addons: string[]; voucher: s
 }
 
 /** Checks the body of POST /api/checkout. Pure, so it is tested without a request. */
-export function parseOwnCheckoutBody(body: unknown): OwnCheckoutInput | { error: string; field?: 'name' | 'phone' | 'gmail' | 'method' } {
+export function parseOwnCheckoutBody(
+  body: unknown,
+  { anyEmail = false }: { anyEmail?: boolean } = {},
+): OwnCheckoutInput | { error: string; field?: 'name' | 'phone' | 'email' | 'method' } {
   if (!body || typeof body !== 'object') return { error: FORM_ERRORS.incomplete };
   const b = body as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -209,18 +228,21 @@ export function parseOwnCheckoutBody(body: unknown): OwnCheckoutInput | { error:
   const courseSlug = str(b.courseSlug).slice(0, 200);
   const name = str(b.name).replace(/\s+/g, ' ').slice(0, 100);
   const phone = str(b.phone).slice(0, 30);
-  const gmail = str(b.gmail).toLowerCase().slice(0, 254);
+  // `gmail` was the field's name before Dec 2026; a page loaded before a deploy may still send it.
+  const email = str(b.email ?? b.gmail).toLowerCase().slice(0, 254);
   const method = str(b.method).toUpperCase();
   const attempt = str(b.attempt);
 
   if (!courseSlug) return { error: FORM_ERRORS.incomplete };
   if (name.length < 2) return { error: FORM_ERRORS.name, field: 'name' };
   if (!isValidIndonesianPhone(phone)) return { error: FORM_ERRORS.phone, field: 'phone' };
-  if (!isGmailAddress(gmail)) return { error: FORM_ERRORS.gmail, field: 'gmail' };
+  if (anyEmail ? !isEmailAddress(email) : !isGmailAddress(email)) {
+    return { error: anyEmail ? FORM_ERRORS.email : FORM_ERRORS.gmail, field: 'email' };
+  }
   if (!/^[A-Z0-9]{1,10}$/.test(method)) return { error: FORM_ERRORS.method, field: 'method' };
   if (!/^[A-Za-z0-9-]{8,64}$/.test(attempt)) return { error: FORM_ERRORS.incomplete };
 
-  return { courseSlug, name, phone: toLynkPhone(phone), gmail, method, attempt, ...extras };
+  return { courseSlug, name, phone: toLynkPhone(phone), email, method, attempt, ...extras };
 }
 
 export interface QuoteInput {
@@ -390,9 +412,9 @@ export function checkoutErrorText(code: string): string {
       return 'Cara bayar ini sedang tidak bisa dipakai. Pilih cara bayar yang lain.';
     case 'BUYER_INVALID':
     case 'INVALID_REQUEST':
-      return 'Datanya belum bisa diterima. Periksa lagi nama, nomor WhatsApp dan Gmail kamu.';
+      return 'Datanya belum bisa diterima. Periksa lagi nama, nomor WhatsApp dan email kamu.';
     case 'ALREADY_PURCHASED':
-      return 'Kelas ini sudah pernah dibeli dengan data ini. Cek Gmail kamu, atau tanya Cece lewat WhatsApp.';
+      return 'Kelas ini sudah pernah dibeli dengan data ini. Cek email kamu, atau tanya Cece lewat WhatsApp.';
     case 'PRICE_CHANGED':
       return 'Harga baru saja berubah. Muat ulang halaman ini, lalu coba lagi.';
     case 'VOUCHER_INVALID':

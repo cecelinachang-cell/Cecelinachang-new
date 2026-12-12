@@ -13,10 +13,10 @@ const HELP_MESSAGE = "Halo Cece, saya sudah beli kelas tapi belum bisa masuk ke 
 /** Notes after a sign-in that came back without signing in (`/belajar?masuk=…`). */
 const NOTICES: Record<string, string> = {
   "google-kosong":
-    "Akun Google yang kamu pilih belum punya kelas. Pilih akun Google lain, atau tulis Gmail yang kamu pakai waktu membeli.",
-  "google-gagal": "Masuk dengan Google belum berhasil. Coba sekali lagi, atau minta link masuk lewat Gmail di bawah.",
+    "Akun Google yang kamu pilih belum punya kelas. Pilih akun Google lain, atau tulis email yang kamu pakai waktu membeli.",
+  "google-gagal": "Masuk dengan Google belum berhasil. Coba sekali lagi, atau minta link masuk lewat email di bawah.",
   pesanan:
-    "Pembayaranmu belum bisa kami pastikan. Tunggu beberapa menit, lalu masuk dengan Gmail yang kamu tulis waktu membeli.",
+    "Pembayaranmu belum bisa kami pastikan. Tunggu beberapa menit, lalu masuk dengan email yang kamu tulis waktu membeli.",
 };
 
 function GoogleMark() {
@@ -31,7 +31,7 @@ function GoogleMark() {
 }
 
 /**
- * Sign-in for "Kelas Saya": the buyer types the Gmail they bought with and
+ * Sign-in for "Kelas Saya": the buyer types the email they bought with and
  * gets a link by email. One field, one button, and a plain next step.
  */
 export function SignInForm({
@@ -62,7 +62,7 @@ export function SignInForm({
     e.preventDefault();
     const value = email.trim();
     if (!value.includes("@")) {
-      setError("Tulis alamat Gmail lengkap, contoh: namakamu@gmail.com");
+      setError("Tulis alamat email lengkap, contoh: namakamu@gmail.com");
       return;
     }
     setError(null);
@@ -96,14 +96,14 @@ export function SignInForm({
     return (
       <div aria-live="polite">
         <MailCheck className="h-12 w-12 text-seledri" strokeWidth={2.25} aria-hidden="true" />
-        <h2 className={cn(h2, "mt-3")}>Cek Gmail kamu sekarang</h2>
+        <h2 className={cn(h2, "mt-3")}>Cek email kamu sekarang</h2>
         <p className="mt-3 text-xl leading-relaxed">
           Kami kirim link masuk ke <strong className="break-all">{phase.email}</strong>.
         </p>
         <ol className="mt-5 space-y-3 text-lg leading-snug">
           <li className="flex gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-kecap font-bold text-white">1</span>
-            <span>Buka aplikasi Gmail di HP ini.</span>
+            <span>Buka aplikasi email di HP ini, misalnya Gmail.</span>
           </li>
           <li className="flex gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-kecap font-bold text-white">2</span>
@@ -120,7 +120,7 @@ export function SignInForm({
           </a>
         )}
         <button type="button" onClick={() => setPhase({ name: "form" })} className={cn(quietButton, "mt-6")}>
-          Salah tulis Gmail? Ulangi
+          Salah tulis email? Ulangi
         </button>
         <div className="mt-5">{help}</div>
       </div>
@@ -139,7 +139,7 @@ export function SignInForm({
             Masuk dengan Google
           </a>
           <p className="mt-2 text-lg leading-snug text-steel">Pilih akun Google yang kamu pakai waktu beli kelas. Tidak perlu kata sandi.</p>
-          <p className="mt-8 border-t-2 border-line pt-5 text-lg text-steel">Atau, kami kirim link masuk ke Gmail kamu:</p>
+          <p className="mt-8 border-t-2 border-line pt-5 text-lg text-steel">Atau, kami kirim link masuk ke email kamu:</p>
         </div>
       )}
       {googleInAppNote && (
@@ -149,10 +149,10 @@ export function SignInForm({
         </p>
       )}
       <label htmlFor={inputId} className="block text-xl font-bold">
-        Gmail yang kamu pakai waktu beli kelas
+        Email yang kamu pakai waktu beli kelas
       </label>
       <p id={hintId} className="mt-1 text-lg leading-snug text-steel">
-        Kami kirim link masuk ke Gmail ini. Tidak perlu kata sandi.
+        Kami kirim link masuk ke email ini. Tidak perlu kata sandi.
       </p>
       <input
         id={inputId}
@@ -183,10 +183,10 @@ export function SignInForm({
       )}
       <input ref={honeypot} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
       <details className="mt-4 text-lg leading-snug">
-        <summary className="link min-h-12 cursor-pointer py-2">Lupa Gmail yang dipakai?</summary>
+        <summary className="link min-h-12 cursor-pointer py-2">Lupa email yang dipakai?</summary>
         <p className="mt-2">
-          Di HP Android, buka <strong>Pengaturan</strong>, lalu <strong>Google</strong>. Alamat Gmail kamu ada di bagian paling atas.
-          Bisa juga dilihat di email bukti bayar dari Lynk.id.
+          Lihat email bukti bayar dari Lynk.id: alamat yang menerimanya adalah yang kamu pakai. Di HP Android, alamat Gmail kamu ada di
+          <strong> Pengaturan</strong>, lalu <strong>Google</strong>, di bagian paling atas.
         </p>
       </details>
       <button type="submit" disabled={phase.name === "sending"} className={cn(googleHref ? quietButton : primaryButton, "mt-6")}>

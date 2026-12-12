@@ -53,8 +53,17 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export async function sealToken(email: string, purpose: TokenPurpose, secret: string, now = Date.now()): Promise<string> {
-  const payload: Payload = { e: normalizeEmail(email), p: purpose, x: now + (purpose === 'session' ? SESSION_MS : LINK_MS) };
+/** The sign-in link in the "kelas siap" email after a purchase: the buyer may open it days later. */
+export const READY_LINK_MS = 7 * 24 * 60 * 60 * 1000;
+
+export async function sealToken(
+  email: string,
+  purpose: TokenPurpose,
+  secret: string,
+  now = Date.now(),
+  ttlMs = purpose === 'session' ? SESSION_MS : LINK_MS,
+): Promise<string> {
+  const payload: Payload = { e: normalizeEmail(email), p: purpose, x: now + ttlMs };
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const sealed = new Uint8Array(
     await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(secret), encoder.encode(JSON.stringify(payload))),

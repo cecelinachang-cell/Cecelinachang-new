@@ -246,7 +246,7 @@ export async function createOwnOrder(input: OwnCheckoutInput, ip?: string): Prom
 
   const method = ready.methods.find((m) => m.code === input.method);
   if (!method) return { ok: false, code: 'PAYMENT_METHOD_UNAVAILABLE', fallbackUrl };
-  const answers = buildCustomAnswers(ready.block.questions, input.gmail);
+  const answers = buildCustomAnswers(ready.block.questions, input.email);
   if (answers === null) return { ok: false, code: 'NOT_ORDERABLE', fallbackUrl };
   const chosen = pickAddons(ready, input.addons);
   if (!chosen) return { ok: false, code: 'ADDON_INVALID', fallbackUrl };
@@ -256,8 +256,8 @@ export async function createOwnOrder(input: OwnCheckoutInput, ip?: string): Prom
       block_id: ready.blockId,
       quantity: 1,
       payment_method: method.code,
-      // The Gmail address is also where Lynk sends the receipt.
-      buyer: { name: input.name, email: input.gmail, phone: input.phone, ...(ip && ip !== 'unknown' ? { ip } : {}) },
+      // The form's email is also where Lynk sends the receipt.
+      buyer: { name: input.name, email: input.email, phone: input.phone, ...(ip && ip !== 'unknown' ? { ip } : {}) },
       ...(answers.length ? { custom_answers: answers } : {}),
       ...(chosen.length ? { addons: chosen.map((a) => a.id) } : {}),
       ...(input.voucher ? { voucher_code: input.voucher } : {}),

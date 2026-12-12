@@ -10,9 +10,9 @@ import { SITE_URL } from '@/lib/links';
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
 const MESSAGES = {
-  invalid: 'Tulis alamat Gmail lengkap, contoh: namakamu@gmail.com',
+  invalid: 'Tulis alamat email lengkap, contoh: namakamu@gmail.com',
   notFound:
-    'Gmail ini belum terdaftar di kelas mana pun. Coba Gmail lain yang kamu tulis waktu membeli kelas, atau tanya Cece lewat WhatsApp.',
+    'Email ini belum punya kelas di website. Coba email lain yang kamu tulis waktu membeli. Kelasmu dulu dikirim lewat Google Drive? Kelas itu tetap ada di aplikasi Google Drive, di bagian "Dibagikan kepada saya".',
   down: 'Maaf, Kelas Saya sedang tidak bisa dibuka. Coba lagi beberapa menit lagi, atau tanya Cece lewat WhatsApp.',
   tooMany: 'Sudah beberapa kali dicoba. Tunggu 10 menit, lalu coba lagi.',
 } as const;
@@ -20,7 +20,7 @@ const MESSAGES = {
 /**
  * POST /api/belajar/masuk { email }: emails a one-hour sign-in link to a
  * buyer who owns at least one class. Says plainly when the address owns
- * nothing, because a buyer who typed another Gmail would otherwise wait for
+ * nothing, because a buyer who typed another address would otherwise wait for
  * an email that never comes.
  */
 export async function POST(req: NextRequest) {

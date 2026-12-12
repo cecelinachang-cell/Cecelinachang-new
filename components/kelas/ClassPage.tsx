@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Check, PlayCircle } from 'lucide-react';
+import { watchOnSiteHref } from '@/lib/members/ready';
 import type { Course } from '@/lib/courses';
 import {
   activeAssurances,
@@ -84,8 +85,10 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
     (copy?.testimonials?.length ?? 0) > 0 || STUDENT_TESTIMONIALS.some((t) => t.courseSlug === course.slug);
   const includes = copy?.offerIncludes?.length ? copy.offerIncludes : DEFAULT_INCLUDES;
   const pageSteps = full?.plain?.steps ?? short?.heroSteps ?? DEFAULT_STEPS;
-  const steps = usesOwnCheckout(course.slug) ? ownCheckoutSteps(pageSteps) : pageSteps;
-  const stepsHelp = copy?.heroStepsHelp;
+  // On our own order page a class that plays on the website takes any email, so the Gmail and Drive steps go.
+  const playsOnSite = usesOwnCheckout(course.slug) && Boolean(watchOnSiteHref(course.slug));
+  const steps = usesOwnCheckout(course.slug) ? ownCheckoutSteps(pageSteps, playsOnSite) : pageSteps;
+  const stepsHelp = playsOnSite ? 'Bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.' : copy?.heroStepsHelp;
   const bonus = activeBonus(full?.bonus);
   const assurances = activeAssurances(full?.assurances);
   const guarantee = full?.guarantee;

@@ -34,7 +34,7 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
         <main className="px-4 pt-6 sm:px-6 sm:pt-8">
           <div className="mx-auto max-w-xl">
             <p className="mb-8 text-xl leading-relaxed">
-              Tonton kelas yang sudah kamu beli langsung di sini, tanpa buka Google Drive.
+              Tonton kelas yang sudah kamu beli, langsung di sini.
             </p>
             <SignInForm
               linkExpired={params.link === 'habis'}
@@ -48,8 +48,9 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  // "Cek lagi" asks Cece's script again instead of the 5-minute cache: a buyer
-  // who just paid arrives before the Drive share does.
+  // "Cek lagi" skips the 5-minute cache of the Drive check (when that is set up).
+  // Every load also asks Lynk about this buyer's unpaid orders, so someone who
+  // paid and closed the page finds the class here.
   const [access, courses] = await Promise.all([getOwnedSlugs(email, { fresh: params.cek === '1' }), getAllCourses()]);
   const owned = access.state === 'ok' ? ownedClasses(courses, access.slugs) : [];
   const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug).slice(0, 3) : [];
@@ -81,14 +82,20 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
             </section>
           ) : owned.length === 0 ? (
             <section>
-              <h2 className={h2}>Belum ada kelas di Gmail ini</h2>
+              <h2 className={h2}>Belum ada kelas di email ini</h2>
               <p className="mt-3 text-xl leading-relaxed">
-                Kelas terdaftar di Gmail yang kamu tulis waktu membeli. Kalau kamu pakai Gmail lain, keluar dulu lalu masuk dengan Gmail itu.
+                Kelas terdaftar di email yang kamu tulis waktu membeli. Kalau kamu pakai email lain, keluar dulu lalu masuk dengan email itu.
               </p>
-              <p className="mt-3 text-xl leading-relaxed">Baru saja bayar? Kelasnya muncul beberapa menit setelah pembayaran.</p>
+              <p className="mt-3 text-xl leading-relaxed">Baru saja bayar? Tunggu sebentar, lalu ketuk Cek lagi.</p>
               <Link href="/belajar?cek=1" prefetch={false} className={cn(quietButton, 'mt-5')}>
                 Cek lagi
               </Link>
+              <p className="mt-8 border-t-2 border-steel-line pt-5 text-xl leading-relaxed">
+                Kelasmu dulu dikirim lewat Google Drive? Kelas itu tetap ada di sana. Buka dengan Gmail yang kamu pakai waktu membeli.
+              </p>
+              <a href="https://drive.google.com/drive/shared-with-me" target="_blank" rel="noopener noreferrer" className={cn(quietButton, 'mt-4')}>
+                Buka Google Drive
+              </a>
               <div className="mt-5">{help('Sudah beli tapi tidak muncul? Tanya Cece lewat WhatsApp')}</div>
             </section>
           ) : (

@@ -3,6 +3,7 @@ import { getOrder } from '@/lib/lynkApi';
 import { getClientIp, isRateLimited } from '@/lib/rate-limit';
 import { openOrderPass } from '@/lib/members/token';
 import { redirectSignedIn, redirectToSignIn } from '@/lib/members/signIn';
+import { grantAndWelcome, siteOrigin } from '@/lib/members/welcome';
 
 /**
  * POST /api/belajar/pesanan (form field `pass`): "Tonton di Kelas Saya" on the
@@ -10,8 +11,8 @@ import { redirectSignedIn, redirectToSignIn } from '@/lib/members/signIn';
  * order and the Gmail typed on the form; it signs the buyer in only after Lynk
  * confirms the order is PAID. A form POST, so the pass never sits in a URL.
  *
- * The Drive share (and so the class list) arrives a few minutes after payment,
- * which is why the buyer lands on /belajar?cek=1: a fresh look, not the cache.
+ * The class goes on the buyer list here too (it may already be, from the paid
+ * screen). The buyer lands on /belajar?cek=1: a fresh look, not the cache.
  */
 export async function POST(req: NextRequest) {
   if (isRateLimited(`kelas-pesanan:${getClientIp(req)}`, 10, 10 * 60_000)) return redirectToSignIn(req, 'pesanan');
@@ -25,5 +26,6 @@ export async function POST(req: NextRequest) {
   const order = await getOrder(pass.orderId);
   if (!order.ok || order.data?.status !== 'PAID') return redirectToSignIn(req, 'pesanan');
 
+  await grantAndWelcome(pass.orderId, siteOrigin(req));
   return redirectSignedIn(req, '/belajar?cek=1', pass.email, secret);
 }

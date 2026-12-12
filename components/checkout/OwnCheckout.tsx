@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, ChevronLeft, CircleCheck, Clock, Copy, Download, LoaderCircle, Lock, MessageCircle, Ticket } from "lucide-react";
 import { waLink } from "@/lib/links";
 import { suggestEmailFix, isValidIndonesianPhone } from "@/lib/leadValidation";
+import { isEmailAddress } from "@/lib/members/token";
 import { withAdTags } from "@/lib/lynk";
 import {
   FORM_ERRORS,
@@ -50,7 +51,7 @@ type Options =
 
 type Phase = "form" | "pay" | "paid" | "expired";
 
-type FieldName = "name" | "phone" | "gmail" | "method";
+type FieldName = "name" | "phone" | "email" | "method";
 
 type QuoteAnswer = { ok: true } | { ok: false; code: string; error: string };
 
@@ -141,7 +142,9 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
   const [pass, setPass] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [gmail, setGmail] = useState("");
+  const [email, setEmail] = useState("");
+  // A class that plays on the website takes any email; one still sent through Google Drive needs a Gmail.
+  const playsOnSite = Boolean(watchHref);
   const [website, setWebsite] = useState("");
   const [group, setGroup] = useState<PayGroup | null>(null);
   const [methodCode, setMethodCode] = useState<string | null>(null);
@@ -345,7 +348,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
     const found: Partial<Record<FieldName, string>> = {};
     if (name.trim().length < 2) found.name = FORM_ERRORS.name;
     if (!isValidIndonesianPhone(phone.trim())) found.phone = FORM_ERRORS.phone;
-    if (!isGmailAddress(gmail)) found.gmail = FORM_ERRORS.gmail;
+    if (playsOnSite ? !isEmailAddress(email.trim()) : !isGmailAddress(email)) found.email = playsOnSite ? FORM_ERRORS.email : FORM_ERRORS.gmail;
     if (!method) found.method = FORM_ERRORS.method;
     return found;
   }
@@ -355,7 +358,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
     if (busy) return;
     const found = validate();
     setErrors(found);
-    const first = (["name", "phone", "gmail", "method"] as const).find((f) => found[f]);
+    const first = (["name", "phone", "email", "method"] as const).find((f) => found[f]);
     if (first) {
       document.getElementById(`oc-${first}`)?.focus();
       return;
@@ -374,7 +377,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
       courseSlug,
       name: name.trim(),
       phone: phone.trim(),
-      gmail: gmail.trim().toLowerCase(),
+      email: email.trim().toLowerCase(),
       method: method.code,
       addons: addonIds,
       voucher,
@@ -541,40 +544,52 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     />
                     <div>
                       <Field
-                        id="oc-gmail"
-                        label="Alamat Gmail"
-                        hint="Kelasnya dikirim ke Gmail ini lewat Google Drive. Contoh: namakamu@gmail.com"
-                        value={gmail}
+                        id="oc-email"
+                        label={playsOnSite ? "Email" : "Alamat Gmail"}
+                        hint={
+                          playsOnSite
+                            ? "Bukti bayar dan tombol untuk membuka kelas dikirim ke email ini. Contoh: namakamu@gmail.com"
+                            : "Kelasnya dikirim ke Gmail ini lewat Google Drive. Contoh: namakamu@gmail.com"
+                        }
+                        value={email}
                         onChange={(v) => {
-                          setGmail(v);
-                          if (errors.gmail) setErrors((e) => ({ ...e, gmail: undefined }));
+                          setEmail(v);
+                          if (errors.email) setErrors((e) => ({ ...e, email: undefined }));
                         }}
-                        error={errors.gmail}
+                        error={errors.email}
                         type="email"
                         inputMode="email"
                         autoComplete="email"
                         autoCapitalize="none"
                       />
-                      {suggestEmailFix(gmail.trim()) && (
+                      {suggestEmailFix(email.trim()) && (
                         <button
                           type="button"
                           onClick={() => {
-                            setGmail(suggestEmailFix(gmail.trim()) ?? gmail);
-                            setErrors((e) => ({ ...e, gmail: undefined }));
+                            setEmail(suggestEmailFix(email.trim()) ?? email);
+                            setErrors((e) => ({ ...e, email: undefined }));
                           }}
                           className={cn("tap-target mt-2 min-h-11 text-left", textLink)}
                         >
-                          Maksudnya {suggestEmailFix(gmail.trim())}? Ketuk untuk perbaiki
+                          Maksudnya {suggestEmailFix(email.trim())}? Ketuk untuk perbaiki
                         </button>
                       )}
                       <details className="mt-3 text-lg leading-snug">
-                        <summary className="link min-h-12 cursor-pointer py-2">Lupa Gmail kamu, atau belum punya?</summary>
+                        <summary className="link min-h-12 cursor-pointer py-2">
+                          {playsOnSite ? "Lupa alamat email kamu?" : "Lupa Gmail kamu, atau belum punya?"}
+                        </summary>
                         <p className="mt-2">
                           Di HP Android, buka <strong>Pengaturan</strong>, lalu <strong>Google</strong>. Alamat Gmail kamu ada di bagian paling atas.
+                          {playsOnSite && " Email lain, seperti Yahoo, juga boleh."}
                         </p>
                         <p className="mt-2">
-                          Belum punya Gmail?{" "}
-                          <a href={waLink(`Halo Cece, saya mau beli ${courseTitle} tapi belum punya Gmail.`)} target="_blank" rel="noopener noreferrer" className="link">
+                          {playsOnSite ? "Belum punya email?" : "Belum punya Gmail?"}{" "}
+                          <a
+                            href={waLink(`Halo Cece, saya mau beli ${courseTitle} tapi belum punya ${playsOnSite ? "email" : "Gmail"}.`)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="link"
+                          >
                             Tanya Cece lewat WhatsApp
                           </a>
                           , nanti dibantu.
@@ -825,7 +840,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     )}
                   </button>
                   <p className="mt-4 text-base leading-snug text-steel">
-                    Pembayaran diproses oleh Lynk.id. Bukti bayar dikirim ke Gmail kamu.{" "}
+                    Pembayaran diproses oleh Lynk.id. Bukti bayar dikirim ke {playsOnSite ? "email" : "Gmail"} kamu.{" "}
                     <a href="/kebijakan-privasi" className="underline underline-offset-2">
                       Kebijakan privasi
                     </a>
@@ -862,49 +877,55 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                   {chosenAddons.length > 0 ? `${courseTitle} dan ${chosenAddons.map((a) => a.name).join(", ")}` : courseTitle} sudah jadi milik kamu.
                 </span>
               </p>
-              <p className="mt-5 text-lg leading-relaxed">
-                Kelas langsung masuk ke Gmail kamu lewat Google Drive{gmail ? ` (${gmail.trim().toLowerCase()})` : ""}. Buka pakai Gmail yang sama, tonton kapan saja.
-              </p>
-              <p className="mt-3 text-lg leading-relaxed">Bukti bayar dari Lynk.id juga dikirim ke Gmail itu.</p>
-              {watchHref && (
-                <div className="mt-6">
-                  <p className="text-lg leading-relaxed">
-                    Bisa juga ditonton langsung di website Cece, tanpa buka Google Drive. Kelasnya muncul beberapa menit setelah bayar.
-                  </p>
+              {watchHref ? (
+                <>
+                  <p className="mt-5 text-lg leading-relaxed">Kelasnya sudah bisa ditonton sekarang, langsung di website Cece.</p>
                   {pass ? (
-                    // Signs the buyer in with the Gmail from this form once Lynk confirms payment: no email step.
-                    <form method="post" action="/api/belajar/pesanan" className="mt-3">
+                    // Signs the buyer in with the email from this form once Lynk confirms payment: no email step.
+                    <form method="post" action="/api/belajar/pesanan" className="mt-5">
                       <input type="hidden" name="pass" value={pass} />
-                      <button type="submit" className={quietButton}>
-                        Tonton di Kelas Saya
+                      <button type="submit" className={primaryButton}>
+                        Tonton Kelas Sekarang
                       </button>
                     </form>
                   ) : (
-                    <a href={watchHref} className={cn(quietButton, "mt-3")}>
-                      Tonton di Kelas Saya
+                    <a href={watchHref} className={cn(primaryButton, "mt-5")}>
+                      Tonton Kelas Sekarang
                     </a>
                   )}
-                </div>
-              )}
-              {order?.purchaseUrl && (
-                <div className="mt-6">
-                  <a href={order.purchaseUrl} target="_blank" rel="noopener noreferrer" className={quietButton}>
-                    Buka halaman akses dari Lynk
-                  </a>
-                  <p className="mt-2 text-base leading-snug text-steel">Halaman ini hanya bisa dibuka satu kali. Link yang sama ada di email bukti bayar.</p>
-                </div>
+                  <p className="mt-5 text-lg leading-relaxed">
+                    Kami juga kirim email ke {email ? <strong className="break-all">{email.trim().toLowerCase()}</strong> : "alamat email kamu"} berisi tombol untuk membuka kelas ini lagi. Bukti bayar dari Lynk.id dikirim ke email yang sama.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="mt-5 text-lg leading-relaxed">
+                    Kelas langsung masuk ke Gmail kamu lewat Google Drive{email ? ` (${email.trim().toLowerCase()})` : ""}. Buka pakai Gmail yang sama, tonton kapan saja.
+                  </p>
+                  <p className="mt-3 text-lg leading-relaxed">Bukti bayar dari Lynk.id juga dikirim ke Gmail itu.</p>
+                  {order?.purchaseUrl && (
+                    <div className="mt-6">
+                      <a href={order.purchaseUrl} target="_blank" rel="noopener noreferrer" className={quietButton}>
+                        Buka halaman akses dari Lynk
+                      </a>
+                      <p className="mt-2 text-base leading-snug text-steel">Halaman ini hanya bisa dibuka satu kali. Link yang sama ada di email bukti bayar.</p>
+                    </div>
+                  )}
+                </>
               )}
               <p className="mt-8 text-lg leading-relaxed">
                 Mau menonton lagi minggu depan? Buka <strong>cecelinachang.com</strong>, lalu ketuk menu <strong>Kelas Saya</strong> di atas.
               </p>
-              <p className="mt-4 text-lg leading-relaxed">Belum masuk setelah 10 menit? Kabari Cece, nanti dibantu.</p>
+              <p className="mt-4 text-lg leading-relaxed">
+                {watchHref ? "Kelasnya belum bisa dibuka? Kabari Cece, nanti dibantu." : "Belum masuk setelah 10 menit? Kabari Cece, nanti dibantu."}
+              </p>
               <div className="mt-2">{help}</div>
             </div>
           )}
 
           {phase === "expired" && (
             <div>
-              <p className="text-lg leading-relaxed">Kode pembayaran yang tadi sudah tidak berlaku. Kalau kamu belum sempat bayar, buat kode baru: periksa lagi nama, WhatsApp dan Gmail, lalu tekan Lanjut bayar.</p>
+              <p className="text-lg leading-relaxed">Kode pembayaran yang tadi sudah tidak berlaku. Kalau kamu belum sempat bayar, buat kode baru: periksa lagi nama, WhatsApp dan {playsOnSite ? "email" : "Gmail"}, lalu tekan Lanjut bayar.</p>
               <button type="button" onClick={startOver} className={cn(primaryButton, "mt-6")}>
                 Buat kode baru
               </button>

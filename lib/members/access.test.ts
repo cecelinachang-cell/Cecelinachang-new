@@ -33,6 +33,7 @@ describe('mock access', () => {
 describe('getOwnedSlugs', () => {
   it('sends the email in the POST body, not the URL', async () => {
     vi.stubEnv('MEMBERS_MOCK_SLUGS', '');
+    vi.stubEnv('DATABASE_URL', '');
     vi.stubEnv('MEMBERS_ACCESS_URL', 'https://script.google.com/macros/s/x/exec');
     vi.stubEnv('MEMBERS_ACCESS_KEY', 'k');
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true, slugs: ['fu-kian'] })));
@@ -44,8 +45,9 @@ describe('getOwnedSlugs', () => {
     expect(JSON.parse(String(init.body))).toEqual({ key: 'k', email: 'body-test@gmail.com' });
   });
 
-  it('is unavailable when the script fails or is not set up', async () => {
+  it('is unavailable when the script fails or nothing is set up', async () => {
     vi.stubEnv('MEMBERS_MOCK_SLUGS', '');
+    vi.stubEnv('DATABASE_URL', '');
     vi.stubEnv('MEMBERS_ACCESS_URL', '');
     expect(await getOwnedSlugs('x@gmail.com')).toEqual({ state: 'unavailable' });
     vi.stubEnv('MEMBERS_ACCESS_URL', 'https://script.google.com/macros/s/x/exec');

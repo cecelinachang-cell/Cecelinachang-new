@@ -24,18 +24,18 @@ const good = {
   courseSlug: 'bakso-sapi-premium',
   name: '  Ibu   Contoh ',
   phone: '0812 3456 7890',
-  gmail: ' Contoh.Ibu@Gmail.com ',
+  email: ' Contoh.Ibu@Gmail.com ',
   method: 'bc',
   attempt: 'a1b2c3d4-e5f6',
 };
 
 describe('parseOwnCheckoutBody', () => {
-  it('cleans a good form: one space in the name, 62 phone, lower-case Gmail, upper-case method', () => {
+  it('cleans a good form: one space in the name, 62 phone, lower-case email, upper-case method', () => {
     expect(parseOwnCheckoutBody(good)).toEqual({
       courseSlug: 'bakso-sapi-premium',
       name: 'Ibu Contoh',
       phone: '6281234567890',
-      gmail: 'contoh.ibu@gmail.com',
+      email: 'contoh.ibu@gmail.com',
       method: 'BC',
       attempt: 'a1b2c3d4-e5f6',
       addons: [],
@@ -46,7 +46,19 @@ describe('parseOwnCheckoutBody', () => {
   it('names the field that is wrong, in Indonesian', () => {
     expect(parseOwnCheckoutBody({ ...good, name: 'A' })).toEqual({ error: FORM_ERRORS.name, field: 'name' });
     expect(parseOwnCheckoutBody({ ...good, phone: '12345' })).toEqual({ error: FORM_ERRORS.phone, field: 'phone' });
-    expect(parseOwnCheckoutBody({ ...good, gmail: 'ibu@yahoo.com' })).toEqual({ error: FORM_ERRORS.gmail, field: 'gmail' });
+    expect(parseOwnCheckoutBody({ ...good, email: 'ibu@yahoo.com' })).toEqual({ error: FORM_ERRORS.gmail, field: 'email' });
+  });
+
+  it('takes any email for a class that plays on the website', () => {
+    const parsed = parseOwnCheckoutBody({ ...good, email: ' Ibu@Yahoo.co.id ' }, { anyEmail: true });
+    expect('email' in parsed && parsed.email).toBe('ibu@yahoo.co.id');
+    expect(parseOwnCheckoutBody({ ...good, email: 'ibu yahoo' }, { anyEmail: true })).toEqual({ error: FORM_ERRORS.email, field: 'email' });
+  });
+
+  it('still reads the old field name from a page loaded before a deploy', () => {
+    const { email: _ignored, ...rest } = good;
+    const parsed = parseOwnCheckoutBody({ ...rest, gmail: 'ibu@gmail.com' });
+    expect('email' in parsed && parsed.email).toBe('ibu@gmail.com');
     expect(parseOwnCheckoutBody({ ...good, method: '' })).toEqual({ error: FORM_ERRORS.method, field: 'method' });
   });
 
@@ -59,7 +71,7 @@ describe('parseOwnCheckoutBody', () => {
 
   it('never reads a price from the form', () => {
     const parsed = parseOwnCheckoutBody({ ...good, price: 1, amount: 1, total: 1 });
-    expect(Object.keys(parsed).sort()).toEqual(['addons', 'attempt', 'courseSlug', 'gmail', 'method', 'name', 'phone', 'voucher']);
+    expect(Object.keys(parsed).sort()).toEqual(['addons', 'attempt', 'courseSlug', 'email', 'method', 'name', 'phone', 'voucher']);
   });
 });
 
@@ -187,6 +199,13 @@ describe('ownCheckoutSteps', () => {
     expect(steps).toHaveLength(3);
     expect(steps[0]).toMatch(/nama, nomor WhatsApp, dan alamat Gmail/);
     expect(steps[2]).toBe(page[2]);
+  });
+
+  it('drops the Gmail and Drive steps when the class plays on the website', () => {
+    const steps = ownCheckoutSteps(page, true);
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).toMatch(/alamat email kamu/);
+    expect(steps.join(' ')).not.toMatch(/Gmail|Drive/);
   });
 
   it('quotes no fee and no separate email field', () => {
