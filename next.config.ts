@@ -119,6 +119,11 @@ const nextConfig: NextConfig = {
     ];
   },
   output: 'standalone',
+  // Class printouts for Kelas Saya are read from disk by this route, so they
+  // must ship with it (they are not in public/ on purpose).
+  outputFileTracingIncludes: {
+    '/api/belajar/berkas/[slug]/[file]': ['./private/class-files/**/*'],
+  },
   transpilePackages: ['motion'],
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.

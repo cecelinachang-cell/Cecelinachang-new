@@ -280,15 +280,15 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     },
     proofPoints: ['18 tahun punya pabrik bakso', 'Puluhan ton per bulan'],
     heroNext:
-      'Bayar lewat QRIS, e-wallet, atau Virtual Account. Akses kelas langsung masuk ke Gmail kamu, tanpa menunggu admin.',
+      'Bayar lewat QRIS, e-wallet, atau Virtual Account. Kelasnya langsung terbuka di website, tanpa menunggu admin.',
     // Lynk adds its payment fee after the buyer picks a method (QRIS +Rp 3.493
     // on 14 Nov 2026), so the total is named here before it surprises anyone.
     heroSteps: [
       'Ketuk "Bayar Sekarang", lalu pilih cara bayar: QRIS, e-wallet, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya, untuk QRIS sekitar Rp 3.500.',
-      'Tulis alamat Gmail kamu (yang belakangnya @gmail.com) di formulir pembayaran.',
-      'Link kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja, akses seumur hidup.',
+      'Isi nama, nomor WhatsApp, dan email kamu di formulir pendaftaran.',
+      'Setelah bayar, kelas langsung bisa ditonton di website ini, di menu "Kelas Saya". Tonton kapan saja, akses seumur hidup.',
     ],
-    heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
+    heroStepsHelp: 'Bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
     heroTrustLine: 'Diajarin langsung sama Cece, yang 18 tahun punya pabrik bakso (1998–2016).',
     // Verbatim from wa-ayam-cucu.jpg (shown in full further down the page).
     heroTestimonial: {
@@ -303,9 +303,9 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       what: 'Kelas video 40 menit, 3 resep: bakso sapi, bakso urat, dan tahu bakso. Ditonton di HP dari rumah, boleh diulang-ulang. Buat keluarga, buat cucu, atau buat jualan juga bisa.',
       priceNote: 'Sekali bayar. Akses seumur hidup.',
       steps: [
-        'Ketuk "Bayar Sekarang". Isi nama, email, dan nomor WhatsApp, lalu tulis alamat Gmail kamu (yang belakangnya @gmail.com).',
+        'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan email kamu.',
         'Pilih cara bayar: QRIS, e-wallet, atau transfer bank (Virtual Account). Ada biaya admin kecil dari cara bayarnya, untuk QRIS sekitar Rp 3.500.',
-        'Kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja.',
+        'Kelas langsung bisa ditonton di website ini, di menu "Kelas Saya". Tonton kapan saja.',
       ],
       faqQuestions: [
         'Kalau baksonya gagal gimana?',
@@ -417,7 +417,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       'E-book resep dan kartu resep huruf besar, tinggal cetak',
       'Klinik Bakso: kirim foto baksomu ke WhatsApp Cece, nanti Cece kasih tahu salahnya di mana',
       'Ikut tanya jawab live bareng Cece, jam 19.00 WIB',
-      'Dibantu Cece sendiri kalau bingung buka kelasnya di Gmail atau Google Drive',
+      'Dibantu Cece sendiri kalau bingung membuka kelasnya',
       'Sertifikat digital',
     ],
     offerValueLine: 'Teknik dari 18 tahun produksi, dipadatkan jadi 40 menit. Dari mulai sampai bakso matang paling lama 3 jam.',
@@ -435,7 +435,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         icon: 'phone',
         title: 'Dibantu sampai bisa dibuka.',
-        short: 'Bingung Gmail atau Google Drive? Chat WhatsApp Cece, Cece bantu sampai videonya bisa diputar di HP kamu.',
+        short: 'Bingung membuka kelasnya? Chat WhatsApp Cece, Cece bantu sampai videonya bisa diputar di HP kamu.',
       },
       {
         icon: 'clock',
@@ -569,18 +569,18 @@ export const landingPages: Record<string, AnyLandingCopy> = {
         question: 'Ini cuma e-book?',
         nearQuiz: true,
         answer:
-          'Bukan. Kamu dapat video kelas, e-book resep, dan bisa tanya Cece langsung. Akses videonya langsung masuk ke Gmail kamu setelah bayar.',
+          'Bukan. Kamu dapat video kelas, e-book resep, dan bisa tanya Cece langsung. Setelah bayar, videonya langsung bisa ditonton di website.',
       },
       {
         question: 'Saya nggak punya Gmail, gimana?',
         nearQuiz: true,
         answer:
-          'Kelasnya ada di Google Drive, jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
+          'Nggak apa-apa. Kelasnya ditonton di website ini, jadi email apa saja bisa dipakai. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
       },
       {
         question: 'Sudah bayar tapi kelasnya belum masuk?',
         answer:
-          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
+          'Buka menu "Kelas Saya" dan masuk pakai email yang kamu tulis waktu daftar. Kalau kelasnya belum muncul, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
       },
       {
         question: 'Alat apa yang dibutuhkan?',
@@ -591,7 +591,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
         question: 'Bagaimana cara akses kelasnya?',
         nearQuiz: true,
         answer:
-          'Setelah bayar (QRIS, e-wallet, atau Virtual Account), akses folder kelas di Google Drive langsung masuk ke Gmail yang kamu isi. Aksesnya seumur hidup, bisa ditonton ulang kapan saja.',
+          'Setelah bayar (QRIS, e-wallet, atau Virtual Account), kelasnya langsung bisa ditonton di website ini, di menu "Kelas Saya". Masuk pakai email yang kamu tulis waktu daftar. Aksesnya seumur hidup, bisa ditonton ulang kapan saja.',
       },
     ],
   },

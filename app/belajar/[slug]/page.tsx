@@ -1,8 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ExternalLink, Maximize, MessageCircle, Play } from 'lucide-react';
+import { ExternalLink, FileText, Maximize, MessageCircle, Play } from 'lucide-react';
 import { loadCaptions } from '@/app/data/captions';
+import { classFilesFor } from '@/app/data/class-files';
 import { ClassPlayer, type PlayableVideo } from '@/components/members/ClassPlayer';
 import { MembersHeader } from '@/components/members/MembersHeader';
 import { h2, quietButton, textLink } from '@/components/members/styles';
@@ -44,6 +45,7 @@ export default async function ClassPage({ params }: { params: Promise<{ slug: st
     if (tokens) playable.push({ ...rest, cues, tokens });
   }
 
+  const files = classFilesFor(slug);
   const next = otherClasses(courses, access.slugs, slug)[0];
   const ask = waLink(`Halo Cece, saya mau tanya soal ${course.title}.`);
 
@@ -77,6 +79,30 @@ export default async function ClassPage({ params }: { params: Promise<{ slug: st
                 <ExternalLink className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Buka Google Drive
               </a>
+            </section>
+          )}
+
+          {files.length > 0 && (
+            <section aria-labelledby="bahan-cetak" className="mt-10">
+              <h2 id="bahan-cetak" className={h2}>
+                Bahan untuk dicetak
+              </h2>
+              <ul className="mt-4 space-y-4">
+                {files.map((f) => (
+                  <li key={f.file}>
+                    <a
+                      href={`/api/belajar/berkas/${slug}/${f.file}`}
+                      target="_blank"
+                      rel="noopener"
+                      className={quietButton}
+                    >
+                      <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      {f.label} (PDF)
+                    </a>
+                    <p className="mt-2 text-lg leading-snug text-steel">{f.note}</p>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 
