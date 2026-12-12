@@ -30,10 +30,11 @@ describe('PlainLandingBody (arm C)', () => {
     expect(pay).toBeLessThan(proof);
   });
 
-  it('tells the buyer what the Lynk form asks for', () => {
+  it('tells the buyer what the order form asks for, and where the class opens', () => {
     expect(html).toContain('Cara daftar');
     expect(html).toContain('nomor WhatsApp');
-    expect(html).toContain('@gmail.com');
+    expect(html).toContain('Kelas Saya');
+    expect(html).not.toContain('Google Drive');
   });
 
   it('explains the English payment form right after the steps, before the student quotes', () => {
