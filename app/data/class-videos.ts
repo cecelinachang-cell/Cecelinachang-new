@@ -99,6 +99,27 @@ export const classVideos: Record<string, ClassVideo[]> = {
       ],
     },
   ],
+  'bakso-sapi-premium': [
+    {
+      title: "Kelas Bakso Sapi Premium",
+      playbackId: '01czPQjYDpX8yFbbKBV01JXwg00IlAaSkC801GRCcft2u6o',
+      captions: 'bakso-sapi-premium',
+      chapters: [
+        { startTime: 0.0, title: "Pembuka" },
+        { startTime: 47.42, title: "Bahan-bahan" },
+        { startTime: 71.45, title: "Langkah 1 · Memotong & membekukan daging" },
+        { startTime: 257.92, title: "Langkah 2 · Bahan A: daging & bawang putih" },
+        { startTime: 406.99, title: "Langkah 3 · Bahan B: garam, es & bumbu" },
+        { startTime: 510.68, title: "Langkah 4 · Bahan C: putih telur & tepung" },
+        { startTime: 837.71, title: "Langkah 5 · Memukul & membagi adonan" },
+        { startTime: 902.36, title: "Langkah 6 · Bakso urat: campur, cetak, rebus" },
+        { startTime: 1230.6, title: "Langkah 7 · Mencetak bakso halus" },
+        { startTime: 1439.52, title: "Langkah 8 · Mengisi bakso tahu" },
+        { startTime: 1724.85, title: "Langkah 9 · Meniriskan & mengukus" },
+        { startTime: 1841.13, title: "Hasil akhir: Bakso halus, urat & tahu" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */
