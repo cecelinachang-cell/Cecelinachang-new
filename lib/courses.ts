@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { CACHE_SECONDS, TAGS, dbQuery, isDbConfigured } from '@/lib/db';
 import { withCountedStudents } from '@/lib/course-stats';
 import { withPriceOverride } from '@/lib/price-overrides';
+import { withImageOverride } from '@/lib/image-overrides';
 
 export interface Course {
   id: string;
@@ -26,7 +27,7 @@ export interface Course {
 // Cached so a page visit doesn't wake the database (Neon free plan, see
 // lib/db.ts). Admin saves revalidate TAGS.courses.
 export const getAllCourses = unstable_cache(
-  async (): Promise<Course[]> => (await loadAllCourses()).map(withPriceOverride),
+  async (): Promise<Course[]> => (await loadAllCourses()).map((c) => withImageOverride(withPriceOverride(c))),
   ['all-courses'],
   { revalidate: CACHE_SECONDS, tags: [TAGS.courses] },
 );
@@ -57,7 +58,7 @@ async function loadAllCourses(): Promise<Course[]> {
 export const getCourseBySlug = cache(unstable_cache(
   async (slug: string): Promise<Course | null> => {
     const course = await loadCourseBySlug(slug);
-    return course ? withPriceOverride(course) : null;
+    return course ? withImageOverride(withPriceOverride(course)) : null;
   },
   ['course-by-slug'],
   { revalidate: CACHE_SECONDS, tags: [TAGS.courses] },

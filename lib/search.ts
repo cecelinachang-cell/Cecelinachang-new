@@ -4,6 +4,7 @@ import { assignProductSlugs } from '@/lib/productSlug';
 import { unstable_cache } from 'next/cache';
 import { CACHE_SECONDS, TAGS, dbQuery, isDbConfigured } from '@/lib/db';
 import { withPriceOverride } from '@/lib/price-overrides';
+import { withImageOverride } from '@/lib/image-overrides';
 
 export type SearchResult = {
   type: 'product' | 'course';
@@ -52,7 +53,7 @@ export const getCatalogData = unstable_cache(loadCatalogData, ['search-catalog']
 
 async function loadCatalogData(): Promise<{ products: CatalogProduct[]; courses: CatalogCourse[] }> {
   if (!isDbConfigured()) {
-    return { products: fallbackProducts, courses: fallbackCourses.map(withPriceOverride) };
+    return { products: fallbackProducts, courses: fallbackCourses.map((c) => withImageOverride(withPriceOverride(c))) };
   }
 
   try {
@@ -63,10 +64,10 @@ async function loadCatalogData(): Promise<{ products: CatalogProduct[]; courses:
 
     return {
       products: !productsError && products?.length ? (products as CatalogProduct[]) : fallbackProducts,
-      courses: (!coursesError && courses?.length ? (courses as CatalogCourse[]) : fallbackCourses).map(withPriceOverride),
+      courses: (!coursesError && courses?.length ? (courses as CatalogCourse[]) : fallbackCourses).map((c) => withImageOverride(withPriceOverride(c))),
     };
   } catch {
-    return { products: fallbackProducts, courses: fallbackCourses.map(withPriceOverride) };
+    return { products: fallbackProducts, courses: fallbackCourses.map((c) => withImageOverride(withPriceOverride(c))) };
   }
 }
 

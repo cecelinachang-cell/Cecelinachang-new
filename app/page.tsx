@@ -2,17 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import Faq from "@/components/Faq";
-import { getAllCourses, STUDENTS_TOTAL } from "@/lib/courses";
+import { getAllCourses } from "@/lib/courses";
 import { ClassBundles } from "@/components/ClassBundles";
 import { saleClassBundles } from "@/lib/bundles";
 import { ClassRow } from "@/components/kelas/ClassRow";
+import { FeaturedClasses, FEATURED_SLUGS } from "@/components/home/FeaturedClasses";
 import { StudentMessages } from "@/components/kelas/StudentMessages";
 import { STORE } from "@/lib/localStore";
 
 export const revalidate = 60;
 
 /**
- * Home: the teacher first, then every class in one plain list.
+ * Home: the teacher first, then Bakso and Lapis Legit told as stories
+ * (components/home/FeaturedClasses.tsx), then the other classes in one plain list.
  *
  * Research rulebook (CLC-System/elder-web-research-2026-12-11.md): a real
  * face and a named person build trust before anything is sold; one red
@@ -31,7 +33,7 @@ const h2 = "text-[1.75rem] font-extrabold leading-tight tracking-[-0.01em] text-
 
 export default async function Home() {
   const courses = await getAllCourses();
-  const studentsLabel = STUDENTS_TOTAL.toLocaleString("id-ID");
+  const others = courses.filter((c) => !FEATURED_SLUGS.includes(c.slug));
 
   return (
     <div className="pb-4">
@@ -54,7 +56,7 @@ export default async function Home() {
               </h1>
               <p className="mt-3 flex items-center gap-2 text-lg font-bold text-green">
                 <Check className="h-6 w-6 shrink-0" strokeWidth={3} aria-hidden="true" />
-                {studentsLabel}+ murid sudah belajar
+                Ribuan ibu-ibu sudah belajar dengan Cece
               </p>
             </div>
           </div>
@@ -81,13 +83,17 @@ export default async function Home() {
 
       <section id="kelas" className="scroll-mt-4 px-4 pt-10 sm:px-6 sm:pt-14">
         <div className="mx-auto max-w-2xl">
-          <h2 className={h2}>Pilih kelas</h2>
-          <p className="mt-2 text-lg leading-relaxed">
-            Ketuk kelasnya untuk melihat isi, harga, dan cara daftar. Sekali bayar, akses seumur hidup.
+          <h2 className={h2}>Dua kelas andalan Cece</h2>
+          <p className="mb-6 mt-2 text-lg leading-relaxed">
+            Sekali bayar, akses seumur hidup. Ditonton di HP, boleh diulang kapan saja.
           </p>
+          <FeaturedClasses courses={courses} />
+
+          <h2 className={`${h2} mt-14`}>Kelas lainnya</h2>
+          <p className="mt-2 text-lg leading-relaxed">Ketuk kelasnya untuk melihat isi, harga, dan cara daftar.</p>
           <ul className="mt-6 space-y-4">
-            {courses.map((course, i) => (
-              <ClassRow key={course.slug} course={course} priority={i < 2} />
+            {others.map((course) => (
+              <ClassRow key={course.slug} course={course} />
             ))}
           </ul>
         </div>

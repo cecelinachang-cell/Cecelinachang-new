@@ -10,16 +10,53 @@
  * To add a class: upload it in Mux (playback policy Signed, quality Plus),
  * copy the asset's Playback ID, and add it below.
  */
+export interface VideoChapter {
+  /** Seconds from the start of the video. */
+  startTime: number;
+  title: string;
+}
+
 export interface ClassVideo {
   /** Shown above the player when a class has more than one part, e.g. "Bagian 1: Bumbu". */
   title: string;
   playbackId: string;
   /** Width / height as Mux reports it, e.g. "9 / 16" for a video filmed upright. Default "16 / 9". */
   aspectRatio?: string;
+  /** Chapter marks on the player's timeline ("Langkah 1 · …"), from the edit's chapters.json. */
+  chapters?: VideoChapter[];
+  /**
+   * Key of the Indonesian captions in app/data/captions (made from the edit's
+   * captions.id.vtt by scripts/captions-to-ts.py). The class page hands them
+   * only to a signed-in buyer; they are never a public file.
+   */
+  captions?: string;
 }
 
 export const classVideos: Record<string, ClassVideo[]> = {
   // 'bakso-sapi-premium': [{ title: 'Kelas Bakso Sapi Premium', playbackId: '…' }],
+  'lapis-legit': [
+    {
+      title: "Kelas Lapis Legit 3 Generasi",
+      playbackId: 'npY0057l9buDMJqmSgnJHfjDTRKP3gWWHugh5vQFnCoU',
+      captions: 'lapis-legit',
+      chapters: [
+        { startTime: 0.0, title: "Pembuka & bahan-bahan" },
+        { startTime: 31.0, title: "Cerita lapis legit 3 generasi & bahan" },
+        { startTime: 214.17, title: "Langkah 1 · Panaskan oven" },
+        { startTime: 257.63, title: "Langkah 2 · Kocok kuning telur & gula halus" },
+        { startTime: 413.03, title: "Langkah 3 · Kocok butter & susu kental manis" },
+        { startTime: 500.1, title: "Langkah 4 · Masukkan tepung & susu bubuk" },
+        { startTime: 618.4, title: "Langkah 5 · Kocok putih telur (boleh dilewati)" },
+        { startTime: 677.0, title: "Langkah 6 · Campur adonan" },
+        { startTime: 944.47, title: "Langkah 7 · Siapkan loyang & prune" },
+        { startTime: 1089.87, title: "Langkah 8 · Timbang adonan & atur suhu oven" },
+        { startTime: 1230.73, title: "Langkah 9 · Layer pertama" },
+        { startTime: 1407.93, title: "Langkah 10 · Layer kedua dan seterusnya" },
+        { startTime: 1782.43, title: "Langkah 11 · Layer terakhir & olesi butter" },
+        { startTime: 1965.13, title: "Langkah 12 · Balik semalam, lalu potong" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */

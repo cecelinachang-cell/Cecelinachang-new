@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ExternalLink, Maximize, MessageCircle, Play } from 'lucide-react';
+import { loadCaptions } from '@/app/data/captions';
 import { ClassPlayer, type PlayableVideo } from '@/components/members/ClassPlayer';
 import { MembersHeader } from '@/components/members/MembersHeader';
 import { h2, quietButton, textLink } from '@/components/members/styles';
@@ -33,12 +34,14 @@ export default async function ClassPage({ params }: { params: Promise<{ slug: st
   const { videos, mock } = videosFor(slug);
   const playable: PlayableVideo[] = [];
   for (const v of videos) {
+    const { captions, ...rest } = v;
+    const cues = await loadCaptions(captions);
     if (mock) {
-      playable.push(v);
+      playable.push({ ...rest, cues });
       continue;
     }
     const tokens = playbackTokens(v.playbackId);
-    if (tokens) playable.push({ ...v, tokens });
+    if (tokens) playable.push({ ...rest, cues, tokens });
   }
 
   const next = otherClasses(courses, access.slugs, slug)[0];
