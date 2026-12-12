@@ -33,7 +33,7 @@ import { ClassRow } from '@/components/kelas/ClassRow';
  *
  * Built to the research rulebook for buyers over 40
  * (CLC-System/elder-web-research-2026-12-11.md): one column, 19px text,
- * the price and the one red button inside the first screen, proof right
+ * the price and the one green button inside the first screen, proof right
  * under it, then the course-page order buyers know (what you get, what is
  * taught, a preview, how to sign up, the teacher, questions), and the
  * price and button once more at the end. No carousels, no pop-ups, nothing
@@ -117,7 +117,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
       {/* Phone: the price and pay button follow the reader once the first one scrolls away. */}
       <StickyQuizBar price={course.price} courseSlug={course.slug} courseTitle={course.title} />
 
-      {/* First screen: the dish, the name, the price, the one red button. */}
+      {/* First screen: the dish, the name, the price, the one green button. */}
       <section id="lp-hero" className="px-4 pb-10 pt-3 sm:px-6 sm:pt-8">
         <div className="mx-auto max-w-2xl">
           <article className="plate overflow-hidden">

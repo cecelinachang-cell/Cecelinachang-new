@@ -42,8 +42,8 @@ export function BundlePayCta({ bundleKey, lynkId, title, price, label, className
       className={cn(
         "tap-target inline-flex items-center justify-center gap-2 rounded-xl text-center font-bold text-white transition-[transform,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mie motion-reduce:transition-none",
         variant === "primary"
-          ? "min-h-14 bg-sambal px-6 py-4 text-base shadow-[0_6px_0_0_var(--color-sambal-deep)] active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-sambal-deep)] sm:text-lg"
-          : "min-h-12 flex-1 bg-sambal px-4 py-3 active:bg-sambal-deep",
+          ? "min-h-14 bg-go px-6 py-4 text-base shadow-[0_6px_0_0_var(--color-go-deep)] active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-go-deep)] sm:text-lg"
+          : "min-h-12 flex-1 bg-go px-4 py-3 active:bg-go-deep",
         className,
       )}
     >

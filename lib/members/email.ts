@@ -10,7 +10,7 @@ export function buildLoginEmail(link: string): { subject: string; html: string; 
 <div style="max-width:520px;margin:0 auto;padding:28px 20px;font-family:Arial,Helvetica,sans-serif;color:#13294B;">
   <p style="font-size:22px;line-height:1.4;font-weight:bold;margin:0 0 12px;">Halo, ini link masuk ke Kelas Saya.</p>
   <p style="font-size:18px;line-height:1.5;margin:0 0 24px;">Ketuk tombol merah di bawah. Kelas kamu langsung terbuka di website Cece, dan HP ini akan tetap masuk selama 6 bulan.</p>
-  <a href="${link}" style="display:block;background:#C8231B;color:#ffffff;text-decoration:none;text-align:center;font-size:20px;font-weight:bold;padding:18px 20px;border-radius:12px;">Masuk ke Kelas Saya</a>
+  <a href="${link}" style="display:block;background:#1A7F37;color:#ffffff;text-decoration:none;text-align:center;font-size:20px;font-weight:bold;padding:18px 20px;border-radius:12px;">Masuk ke Kelas Saya</a>
   <p style="font-size:16px;line-height:1.5;margin:24px 0 0;color:#3A4E68;">Link ini berlaku 1 jam. Kalau sudah lewat, minta link baru di cecelinachang.com/belajar.</p>
   <p style="font-size:16px;line-height:1.5;margin:12px 0 0;color:#3A4E68;">Tidak merasa minta link ini? Abaikan saja email ini.</p>
   <p style="font-size:14px;line-height:1.5;margin:24px 0 0;color:#3A4E68;word-break:break-all;">Tombol tidak bisa diketuk? Salin link ini ke browser:<br>${link}</p>
@@ -38,7 +38,7 @@ export function buildReadyEmail(link: string, classTitle: string, email: string)
 <div style="max-width:520px;margin:0 auto;padding:28px 20px;font-family:Arial,Helvetica,sans-serif;color:#13294B;">
   <p style="font-size:22px;line-height:1.4;font-weight:bold;margin:0 0 12px;">Terima kasih, pembayaranmu sudah diterima.</p>
   <p style="font-size:18px;line-height:1.5;margin:0 0 24px;">${title} sudah bisa ditonton di website Cece. Ketuk tombol merah di bawah, kelasnya langsung terbuka. HP ini akan tetap masuk selama 6 bulan.</p>
-  <a href="${link}" style="display:block;background:#C8231B;color:#ffffff;text-decoration:none;text-align:center;font-size:20px;font-weight:bold;padding:18px 20px;border-radius:12px;">Tonton Kelas Sekarang</a>
+  <a href="${link}" style="display:block;background:#1A7F37;color:#ffffff;text-decoration:none;text-align:center;font-size:20px;font-weight:bold;padding:18px 20px;border-radius:12px;">Tonton Kelas Sekarang</a>
   <p style="font-size:16px;line-height:1.5;margin:24px 0 0;color:#3A4E68;">Tombol ini berlaku 7 hari. Setelah itu, buka cecelinachang.com/belajar lalu tulis email ini: ${to}</p>
   <p style="font-size:16px;line-height:1.5;margin:12px 0 0;color:#3A4E68;">Bingung? Balas email ini, atau chat Cece lewat WhatsApp.</p>
   <p style="font-size:14px;line-height:1.5;margin:24px 0 0;color:#3A4E68;word-break:break-all;">Tombol tidak bisa diketuk? Salin link ini ke browser:<br>${link}</p>

@@ -119,7 +119,7 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
                         <p className="mt-1 text-lg text-steel">Video {course.duration}</p>
                       </div>
                     </div>
-                    {/* One red button per screen: with several classes, each is a navy plate. */}
+                    {/* One green button per screen: with several classes, each is a navy plate. */}
                     <Link href={`/belajar/${course.slug}`} className={cn(owned.length === 1 ? primaryButton : quietButton, 'mt-4')}>
                       <PlayCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
                       Tonton kelas

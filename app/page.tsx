@@ -39,7 +39,7 @@ export default async function Home() {
 
   return (
     <div className="pb-4">
-      {/* The teacher, by name and face, with the one red button. */}
+      {/* The teacher, by name and face, with the one green button. */}
       <section className="border-b-[3px] border-ink bg-band px-4 pb-8 pt-5 sm:px-6 sm:pb-12 sm:pt-10">
         <div className="mx-auto grid max-w-5xl items-center gap-6 sm:grid-cols-[1fr_auto] sm:gap-10">
           <div className="flex gap-4 sm:block">

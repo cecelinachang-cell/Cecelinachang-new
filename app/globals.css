@@ -16,7 +16,10 @@
   --color-paper: #FFFFFF;
   --color-band: #EEF2F6;       /* enamel-white band behind sections */
   --color-line: #C5D0DC;       /* dividers only, never text */
-  --color-red: #C8231B;        /* the one primary action per screen */
+  /* Pay and every primary action: green (owner, 12 Dec 2026: red reads as a warning). */
+  --color-go: #1A7F37;
+  --color-go-deep: #145A2A;
+  --color-red: #C8231B;        /* warnings and errors only */
   --color-red-deep: #A51A13;
   --color-green: #145A2A;      /* ticks, done, paid */
   --color-green-soft: #E6F2EA;
@@ -109,7 +112,7 @@
 }
 
 @layer components {
-  /* The one red button on a screen. A real enamel sign: thick rim, soft
+  /* The one green button on a screen. A real enamel sign: thick rim, soft
      depth, sinks when pressed. */
   .btn-primary {
     display: inline-flex;
@@ -118,9 +121,9 @@
     gap: 0.5rem;
     min-height: 3.75rem;
     padding: 0.75rem 1.5rem;
-    border: 3px solid var(--color-red-deep);
+    border: 3px solid var(--color-go-deep);
     border-radius: 14px;
-    background: var(--color-red);
+    background: var(--color-go);
     color: #fff;
     font-size: 1.3125rem;
     font-weight: 800;
@@ -131,14 +134,9 @@
     transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 80ms ease-out;
     -webkit-tap-highlight-color: transparent;
   }
-  .btn-primary:hover { background: var(--color-red-deep); }
+  .btn-primary:hover { background: var(--color-go-deep); }
   .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 3px rgb(19 41 75 / 0.3); }
-  .btn-primary[aria-disabled='true'], .btn-primary:disabled { cursor: wait; background: var(--color-red-deep); }
-
-  /* The final pay step on our order page (owner, 12 Dec 2026: "make this button green"). */
-  .btn-pay { border-color: #145a2a; background: #1a7f37; }
-  .btn-pay:hover { background: #145a2a; }
-  .btn-pay[aria-disabled='true'], .btn-pay:disabled { background: #145a2a; }
+  .btn-primary[aria-disabled='true'], .btn-primary:disabled { cursor: wait; background: var(--color-go-deep); }
 
   /* Every other action: white plate with a navy rim. */
   .btn-secondary {

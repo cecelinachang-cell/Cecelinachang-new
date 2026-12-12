@@ -92,7 +92,7 @@ export function ClassPlayer({ classTitle, videos }: { classTitle: string; videos
           playbackId={current.playbackId}
           tokens={current.tokens}
           streamType="on-demand"
-          accentColor="#C8231B"
+          accentColor="#1A7F37"
           primaryColor="#FFFFFF"
           playbackRates={[0.75, 1, 1.25]}
           disableCookies

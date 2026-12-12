@@ -23,8 +23,8 @@ export function QuizCta({
       className={cn(
         'tap-target inline-flex items-center justify-center gap-2 rounded-xl text-center font-bold transition-[transform,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mie motion-reduce:transition-none',
         variant === 'primary'
-          ? 'min-h-14 bg-sambal px-6 py-4 text-base text-white shadow-[0_6px_0_0_var(--color-sambal-deep)] active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-sambal-deep)] sm:text-lg'
-          : 'min-h-12 border-2 border-sambal bg-white px-4 py-3 text-sambal active:bg-sambal/5',
+          ? 'min-h-14 bg-go px-6 py-4 text-base text-white shadow-[0_6px_0_0_var(--color-go-deep)] active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-go-deep)] sm:text-lg'
+          : 'min-h-12 border-2 border-go bg-white px-4 py-3 text-go-deep active:bg-go/5',
         className,
       )}
     >

@@ -25,11 +25,18 @@ export interface Course {
 
 // Cached so a page visit doesn't wake the database (Neon free plan, see
 // lib/db.ts). Admin saves revalidate TAGS.courses.
-export const getAllCourses = unstable_cache(
-  async (): Promise<Course[]> => (await loadAllCourses()).map(withPriceOverride),
-  ['all-courses'],
+// Prices fixed in code (lib/price-overrides.ts) are applied after the cache,
+// so a price change shows as soon as it is deployed instead of up to an hour
+// later (12 Dec 2026: Otak-Otak kept Rp 399.000 for an hour after its fix).
+const cachedAllCourses = unstable_cache(
+  async (): Promise<Course[]> => loadAllCourses(),
+  ['all-courses-raw'],
   { revalidate: CACHE_SECONDS, tags: [TAGS.courses] },
 );
+
+export async function getAllCourses(): Promise<Course[]> {
+  return (await cachedAllCourses()).map(withPriceOverride);
+}
 
 async function loadAllCourses(): Promise<Course[]> {
   if (!isDbConfigured()) {
@@ -54,14 +61,16 @@ async function loadAllCourses(): Promise<Course[]> {
 // async streams, which is what was tearing the metadata/body hydration
 // and throwing React error #419 in production (never visible on
 // localhost, where both calls resolve too fast for the race to matter).
-export const getCourseBySlug = cache(unstable_cache(
-  async (slug: string): Promise<Course | null> => {
-    const course = await loadCourseBySlug(slug);
-    return course ? withPriceOverride(course) : null;
-  },
-  ['course-by-slug'],
+const cachedCourseBySlug = unstable_cache(
+  async (slug: string): Promise<Course | null> => loadCourseBySlug(slug),
+  ['course-by-slug-raw'],
   { revalidate: CACHE_SECONDS, tags: [TAGS.courses] },
-));
+);
+
+export const getCourseBySlug = cache(async (slug: string): Promise<Course | null> => {
+  const course = await cachedCourseBySlug(slug);
+  return course ? withPriceOverride(course) : null;
+});
 
 async function loadCourseBySlug(slug: string): Promise<Course | null> {
   try {

@@ -104,7 +104,7 @@ function newAttemptId(): string {
   }
 }
 
-// The site's enamel style (app/globals.css): one red button, navy the rest.
+// The site's enamel style (app/globals.css): one green button, navy the rest.
 const h2 = "text-[1.625rem] font-extrabold leading-tight tracking-[-0.01em]";
 const primaryButton = "btn-primary w-full disabled:cursor-wait disabled:opacity-80";
 const quietButton = "btn-secondary w-full";
@@ -827,7 +827,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </div>
                   )}
 
-                  <button type="submit" disabled={busy || quoting || options.state === "loading"} className={cn(primaryButton, "btn-pay mt-6")}>
+                  <button type="submit" disabled={busy || quoting || options.state === "loading"} className={cn(primaryButton, "mt-6")}>
                     {busy ? (
                       <>
                         <LoaderCircle className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
