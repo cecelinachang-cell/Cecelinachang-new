@@ -31,12 +31,12 @@ export default function SyaratKetentuanPage() {
   const guarantee = baksoGuarantee();
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-24">
-      <h1 className="font-serif text-3xl sm:text-4xl font-bold text-rust-ink mb-2">Syarat &amp; Ketentuan</h1>
-      <p className="text-sm text-charcoal-brown/50 mb-10">Terakhir diperbarui: November 2026</p>
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">Syarat &amp; Ketentuan</h1>
+      <p className="text-sm text-ink mb-10">Terakhir diperbarui: November 2026</p>
 
-      <div className="space-y-8 text-charcoal-brown/80 leading-relaxed">
+      <div className="space-y-8 text-ink leading-relaxed">
         <section>
-          <h2 className="font-serif text-xl font-bold text-rust-ink mb-2">Layanan yang kami jual</h2>
+          <h2 className="text-xl font-extrabold mb-2">Layanan yang kami jual</h2>
           <p>
             Website ini menjual dua jenis produk: kelas masak &amp; baking online (produk digital) dan alat baking
             fisik dari Signora. Dengan memesan lewat website ini atau WhatsApp, kamu setuju dengan
@@ -45,12 +45,12 @@ export default function SyaratKetentuanPage() {
           <p className="mt-3">
             Penjual: {STORE.brand} / {STORE.name}, {STORE.addressLine}. WhatsApp {STORE.phoneDisplay},
             email{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="text-terracotta font-semibold hover:text-rust-ink">{CONTACT_EMAIL}</a>.
+            <a href={`mailto:${CONTACT_EMAIL}`} className="link">{CONTACT_EMAIL}</a>.
           </p>
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-bold text-rust-ink mb-2">Pemesanan &amp; pembayaran</h2>
+          <h2 className="text-xl font-extrabold mb-2">Pemesanan &amp; pembayaran</h2>
           <p>
             Kelas online dibayar lewat halaman pembayaran Lynk (lynk.id) dengan QRIS, e-wallet, atau
             Virtual Account. Biaya admin dari metode bayar tampil di halaman pembayaran. Setelah
@@ -60,7 +60,7 @@ export default function SyaratKetentuanPage() {
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-bold text-rust-ink mb-2">Pengiriman</h2>
+          <h2 className="text-xl font-extrabold mb-2">Pengiriman</h2>
           <p>
             Alat baking fisik dikirim ke alamat yang kamu berikan lewat kurir pilihan (termasuk lewat
             Shopee untuk pesanan via marketplace). Estimasi waktu kirim tergantung lokasi dan kurir;
@@ -69,17 +69,17 @@ export default function SyaratKetentuanPage() {
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-bold text-rust-ink mb-2">Pengembalian &amp; garansi produk</h2>
+          <h2 className="text-xl font-extrabold mb-2">Pengembalian &amp; garansi produk</h2>
           <p>{POLICIES.PRODUCT_RETURN}</p>
           <p className="mt-3">{POLICIES.PRODUCT_WARRANTY}</p>
         </section>
 
         <section id="refund" className="scroll-mt-24">
-          <h2 className="font-serif text-xl font-bold text-rust-ink mb-2">Kelas digital &amp; refund</h2>
+          <h2 className="text-xl font-extrabold mb-2">Kelas digital &amp; refund</h2>
           <p>{POLICIES.COURSE_REFUND}</p>
           {guarantee && (
             <>
-              <h3 className="font-semibold text-rust-ink mt-4 mb-1">{guarantee.title}</h3>
+              <h3 className="font-semibold text-ink mt-4 mb-1">{guarantee.title}</h3>
               <p>{guarantee.body}</p>
               <p className="mt-3">
                 Dana dikembalikan lewat transfer bank ke rekening pembeli paling lambat 7 hari kerja
@@ -91,7 +91,7 @@ export default function SyaratKetentuanPage() {
           {/* Bundle guarantees come from lib/bundles.ts, the same text the bundle card links to. */}
           {CLASS_BUNDLES.filter((bundle) => bundle.guarantee).map((bundle) => (
             <div key={bundle.key}>
-              <h3 className="font-semibold text-rust-ink mt-6 mb-1">
+              <h3 className="font-semibold text-ink mt-6 mb-1">
                 {bundle.guarantee!.title} ({bundle.title})
               </h3>
               <p>{bundle.guarantee!.body}</p>
@@ -105,7 +105,7 @@ export default function SyaratKetentuanPage() {
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-bold text-rust-ink mb-2">Perubahan ketentuan</h2>
+          <h2 className="text-xl font-extrabold mb-2">Perubahan ketentuan</h2>
           <p>
             Kami bisa memperbarui halaman ini dari waktu ke waktu. Perubahan berlaku sejak dipublikasikan
             di halaman ini, jadi ada baiknya kamu cek lagi sebelum memesan.
@@ -113,12 +113,12 @@ export default function SyaratKetentuanPage() {
         </section>
 
         <section>
-          <h2 className="font-serif text-xl font-bold text-rust-ink mb-2">Pertanyaan?</h2>
+          <h2 className="text-xl font-extrabold mb-2">Pertanyaan?</h2>
           <p>
             Kalau ada pertanyaan soal pesanan, pembayaran, atau ketentuan ini, hubungi kami lewat halaman{' '}
-            <a href="/kontak" className="text-terracotta font-semibold hover:text-rust-ink">Kontak</a>. Untuk
+            <a href="/kontak" className="link">Kontak</a>. Untuk
             info soal data dan cookie, lihat{' '}
-            <a href="/kebijakan-privasi" className="text-terracotta font-semibold hover:text-rust-ink">Kebijakan Privasi</a>.
+            <a href="/kebijakan-privasi" className="link">Kebijakan Privasi</a>.
           </p>
         </section>
       </div>

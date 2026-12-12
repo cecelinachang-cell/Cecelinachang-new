@@ -89,7 +89,7 @@ export default async function CookwarePage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="mx-auto max-w-5xl px-4 pb-4 pt-6 sm:px-6 sm:pt-10">
       <JsonLd
         data={localPageJsonLd({
           path: PATH,
@@ -112,25 +112,25 @@ export default async function CookwarePage() {
       {sections.map((group) => (
         <section key={group.title} className="mb-10 sm:mb-14">
           <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink">{group.title}</h2>
+            <h2 className="text-[1.75rem] font-extrabold leading-tight">{group.title}</h2>
             {group.href && (
-              <Link href={group.href} className="text-sm text-terracotta font-medium hover:text-rust-ink">
+              <Link href={group.href} className="link">
                 Semua oven →
               </Link>
             )}
           </div>
-          <p className="text-charcoal-brown/75 max-w-3xl mb-6 leading-relaxed">{group.advice}</p>
+          <p className="text-ink max-w-3xl mb-6 leading-relaxed">{group.advice}</p>
           <ProductGrid products={group.products} />
         </section>
       ))}
 
-      <p className="text-charcoal-brown/80 leading-relaxed">
+      <p className="text-ink leading-relaxed">
         Mau lihat semuanya sekaligus? Buka{' '}
-        <Link href="/toko" className="text-terracotta font-medium hover:text-rust-ink">
+        <Link href="/toko" className="link">
           toko
         </Link>{' '}
         atau halaman{' '}
-        <Link href="/toko/signora" className="text-terracotta font-medium hover:text-rust-ink">
+        <Link href="/toko/signora" className="link">
           Signora Tangerang
         </Link>
         .
@@ -143,7 +143,7 @@ export default async function CookwarePage() {
 
 function ProductGrid({ products }: { products: Product[] }) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-8">
+    <div className="grid gap-4 lg:grid-cols-2">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

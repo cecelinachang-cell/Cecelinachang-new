@@ -11,7 +11,7 @@ export interface FaqItem {
 export const faqs: FaqItem[] = [
   {
     q: 'Bagaimana cara membeli alat masak?',
-    a: 'Ada dua cara. Klik "Beli via WA" di halaman produk untuk dipandu admin kami lewat WhatsApp tanpa perlu membuat akun, atau klik "Beli via Shopee" untuk checkout sendiri di toko Shopee resmi kami.',
+    a: 'Ada dua cara. Di halaman alat, tekan "Pesan lewat WhatsApp" untuk dibantu admin kami tanpa perlu membuat akun, atau tekan "Beli di Shopee" untuk membeli sendiri di toko Shopee resmi kami.',
     category: 'general',
   },
   {
@@ -21,7 +21,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Bagaimana cara ikut kelas online?',
-    a: 'Pilih kelas di halaman Kursus, klik "Bayar Sekarang", lalu bayar lewat QRIS, e-wallet, atau Virtual Account. Akses kelas langsung masuk ke Gmail yang kamu isi, lewat Google Drive.',
+    a: 'Pilih kelas di halaman Kursus, klik "Bayar Sekarang", lalu bayar lewat transfer bank (virtual account), QRIS, atau e-wallet. Akses kelas langsung masuk ke Gmail yang kamu isi, lewat Google Drive.',
     category: 'course',
   },
   {
@@ -41,12 +41,12 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Apakah ada batas waktu untuk menonton video?',
-    a: 'Tidak ada. Akses video berlaku seumur hidup. Anda bisa menonton ulang berkali-kali.',
+    a: 'Tidak ada. Akses video berlaku seumur hidup. Kamu bisa menonton ulang berkali-kali.',
     category: 'course',
   },
   {
     q: 'Kalau ada yang bingung, apakah bisa bertanya?',
-    a: 'Tentu saja! Anda akan mendapatkan akses konsultasi langsung dengan cece lina chang untuk tanya jawab.',
+    a: 'Bisa. Kamu bisa tanya jawab langsung dengan Cece Lina Chang lewat WhatsApp.',
     category: 'course',
   },
   {
@@ -66,7 +66,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Metode pembayaran apa saja yang tersedia?',
-    a: 'Kelas online: QRIS, e-wallet, atau Virtual Account lewat halaman pembayaran Lynk. Alat masak: transfer bank lewat WhatsApp admin, atau metode apa pun di Shopee.',
+    a: 'Kelas online: transfer bank (virtual account), QRIS, atau e-wallet. Alat masak: transfer bank lewat WhatsApp admin, atau metode apa pun di Shopee.',
     category: 'general',
   },
 ];

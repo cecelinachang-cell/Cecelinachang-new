@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T15:59:45+00:00",
+  "title": "Design System: Cece Lina Chang",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "neutral",
+        "displayName": "Enamel Blue Ink",
+        "canonical": "#13294B",
+        "tonalRamp": [
+          "#192333",
+          "#253A5A",
+          "#2E5085",
+          "#3265B3",
+          "#5A88CE",
+          "#98B1D7",
+          "#CCD6E6",
+          "#EFF2F6"
+        ],
+        "aliases": [
+          "terracotta",
+          "rust-ink",
+          "charcoal-brown",
+          "kecap"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#3A4E68",
+        "tonalRamp": [
+          "#20252D",
+          "#333E4C",
+          "#44576E",
+          "#546F91",
+          "#7890AF",
+          "#A9B6C7",
+          "#D2D8DF",
+          "#F1F2F4"
+        ],
+        "aliases": [
+          "pencil-blue",
+          "steel"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#949494",
+          "#B8B8B8",
+          "#D9D9D9",
+          "#F2F2F2"
+        ],
+        "aliases": [
+          "cream"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Enamel Band",
+        "canonical": "#EEF2F6",
+        "tonalRamp": [
+          "#1F262D",
+          "#32404D",
+          "#435970",
+          "#527394",
+          "#7694B2",
+          "#A7B8C8",
+          "#D2D9E0",
+          "#F0F2F4"
+        ],
+        "aliases": [
+          "butter",
+          "enamel"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider Line",
+        "canonical": "#C5D0DC",
+        "tonalRamp": [
+          "#21262C",
+          "#353F4B",
+          "#47586B",
+          "#58728D",
+          "#7C93AC",
+          "#ABB7C5",
+          "#D3D9DE",
+          "#F1F2F4"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "#5B6B82",
+        "tonalRamp": [
+          "#22262A",
+          "#383E48",
+          "#4C5766",
+          "#606F86",
+          "#8391A5",
+          "#AEB6C1",
+          "#D5D8DD",
+          "#F1F2F3"
+        ],
+        "aliases": [
+          "steel-line"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Red Enamel",
+        "canonical": "#C8231B",
+        "tonalRamp": [
+          "#371715",
+          "#62211E",
+          "#912721",
+          "#C52821",
+          "#DE514A",
+          "#E09390",
+          "#EAC9C8",
+          "#F7EEEE"
+        ],
+        "aliases": [
+          "sambal"
+        ]
+      },
+      "red-deep": {
+        "role": "primary",
+        "displayName": "Deep Red Enamel",
+        "canonical": "#A51A13",
+        "tonalRamp": [
+          "#381615",
+          "#63201C",
+          "#93251F",
+          "#C8251D",
+          "#E14E47",
+          "#E1928E",
+          "#EAC9C7",
+          "#F7EEEE"
+        ],
+        "aliases": [
+          "sambal-deep"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Enamel Green",
+        "canonical": "#145A2A",
+        "tonalRamp": [
+          "#193421",
+          "#255B35",
+          "#2D8648",
+          "#31B459",
+          "#59CF7D",
+          "#98D7AB",
+          "#CBE6D3",
+          "#EFF6F1"
+        ],
+        "aliases": [
+          "seledri"
+        ]
+      },
+      "green-soft": {
+        "role": "secondary",
+        "displayName": "Pale Green",
+        "canonical": "#E6F2EA",
+        "tonalRamp": [
+          "#1F2D24",
+          "#324E3B",
+          "#427052",
+          "#519567",
+          "#75B28A",
+          "#A7C8B2",
+          "#D2E0D6",
+          "#F0F4F2"
+        ]
+      },
+      "focus": {
+        "role": "neutral",
+        "displayName": "Focus Yellow",
+        "canonical": "#F2C230",
+        "tonalRamp": [
+          "#3A3013",
+          "#675418",
+          "#9A7A19",
+          "#D2A314",
+          "#E9BF3F",
+          "#E6CF89",
+          "#ECE3C5",
+          "#F7F5ED"
+        ],
+        "aliases": [
+          "mie"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Class name in the first plate (h1); 30px mobile, 38px from sm."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads (h2); 28px mobile, 32px from sm."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "FAQ questions, sub-heads, names in class and product rows."
+      },
+      "body-lg": {
+        "displayName": "Body large",
+        "purpose": "Default public paragraph, list, step and quote size (text-lg)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base body (text-base, remapped to 19px); captions and footer address."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "The four worded nav items under their icons."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Prices on the navy price plate; tabular lining figures."
+      }
+    },
+    "typeScale": {
+      "note": "Tailwind text-* utilities are remapped in app/globals.css @theme; admin (body.admin-mode in app/admin/admin.css) restores Tailwind defaults.",
+      "text-xs": "16px",
+      "text-sm": "17px",
+      "text-base": "19px",
+      "text-lg": "21px",
+      "text-xl": "24px",
+      "text-2xl": "28px",
+      "text-3xl": "32px",
+      "text-4xl": "38px",
+      "text-5xl": "46px"
+    },
+    "shadows": [
+      {
+        "name": "button-rest",
+        "value": "0 3px 8px rgb(19 41 75 / 0.28)",
+        "purpose": "Primary button at rest: a physical enamel sign."
+      },
+      {
+        "name": "button-pressed",
+        "value": "0 1px 3px rgb(19 41 75 / 0.3)",
+        "purpose": "Primary button :active, with translateY(2px)."
+      },
+      {
+        "name": "secondary-rest",
+        "value": "0 2px 6px rgb(19 41 75 / 0.16)",
+        "purpose": "Secondary button at rest."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press-sink",
+        "value": "transform: translateY(2px); 80ms ease-out",
+        "purpose": "The only movement: a pressed button sinks 2px."
+      },
+      {
+        "name": "state-swap",
+        "value": "80ms ease-out (colour) or instant",
+        "purpose": "Hover fills and chosen-option inversion; no entrance or scroll animation."
+      }
+    ],
+    "focus": {
+      "value": "outline: 3px solid #F2C230; outline-offset: 3px",
+      "purpose": "Every focusable control."
+    },
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "assets": [
+      {
+        "path": "public/images/cece-wajah.webp",
+        "provenance": "240x240 face crop of Cece's real photo, made with `cwebp -crop 290 50 380 380 -resize 240 240` from public/images/uploads/settings/hero_image/migrated-0-1784362982350.webp. Used in the header sign and checkout header."
+      },
+      {
+        "path": "public/images/uploads/settings/hero_image/migrated-0-1784362982350.webp",
+        "provenance": "Cece's real photo; teacher section on class pages and /tentang."
+      },
+      {
+        "path": "about_image setting",
+        "provenance": "Still holds a cartoon avatar; deliberately not used on public pages."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one red action per screen, 60px, full width, sinks 2px when pressed.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg>Bayar Sekarang</button>",
+      "css": ".ds-btn-primary { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; display:flex; width:100%; align-items:center; justify-content:center; gap:8px; min-height:60px; padding:12px 24px; border:3px solid #A51A13; border-radius:14px; background:#C8231B; color:#fff; font-size:21px; font-weight:800; line-height:1.2; box-shadow:0 3px 8px rgb(19 41 75 / 0.28); transition:transform 80ms ease-out, box-shadow 80ms ease-out, background-color 80ms ease-out; cursor:pointer; } .ds-btn-primary:hover { background:#A51A13; } .ds-btn-primary:active { transform:translateY(2px); box-shadow:0 1px 3px rgb(19 41 75 / 0.3); } .ds-btn-primary:focus-visible { outline:3px solid #F2C230; outline-offset:3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action: white plate, navy rim, 56px.",
+      "html": "<button class=\"ds-btn-secondary\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></svg>Tanya Cece di WhatsApp</button>",
+      "css": ".ds-btn-secondary { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:56px; padding:10px 16px; border:3px solid #13294B; border-radius:14px; background:#fff; color:#13294B; font-size:19px; font-weight:800; line-height:1.2; box-shadow:0 2px 6px rgb(19 41 75 / 0.16); transition:transform 80ms ease-out, background-color 80ms ease-out; cursor:pointer; } .ds-btn-secondary:hover { background:#EEF2F6; } .ds-btn-secondary:active { transform:translateY(2px); } .ds-btn-secondary:focus-visible { outline:3px solid #F2C230; outline-offset:3px; }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "refersTo": "link",
+      "description": "Always underlined, bold navy.",
+      "html": "<a class=\"ds-link\" href=\"#\">Lihat semua kelas</a>",
+      "css": ".ds-link { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; color:#13294B; font-size:21px; font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:0.2em; } .ds-link:hover { text-decoration-thickness:3px; } .ds-link:focus-visible { outline:3px solid #F2C230; outline-offset:3px; }"
+    },
+    {
+      "name": "Sign and Menu",
+      "kind": "nav",
+      "refersTo": "sign",
+      "description": "Navy header: Cece's face, name, and four worded menu items, not sticky.",
+      "html": "<header class=\"ds-sign\"><div class=\"ds-sign-id\"><span class=\"ds-sign-face\"></span><span><b>Cece Lina Chang</b><small>Guru masak · Kota Tangerang</small></span></div><nav><ul class=\"ds-sign-nav\"><li><a aria-current=\"page\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg>Kelas</a></li><li><a href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg>Kelas Saya</a></li><li><a href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/></svg>Toko</a></li><li><a href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\"/></svg>Tanya</a></li></ul></nav></header>",
+      "css": ".ds-sign { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; background:#13294B; color:#fff; } .ds-sign-id { display:flex; align-items:center; gap:12px; padding:10px 16px; } .ds-sign-face { width:56px; height:56px; border-radius:9999px; border:3px solid #fff; background:#3A4E68; flex-shrink:0; } .ds-sign-id b { display:block; font-size:22px; font-weight:800; line-height:1.2; } .ds-sign-id small { display:block; font-size:19px; color:rgb(255 255 255 / 0.9); } .ds-sign-nav { display:grid; grid-template-columns:1fr 1.3fr 1fr 1fr; margin:0; padding:0; list-style:none; border-top:2px solid rgb(255 255 255 / 0.15); } .ds-sign-nav a { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:64px; color:#fff; font-size:17px; font-weight:700; text-decoration:none; white-space:nowrap; } .ds-sign-nav a:hover { background:rgb(255 255 255 / 0.1); } .ds-sign-nav a[aria-current=page] { background:#fff; color:#13294B; } .ds-sign-nav a:focus-visible { outline:3px solid #F2C230; outline-offset:-3px; }"
+    },
+    {
+      "name": "Class Plate with Price",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "The first-viewport plate: photo, class name, student count, navy price plate, red button.",
+      "html": "<article class=\"ds-plate\"><div class=\"ds-plate-photo\"></div><div class=\"ds-plate-body\"><h1>Kelas Bakso Sapi</h1><p class=\"ds-plate-count\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>1.240 murid sudah ikut</p><p><span class=\"ds-price-plate\">Rp 599.000</span></p><p class=\"ds-plate-note\">Sekali bayar. Akses seumur hidup.</p></div></article>",
+      "css": ".ds-plate { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; border:3px solid #13294B; border-radius:18px; background:#fff; color:#13294B; overflow:hidden; max-width:420px; } .ds-plate-photo { aspect-ratio:2/1; background:#EEF2F6; border-bottom:3px solid #13294B; } .ds-plate-body { padding:16px; } .ds-plate h1 { margin:0; font-size:30px; font-weight:800; line-height:1.15; letter-spacing:-0.015em; } .ds-plate-count { display:flex; align-items:center; gap:8px; margin:8px 0 0; font-size:21px; font-weight:700; color:#145A2A; } .ds-price-plate { display:inline-flex; padding:0.2em 0.55em; border-radius:10px; background:#13294B; color:#fff; font-size:28px; font-weight:800; font-variant-numeric:tabular-nums lining-nums; letter-spacing:-0.01em; white-space:nowrap; } .ds-plate-note { font-size:21px; margin:8px 0 0; }"
+    },
+    {
+      "name": "Payment Option (chosen / idle)",
+      "kind": "chip",
+      "refersTo": "option-chosen",
+      "description": "Signature interaction: a chosen option inverts instantly to navy with a big white tick.",
+      "html": "<div class=\"ds-options\"><label class=\"ds-option ds-option-on\"><input type=\"radio\" name=\"m\" checked><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>QRIS</label><label class=\"ds-option\"><input type=\"radio\" name=\"m\">DANA</label><label class=\"ds-option\"><input type=\"radio\" name=\"m\">Transfer BCA</label></div>",
+      "css": ".ds-options { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:420px; } .ds-option { display:flex; align-items:center; justify-content:center; gap:6px; min-height:56px; padding:8px; border:3px solid #5B6B82; border-radius:12px; background:#fff; color:#13294B; font-size:21px; font-weight:700; line-height:1.2; text-align:center; cursor:pointer; } .ds-option input { position:absolute; opacity:0; } .ds-option:hover { background:#EEF2F6; } .ds-option-on, .ds-option-on:hover { border-color:#13294B; background:#13294B; color:#fff; } .ds-option:has(input:focus-visible) { outline:3px solid #F2C230; outline-offset:2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Label above, 56px field, navy border and yellow ring on focus, red border on error.",
+      "html": "<label class=\"ds-field\"><span>Nomor WhatsApp</span><input type=\"tel\" placeholder=\"0812 3456 7890\"></label>",
+      "css": ".ds-field { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; display:block; max-width:420px; color:#13294B; } .ds-field span { display:block; font-size:21px; font-weight:700; } .ds-field input { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; display:block; width:100%; box-sizing:border-box; height:56px; margin-top:8px; padding:0 16px; border:2px solid #5B6B82; border-radius:12px; background:#fff; color:#13294B; font-size:21px; caret-color:#C8231B; } .ds-field input::placeholder { color:#3A4E68; } .ds-field input:focus { border-color:#13294B; outline:3px solid #F2C230; outline-offset:0; } .ds-field input[aria-invalid=true] { border-color:#C8231B; }"
+    },
+    {
+      "name": "Step List",
+      "kind": "custom",
+      "refersTo": "step-list",
+      "description": "Numbered navy circles beside large step text, on the enamel band.",
+      "html": "<ol class=\"ds-steps\"><li><span>1</span>Klik \"Bayar Sekarang\". Isi nama dan nomor WhatsApp kamu.</li><li><span>2</span>Pilih cara bayar: QRIS, e-wallet, atau transfer bank.</li></ol>",
+      "css": ".ds-steps { font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; margin:0; padding:24px 16px; list-style:none; background:#EEF2F6; border-top:3px solid #13294B; border-bottom:3px solid #13294B; color:#13294B; font-size:21px; line-height:1.6; } .ds-steps li { display:flex; gap:16px; } .ds-steps li + li { margin-top:20px; } .ds-steps span { display:flex; flex-shrink:0; align-items:center; justify-content:center; width:44px; height:44px; border-radius:9999px; background:#13294B; color:#fff; font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Enamel Dapur Cece",
+    "overview": "Cece's kitchen enamelware and shop sign, built to research rules for buyers over 40. The audience is Indonesian women about 40-65, mostly ibu rumah tangga, on phones, arriving from a reel. Every choice serves one job: she must see a real teacher, read the full price, tap one obvious button, pay on our own page, and watch in Kelas Saya. The rules come from `CLC-System/elder-web-research-2026-12-11.md` (NN/g, GOV.UK, WCAG, Indonesian studies); where the enamel theme and a rule disagree, the rule wins.\n\nThe surface is flat: navy enamel ink on white, an enamel-white band behind alternating sections, rounded plates with a thick navy rim, and red spent on exactly one button per screen. One family, Atkinson Hyperlegible Next, with hierarchy by size and weight only. Pages are one column (max 672px on class pages, 1024px for chrome), built from the same few plates: the sign, the class plate, the help plate, the numbered step list. Nothing moves, floats, or rotates.\n\nThe old cream / terracotta / serif look is retired. Its token names (`cream`, `terracotta`, `rust-ink`, `butter`, `charcoal-brown`, `pencil-blue`, `sambal`, `sambal-deep`, `kecap`, `steel`, `steel-line`, `enamel`, `seledri`, `mie`) survive in `app/globals.css` only as aliases onto this palette so older components render on-system; new code uses the real names (`ink`, `red`, `green`, ...). `font-serif`, `font-hand`, `font-display` and `font-lp` all resolve to Atkinson.",
+    "keyCharacteristics": [
+      "Body text 19px (`text-base` is remapped to 1.1875rem); nothing public under 16px.",
+      "7:1 contrast for all running text; navy on white is 14.5:1.",
+      "Targets at least 48px; the primary button 60px tall and full width.",
+      "One red primary action per screen.",
+      "Visible, worded navigation; every link underlined.",
+      "No carousels, pop-ups, autoplay, countdowns or sticky/floating bars.",
+      "WhatsApp help with Cece's name on every page.",
+      "Cece's real face and real student proof; FAQ answers printed open.",
+      "Instant state swaps; the only motion is the pressed button sinking 2px."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Button Rule",
+        "body": "Red appears on one action per screen. If a second thing wants to be red, it becomes a navy-rimmed secondary button or an underlined link.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seven-to-One Rule",
+        "body": "Running text is ink or ink-soft on paper or band (7:1 or better). Large bold text and button labels may drop to 4.5:1 (white on red is 5.7:1); nothing smaller may.",
+        "section": "colors"
+      },
+      {
+        "name": "The Solid Plate Rule",
+        "body": "Text never sits on a photo. A photo is framed by a plate rim and the words go on white or navy below it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Nineteen Floor Rule",
+        "body": "Body is 19px or more; prices and steps 21px or more; no public text under 16px. Only the admin (`app/admin/admin.css`, `body.admin-mode`) restores Tailwind's default sizes for its dense tables.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Price Rule",
+        "body": "Prices, durations, counts and step numbers use tabular lining figures (`.figures` or `.price-plate`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Enamel Rule",
+        "body": "No gradients, shine, texture, glass or blur. Plates are flat white with a navy rim.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Sink Rule",
+        "body": "State changes are instant (colour swaps at 80ms or less). The only movement on the site is a pressed button sinking 2px. No entrance animations, no scroll effects.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep body at 19px or more and running text at 7:1 or better.",
+      "**Do** make every tap target at least 48px and the primary button 60px, full width.",
+      "**Do** put exactly one red button on a screen, labelled in plain Indonesian.",
+      "**Do** keep the four worded nav items visible and underline every text link.",
+      "**Do** put WhatsApp help with Cece's name on every page (it is in the header and footer).",
+      "**Do** show Cece's real face: the header uses `public/images/cece-wajah.webp`, a 240x240 crop made with `cwebp -crop 290 50 380 380 -resize 240 240` from `public/images/uploads/settings/hero_image/migrated-0-1784362982350.webp` (Cece's real photo); the teacher section and /tentang use the full photo.",
+      "**Do** use real proof only: student WhatsApp screenshots, catalogue student counts, the Garansi Bakso Kenyal.",
+      "**Do** print FAQ answers open and name every state in words.",
+      "**Do** write in Cece's voice with \"kamu\", in plain Indonesian, sentences under 20 words.",
+      "**Do** swap states instantly; only the pressed button sinks 2px."
+    ],
+    "donts": [
+      "**Don't** use carousels, swipe rows, autoplay, countdowns, pop-ups or sticky/floating bars.",
+      "**Don't** hide navigation behind a menu icon or use an icon without a word.",
+      "**Don't** put text on a photo or use grey for meaning.",
+      "**Don't** use the `about_image` setting (it still holds a cartoon avatar) on public pages.",
+      "**Don't** bring back cream, terracotta or a serif display face; the old token names are aliases only.",
+      "**Don't** add gradients, shine, texture, glass or entrance animations.",
+      "**Don't** write claims the business cannot back: halal, health claims, \"anti gagal\", \"pasti berhasil\", income promises, invented totals or ratings, fake deadlines."
+    ]
+  }
+}

@@ -1,3 +1,4 @@
-// The order page continues a landing page, so it wears the same shell: the
-// landing fonts and colours, and no site navigation to wander off into.
+// The order page is enclosed: no site menu to wander off into while paying
+// (Baymard checkout research). Cece's face, name and WhatsApp help are drawn
+// by the page itself.
 export { default } from '@/app/lp/layout';

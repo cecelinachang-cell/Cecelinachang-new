@@ -25,7 +25,7 @@ export function SelfHostedPreview({ video, title, courseSlug }: { video: Preview
 
   if (playing) {
     return (
-      <div className="mx-auto aspect-[9/16] max-h-[80vh] overflow-hidden rounded-2xl bg-kecap shadow-[0_18px_40px_-16px_rgba(34,26,23,0.55)] ring-1 ring-black/5">
+      <div className="mx-auto aspect-[9/16] max-h-[80vh] overflow-hidden rounded-[18px] border-[3px] border-ink bg-ink">
         <video
           src={video.src}
           poster={video.poster}
@@ -40,31 +40,33 @@ export function SelfHostedPreview({ video, title, courseSlug }: { video: Preview
     );
   }
 
+  // Words never sit on the photo: the label has its own navy strip under it.
   return (
-    <div className="relative aspect-video overflow-hidden rounded-2xl bg-kecap shadow-[0_18px_40px_-16px_rgba(34,26,23,0.55)] ring-1 ring-black/5">
-      <button
-        type="button"
-        onClick={() => {
-          setPlaying(true);
-          trackConversion("video_play", courseSlug);
-        }}
-        className="group absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-none"
-        aria-label={`Putar video: ${title}`}
-      >
+    <button
+      type="button"
+      onClick={() => {
+        setPlaying(true);
+        trackConversion("video_play", courseSlug);
+      }}
+      className="group block w-full cursor-pointer overflow-hidden rounded-[18px] border-[3px] border-ink bg-ink text-left"
+      aria-label={`Putar video: ${title}`}
+    >
+      <span className="relative block aspect-video">
         <Image
           src={video.poster}
           alt=""
           fill
-          priority
           sizes="(max-width: 1024px) 100vw, 720px"
-          className="object-cover object-[50%_45%]"
+          className="object-cover object-[50%_12%]"
         />
-        <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/0 to-black/0" aria-hidden="true" />
-        <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-sambal text-white shadow-lg ring-4 ring-white/80 transition-transform duration-200 group-hover:scale-105 group-focus-visible:ring-mie motion-reduce:transition-none">
-          <Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" />
+        <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white bg-ink text-white shadow-[0_4px_14px_rgb(0_0_0/0.35)] group-active:scale-95">
+          <Play className="ml-1 h-9 w-9 fill-current" aria-hidden="true" />
         </span>
-        <span className="absolute bottom-3 left-4 text-left text-sm font-semibold text-white">{video.label}</span>
-      </button>
-    </div>
+      </span>
+      <span className="flex items-center gap-3 px-4 py-3 text-lg font-bold leading-snug text-white">
+        <Play className="h-5 w-5 shrink-0 fill-current" aria-hidden="true" />
+        {video.label}
+      </span>
+    </button>
   );
 }

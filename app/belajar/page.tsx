@@ -1,0 +1,146 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { MessageCircle, PlayCircle } from 'lucide-react';
+import { MembersHeader } from '@/components/members/MembersHeader';
+import { SignInForm } from '@/components/members/SignInForm';
+import { h2, primaryButton, quietButton, textLink } from '@/components/members/styles';
+import { getAllCourses } from '@/lib/courses';
+import { getOwnedSlugs } from '@/lib/members/access';
+import { otherClasses, ownedClasses } from '@/lib/members/classes';
+import { getMemberEmail } from '@/lib/members/session';
+import { waLink } from '@/lib/links';
+import { cn } from '@/lib/utils';
+
+export const dynamic = 'force-dynamic';
+
+const offerHref = (slug: string) => `/kursus/${slug}?utm_source=kelas-saya&utm_medium=members&utm_content=daftar`;
+
+/**
+ * "Kelas Saya": the signed-out buyer sees one field to get a sign-in link;
+ * the signed-in buyer sees their classes, then Cece's other classes.
+ */
+export default async function KelasSayaPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const email = await getMemberEmail();
+
+  if (!email) {
+    return (
+      <div className="min-h-screen pb-16">
+        <MembersHeader title="Kelas Saya" />
+        <main className="px-4 pt-6 sm:px-6 sm:pt-8">
+          <div className="mx-auto max-w-xl">
+            <p className="mb-8 text-xl leading-relaxed">
+              Tonton kelas yang sudah kamu beli langsung di sini, tanpa buka Google Drive.
+            </p>
+            <SignInForm linkExpired={params.link === 'habis'} />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const [access, courses] = await Promise.all([getOwnedSlugs(email), getAllCourses()]);
+  const owned = access.state === 'ok' ? ownedClasses(courses, access.slugs) : [];
+  const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug).slice(0, 3) : [];
+  const help = (text: string) => (
+    <a
+      href={waLink('Halo Cece, saya mau tanya soal kelas saya di website.')}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn('tap-target inline-flex min-h-12 items-center gap-2', textLink)}
+    >
+      <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+      {text}
+    </a>
+  );
+
+  return (
+    <div className="min-h-screen pb-16">
+      <MembersHeader title="Kelas Saya" signedInAs={email} />
+      <main className="px-4 pt-6 sm:px-6 sm:pt-8">
+        <div className="mx-auto max-w-xl">
+          {access.state !== 'ok' ? (
+            <section>
+              <h2 className={h2}>Daftar kelas belum bisa dimuat</h2>
+              <p className="mt-3 text-xl leading-relaxed">Coba buka lagi halaman ini beberapa menit lagi.</p>
+              <Link href="/belajar" prefetch={false} className={cn(quietButton, 'mt-5')}>
+                Muat ulang
+              </Link>
+              <div className="mt-5">{help('Masih belum bisa? Tanya Cece lewat WhatsApp')}</div>
+            </section>
+          ) : owned.length === 0 ? (
+            <section>
+              <h2 className={h2}>Belum ada kelas di Gmail ini</h2>
+              <p className="mt-3 text-xl leading-relaxed">
+                Kelas terdaftar di Gmail yang kamu tulis waktu membeli. Kalau kamu pakai Gmail lain, keluar dulu lalu masuk dengan Gmail itu.
+              </p>
+              <div className="mt-5">{help('Sudah beli tapi tidak muncul? Tanya Cece lewat WhatsApp')}</div>
+            </section>
+          ) : (
+            <section aria-labelledby="kelas-kamu">
+              <h2 id="kelas-kamu" className={h2}>
+                {owned.length === 1 ? 'Kelas kamu' : `${owned.length} kelas kamu`}
+              </h2>
+              <ul className="mt-4 divide-y-2 divide-steel-line border-y-2 border-steel-line">
+                {owned.map((course) => (
+                  <li key={course.slug} className="py-5">
+                    <div className="flex items-start gap-4">
+                      <Image
+                        src={course.imageUrl}
+                        alt=""
+                        width={112}
+                        height={112}
+                        className="h-24 w-24 shrink-0 rounded-[10px] border-2 border-ink object-cover sm:h-28 sm:w-28"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="font-display text-xl font-extrabold leading-tight tracking-[-0.01em] text-balance">{course.title}</h3>
+                        <p className="mt-1 text-lg text-steel">Video {course.duration}</p>
+                      </div>
+                    </div>
+                    {/* One red button per screen: with several classes, each is a navy plate. */}
+                    <Link href={`/belajar/${course.slug}`} className={cn(owned.length === 1 ? primaryButton : quietButton, 'mt-4')}>
+                      <PlayCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+                      Tonton kelas
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-5">{help('Ada pertanyaan soal resep? Tanya Cece lewat WhatsApp')}</div>
+            </section>
+          )}
+
+          {others.length > 0 && (
+            <section aria-labelledby="kelas-lain" className="mt-14">
+              <h2 id="kelas-lain" className={h2}>
+                Kelas lain dari Cece
+              </h2>
+              <ul className="mt-4 space-y-6">
+                {others.map((course) => (
+                  <li key={course.slug} className="flex items-start gap-4">
+                    <Image
+                      src={course.imageUrl}
+                      alt=""
+                      width={88}
+                      height={88}
+                      className="h-20 w-20 shrink-0 rounded-[10px] border-2 border-ink object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-lg font-bold leading-snug text-balance">{course.title}</h3>
+                      <p className="mt-0.5 text-lg">
+                        <strong className="font-display font-extrabold">{course.price}</strong>
+                        <span className="text-steel"> · video {course.duration}</span>
+                      </p>
+                      <Link href={offerHref(course.slug)} className={cn(textLink, 'mt-1 inline-flex min-h-12 items-center')}>
+                        Lihat kelasnya
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

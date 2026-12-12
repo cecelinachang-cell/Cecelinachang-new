@@ -1,209 +1,153 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, CheckCircle2 } from "lucide-react";
-import { TestimonialWall } from "@/components/TestimonialWall";
-import { Marginalia } from "@/components/Marginalia";
-import { Button } from "@/components/ui/Button";
-import { Tape } from "@/components/ui/Tape";
-import CourseCardCompact from "@/components/CourseCardCompact";
+import { Check } from "lucide-react";
 import Faq from "@/components/Faq";
-import { HeroHeadline, HeroHeadlineFallback } from "@/components/home/HeroHeadline";
-import { HeroCta, HeroCtaFallback } from "@/components/home/HeroCta";
-import { HowItWorks } from "@/components/home/HowItWorks";
-import { CourseScroller } from "@/components/home/CourseScroller";
-import { AskCeceButton } from "@/components/home/AskCeceButton";
-import { HomeStickyCta } from "@/components/home/HomeStickyCta";
-import { getAllCourses, pickFeatured, STUDENTS_TOTAL } from "@/lib/courses";
-import { getSiteAssets } from "@/lib/settings";
+import { getAllCourses, STUDENTS_TOTAL } from "@/lib/courses";
 import { ClassBundles } from "@/components/ClassBundles";
 import { saleClassBundles } from "@/lib/bundles";
+import { ClassRow } from "@/components/kelas/ClassRow";
+import { StudentMessages } from "@/components/kelas/StudentMessages";
+import { STORE } from "@/lib/localStore";
 
 export const revalidate = 60;
 
-const BENEFITS = [
-  { title: "Resep teruji", desc: "semua udah aku tes berkali-kali, bukan coba-coba." },
-  { title: "Video detail", desc: "step by step, bisa kamu ulang kapan aja." },
-  { title: "Ditemenin sampai bisa", desc: "bingung? tanya langsung ke aku, nggak ada biaya tambahan." },
+/**
+ * Home: the teacher first, then every class in one plain list.
+ *
+ * Research rulebook (CLC-System/elder-web-research-2026-12-11.md): a real
+ * face and a named person build trust before anything is sold; one red
+ * button; no carousel (the old sideways class scroller hid 6 of 8 classes);
+ * no sticky bar; every class reachable in one scroll.
+ */
+const CECE_PHOTO = "/images/uploads/settings/hero_image/migrated-0-1784362982350.webp";
+
+const HOW = [
+  { title: "Pilih kelasnya", body: "Lihat foto, harga, dan isi kelasnya. Bingung pilih yang mana? Tanya Cece." },
+  { title: "Bayar", body: "Isi nama, nomor WhatsApp, dan Gmail. Bayar pakai QRIS, e-wallet, atau transfer bank." },
+  { title: "Tonton di HP", body: "Link kelas masuk ke Gmail kamu. Tonton kapan saja, boleh diulang, dan tanya Cece kalau bingung." },
 ];
 
-export default async function Home() {
-  const [courses, assets] = await Promise.all([
-    getAllCourses(),
-    getSiteAssets(["hero_image"]),
-  ]);
+const h2 = "text-[1.75rem] font-extrabold leading-tight tracking-[-0.01em] text-balance sm:text-[2rem]";
 
-  const featured = pickFeatured(courses);
-  const otherCourses = courses.filter((c) => c.id !== featured?.id);
+export default async function Home() {
+  const courses = await getAllCourses();
   const studentsLabel = STUDENTS_TOTAL.toLocaleString("id-ID");
 
-  // Nothing to sell yet -- bail to a minimal shell rather than crash on an
-  // undefined featured course.
-  if (!featured) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-24 text-center">
-        <h1 className="font-serif text-3xl font-bold text-rust-ink mb-4">Belajar Masak & Baking dari Nol</h1>
-        <p className="text-charcoal-brown/70">Kelas online sedang disiapkan. Silakan kembali lagi nanti.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-10 sm:gap-14 lg:gap-16 pb-10 sm:pb-16">
-      {/* Hero: text-first so the CTA lands above the fold on mobile. */}
-      <section className="relative bg-cream overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 sm:pt-12 sm:pb-14 lg:pt-32 lg:pb-32 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <div className="flex flex-col text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 mx-auto lg:mx-0 mb-4 bg-butter/40 text-rust-ink px-3 py-1 rounded-full text-xs sm:text-sm font-medium w-fit">
-                <span className="relative w-6 h-6 rounded-full overflow-hidden border border-white shrink-0">
-                  <Image src="/images/lina-avatar.jpeg" alt="" fill sizes="24px" className="object-cover object-top" />
-                </span>
-                <BookOpen className="w-3.5 h-3.5" /> Kelas Online · Cece Lina Chang
-              </div>
-
-              <Suspense fallback={<HeroHeadlineFallback />}>
-                <HeroHeadline />
-              </Suspense>
-
-              <p className="text-base sm:text-xl text-charcoal-brown/80 mb-6 sm:mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                Aku ajarin dari nol lewat video yang jelas banget. {studentsLabel}+ murid udah bisa bikin bakso, lapis
-                legit, sampai otak-otak sendiri di rumah.
+    <div className="pb-4">
+      {/* The teacher, by name and face, with the one red button. */}
+      <section className="border-b-[3px] border-ink bg-band px-4 pb-8 pt-5 sm:px-6 sm:pb-12 sm:pt-10">
+        <div className="mx-auto grid max-w-5xl items-center gap-6 sm:grid-cols-[1fr_auto] sm:gap-10">
+          <div className="flex gap-4 sm:block">
+            <Image
+              src={CECE_PHOTO}
+              alt="Foto Cece Lina Chang"
+              width={800}
+              height={1200}
+              priority
+              sizes="(max-width: 640px) 112px, 0px"
+              className="h-auto w-28 shrink-0 self-start rounded-[14px] border-[3px] border-ink sm:hidden"
+            />
+            <div className="min-w-0">
+              <h1 className="text-[1.875rem] font-extrabold leading-[1.15] tracking-[-0.015em] text-balance sm:text-[2.875rem]">
+                Belajar masak dan baking bareng Cece, dari rumah
+              </h1>
+              <p className="mt-3 flex items-center gap-2 text-lg font-bold text-green">
+                <Check className="h-6 w-6 shrink-0" strokeWidth={3} aria-hidden="true" />
+                {studentsLabel}+ murid sudah belajar
               </p>
-
-              <Suspense fallback={<HeroCtaFallback featured={featured} courses={courses} />}>
-                <HeroCta featured={featured} courses={courses} />
-              </Suspense>
-            </div>
-
-            <div className="hidden lg:block relative">
-              <div className="relative w-full aspect-[4/5] rounded-[2.5rem_1rem_2.5rem_1rem] overflow-hidden shadow-2xl border-8 border-white">
-                <Image
-                  src={assets["hero_image"] || "/images/meat-pie.webp"}
-                  alt="Cece Lina Chang Baking"
-                  fill
-                  sizes="50vw"
-                  className="object-cover object-top"
-                  priority
-                  unoptimized
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                <div className="absolute bottom-8 left-8 right-8 text-white">
-                  <p className="font-serif text-xl font-semibold">Cece Lina Chang</p>
-                  <p className="text-sm text-white/80">Pembuat kelas ini</p>
-                </div>
-              </div>
-              <Tape className="-top-3 -left-3" rotate={-8} />
             </div>
           </div>
+          <Image
+            src={CECE_PHOTO}
+            alt="Foto Cece Lina Chang"
+            width={800}
+            height={1200}
+            priority
+            sizes="(min-width: 640px) 300px, 0px"
+            className="row-span-3 hidden h-auto w-[300px] rounded-[18px] border-[3px] border-ink sm:col-start-2 sm:row-start-1 sm:block"
+          />
+          <div className="sm:col-start-1">
+            <p className="max-w-[38ch] text-xl leading-relaxed">
+              Kelas video yang ditonton di HP. Cece jelaskan pelan-pelan, langkah demi langkah. Boleh diulang kapan saja,
+              dan kamu bisa tanya Cece lewat WhatsApp.
+            </p>
+            <a href="#kelas" className="btn-primary mt-6 w-full sm:w-auto">
+              Lihat kelas Cece
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section id="kelas" className="scroll-mt-4 px-4 pt-10 sm:px-6 sm:pt-14">
+        <div className="mx-auto max-w-2xl">
+          <h2 className={h2}>Pilih kelas</h2>
+          <p className="mt-2 text-lg leading-relaxed">
+            Ketuk kelasnya untuk melihat isi, harga, dan cara daftar. Sekali bayar, akses seumur hidup.
+          </p>
+          <ul className="mt-6 space-y-4">
+            {courses.map((course, i) => (
+              <ClassRow key={course.slug} course={course} priority={i < 2} />
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* Class bundles (lib/bundles.ts); nothing renders while they are off sale. */}
       <ClassBundles bundles={saleClassBundles(courses)} />
 
-      {/* Social proof strip */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-3 gap-4 text-center">
-          <div>
-            <div className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink">{studentsLabel}+</div>
-            <div className="text-xs sm:text-sm text-charcoal-brown/60">murid</div>
-          </div>
-          <div>
-            <div className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink">{courses.length}</div>
-            <div className="text-xs sm:text-sm text-charcoal-brown/60">kelas online</div>
-          </div>
-          <div>
-            <div className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink">18 thn</div>
-            <div className="text-xs sm:text-sm text-charcoal-brown/60">pengalaman pabrik bakso</div>
-          </div>
+      <section className="mt-12 border-y-[3px] border-ink bg-band px-4 py-12 sm:px-6">
+        <div className="mx-auto max-w-2xl">
+          <h2 className={h2}>Cara belajar dengan Cece</h2>
+          <ol className="mt-6 space-y-6">
+            {HOW.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span
+                  className="figures flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-xl font-extrabold text-white"
+                  aria-hidden="true"
+                >
+                  {i + 1}
+                </span>
+                <div className="pt-1">
+                  <h3 className="text-xl font-extrabold leading-snug">
+                    <span className="sr-only">Langkah {i + 1}: </span>
+                    {step.title}
+                  </h3>
+                  <p className="mt-1 text-lg leading-relaxed">{step.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* Featured course */}
-      <section className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <Marginalia rotate={-2} className="block mb-4 text-center">
-          kelas paling laris, mulai dari sini ya
-        </Marginalia>
-        <CourseCardCompact course={featured} featured />
-      </section>
-
-      <HowItWorks />
-
-      {/* Benefits */}
-      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink mb-2 text-center">
-          Kenapa Belajar Sama Aku?
-        </h2>
-        <Marginalia rotate={2} className="block text-center mb-6">
-          bukan basa-basi, ini caraku ngajar beneran
-        </Marginalia>
-        <div className="space-y-3">
-          {BENEFITS.map((item) => (
-            <div key={item.title} className="flex items-start gap-3 bg-white rounded-2xl border border-butter/30 p-4">
-              <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0 mt-0.5" />
-              <p className="text-charcoal-brown/80 leading-relaxed">
-                <span className="font-bold text-charcoal-brown">{item.title}</span> — {item.desc}
-              </p>
-            </div>
-          ))}
+      <section className="px-4 pt-12 sm:px-6">
+        <div className="mx-auto max-w-2xl">
+          <h2 className={h2}>Kata murid Cece</h2>
+          <p className="mb-5 mt-2 text-lg leading-relaxed">Pesan asli di WhatsApp Cece. Ketuk gambarnya untuk melihat pesan aslinya.</p>
+          <StudentMessages />
         </div>
       </section>
 
-      <TestimonialWall studentsLabel={studentsLabel} />
-
-      {/* Other courses */}
-      {otherCourses.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink mb-4 text-center sm:text-left">
-            Kelas Lainnya
-          </h2>
-          <CourseScroller courses={otherCourses} />
-          <div className="text-center sm:text-left mt-4 space-y-2">
-            <Link href="/toko" className="block text-sm text-terracotta font-medium hover:text-rust-ink">
-              Cari alat baking yang aku pakai? Lihat Toko →
+      <section className="px-4 pt-12 sm:px-6">
+        <div className="plate mx-auto max-w-2xl p-5 sm:p-6">
+          <h2 className="text-2xl font-extrabold leading-tight">Toko alat masak Cece</h2>
+          <p className="mt-2 text-lg leading-relaxed">
+            Oven, mixer, presto, dan alat baking yang Cece pakai. Tokonya di {STORE.city}, bisa juga dikirim ke luar kota.
+          </p>
+          <Link href="/toko" className="btn-secondary mt-4 w-full sm:w-auto">
+            Lihat toko
+          </Link>
+          <p className="mt-4 text-lg">
+            Mau belajar langsung di dapur Cece?{" "}
+            <Link href="/kelas-masak-tangerang" className="link">
+              Kelas langsung di Tangerang
             </Link>
-            <p className="text-sm text-charcoal-brown/70">
-              Toko di Kota Tangerang:{" "}
-              <Link href="/toko/oven" className="text-terracotta font-medium hover:text-rust-ink">oven</Link>
-              {", "}
-              <Link href="/toko/signora" className="text-terracotta font-medium hover:text-rust-ink">Signora</Link>
-              {", "}
-              <Link href="/toko/peralatan-masak" className="text-terracotta font-medium hover:text-rust-ink">peralatan masak</Link>
-              {", dan "}
-              <Link href="/kelas-masak-tangerang" className="text-terracotta font-medium hover:text-rust-ink">kelas masak</Link>.
-            </p>
-          </div>
-        </section>
-      )}
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <Faq categories={["course", "refund"]} title="Yang sering ditanyain" />
-      </div>
-
-      {/* Final CTA */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="bg-rust-ink text-cream rounded-3xl p-6 sm:p-10 text-center">
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold mb-2">Masih ragu?</h2>
-          <p className="text-cream/80 mb-6">Tanya aku dulu, nggak apa-apa.</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <AskCeceButton />
-            <Button href="/kursus" variant="secondary" size="lg">
-              Lihat Semua Kelas
-            </Button>
-          </div>
+          </p>
         </div>
       </section>
 
-      <HomeStickyCta
-        course={{
-          slug: featured.slug,
-          title: featured.title,
-          price: featured.price,
-          originalPrice: featured.originalPrice,
-        }}
-      />
+      <Faq categories={["course", "refund"]} />
     </div>
   );
 }

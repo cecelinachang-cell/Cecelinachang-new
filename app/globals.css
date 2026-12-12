@@ -5,37 +5,191 @@
    (see components/ProductCard.tsx) -- was an unused dependency until now. */
 @import "tw-animate-css";
 
+/*
+ * Enamel Dapur Cece (direction contract: .impeccable/surfaces/).
+ * Built to the research rules for buyers over 40: navy enamel ink on white,
+ * red only on the one button to tap, 19px body type, one legible family.
+ */
 @theme {
-  --color-cream: #FBF6EE;
-  --color-terracotta: #C4622D;
-  --color-rust-ink: #7A3B1E;
-  --color-butter: #E8B86D;
-  --color-charcoal-brown: #3A2E27;
-  --color-pencil-blue: #34424A;
+  --color-ink: #13294B;        /* enamel blue: text, rims, the sign */
+  --color-ink-soft: #3A4E68;   /* secondary text, still 8:1 on white */
+  --color-paper: #FFFFFF;
+  --color-band: #EEF2F6;       /* enamel-white band behind sections */
+  --color-line: #C5D0DC;       /* dividers only, never text */
+  --color-red: #C8231B;        /* the one primary action per screen */
+  --color-red-deep: #A51A13;
+  --color-green: #145A2A;      /* ticks, done, paid */
+  --color-green-soft: #E6F2EA;
+  --color-focus: #F2C230;      /* focus ring and selection */
 
-  --font-hand: var(--font-caveat);
-
-  /* /lp/* landing pages only. */
+  /* Older names still used across the site, mapped onto the enamel palette
+     so nothing keeps the old brown look. */
+  --color-cream: #FFFFFF;
+  --color-terracotta: #13294B;
+  --color-rust-ink: #13294B;
+  --color-butter: #EEF2F6;
+  --color-charcoal-brown: #13294B;
+  --color-pencil-blue: #3A4E68;
   --color-sambal: #C8231B;
   --color-sambal-deep: #A51A13;
-  --color-kecap: #221A17;
-  --color-steel: #56626A;
-  --color-steel-line: #DADFE2;
-  --color-enamel: #F5F6F4;
-  --color-seledri: #1E7A3A;
+  --color-kecap: #13294B;
+  --color-steel: #3A4E68;
+  --color-steel-line: #5B6B82; /* field and option borders: 5:1 on white (WCAG 1.4.11) */
+  --color-enamel: #EEF2F6;
+  --color-seledri: #145A2A;
   --color-mie: #F2C230;
 
-  --text-fluid-h1: clamp(2rem, 1.5rem + 2.2vw, 4.5rem);
-  --text-fluid-h2: clamp(1.5rem, 1.25rem + 1.1vw, 2.5rem);
-  --text-fluid-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+  /* Type floor for older eyes: nothing under 16px, body 19px. */
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1.0625rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.1875rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.3125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.375rem;
+  --text-4xl--line-height: 1.15;
+  --text-5xl: 2.875rem;
+  --text-5xl--line-height: 1.1;
+
+  --text-fluid-h1: clamp(2rem, 1.6rem + 1.6vw, 3.25rem);
+  --text-fluid-h2: clamp(1.625rem, 1.4rem + 0.9vw, 2.25rem);
+  --text-fluid-h3: clamp(1.3125rem, 1.2rem + 0.5vw, 1.625rem);
 }
 
-/* /lp/* landing page fonts. The variables are only defined inside
-   app/lp/layout.tsx, so "inline" makes the utilities reference them directly
-   instead of resolving them at :root, where they don't exist. */
+/* One family everywhere: Atkinson Hyperlegible Next, drawn for low-vision
+   readers (distinct I/l/1 and O/0). Set as --font-atkinson in app/layout.tsx. */
 @theme inline {
-  --font-display: var(--font-bricolage);
-  --font-lp: var(--font-jakarta);
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-lp: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-ink-soft) var(--color-band);
+  }
+  body {
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font-variant-numeric: lining-nums;
+    caret-color: var(--color-red);
+  }
+  ::selection {
+    background: var(--color-focus);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 2px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  /* No lone last word under a paragraph. */
+  p, dd, li {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  /* The one red button on a screen. A real enamel sign: thick rim, soft
+     depth, sinks when pressed. */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.75rem;
+    padding: 0.75rem 1.5rem;
+    border: 3px solid var(--color-red-deep);
+    border-radius: 14px;
+    background: var(--color-red);
+    color: #fff;
+    font-size: 1.3125rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 3px 8px rgb(19 41 75 / 0.28);
+    transition: transform 80ms ease-out, box-shadow 80ms ease-out, background-color 80ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary:hover { background: var(--color-red-deep); }
+  .btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 3px rgb(19 41 75 / 0.3); }
+  .btn-primary[aria-disabled='true'], .btn-primary:disabled { cursor: wait; background: var(--color-red-deep); }
+
+  /* Every other action: white plate with a navy rim. */
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding: 0.625rem 1rem;
+    border: 3px solid var(--color-ink);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 1.1875rem;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgb(19 41 75 / 0.16);
+    transition: transform 80ms ease-out, background-color 80ms ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-secondary:hover { background: var(--color-band); }
+  .btn-secondary:active { transform: translateY(2px); }
+
+  /* Underlined text link, always underlined (older users look for it). */
+  .link {
+    color: var(--color-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover { text-decoration-thickness: 3px; }
+
+  /* An enamel plate: white, rounded, a navy rim. */
+  .plate {
+    border: 3px solid var(--color-ink);
+    border-radius: 18px;
+    background: #fff;
+  }
+
+  /* Price on a house-number plate: white figures on enamel blue. */
+  .price-plate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    padding: 0.2em 0.55em;
+    border-radius: 10px;
+    background: var(--color-ink);
+    color: #fff;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .figures { font-variant-numeric: tabular-nums lining-nums; }
 }
 
 /* Pad page content clear of the mobile sticky course/product CTA bar —

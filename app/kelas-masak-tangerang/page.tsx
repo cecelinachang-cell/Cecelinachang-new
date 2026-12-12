@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin } from 'lucide-react';
+import { MapPin, MessageCircle } from 'lucide-react';
 import Faq from '@/components/Faq';
 import JsonLd from '@/components/seo/JsonLd';
 import PageIntro from '@/components/local/PageIntro';
-import CourseCardCompact from '@/components/CourseCardCompact';
-import { Button } from '@/components/ui/Button';
-import { WhatsAppIcon } from '@/components/ui/WhatsAppIcon';
+import { ClassRow } from '@/components/kelas/ClassRow';
 import { getAllCourses } from '@/lib/courses';
 import { waLink } from '@/lib/links';
 import { localPageJsonLd, STORE } from '@/lib/localStore';
@@ -61,7 +59,7 @@ export default async function CookingClassPage() {
   const ordered = [...courses].sort((a, b) => Number(Boolean(b.isSignature)) - Number(Boolean(a.isSignature)));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="mx-auto max-w-5xl px-4 pb-4 pt-6 sm:px-6 sm:pt-10">
       <JsonLd
         data={localPageJsonLd({
           path: PATH,
@@ -78,70 +76,60 @@ export default async function CookingClassPage() {
         lede="Kamu bisa belajar masak bareng Cece dari rumah di Tangerang, atau datang praktik di tokonya. Kelas online-nya bakso, dimsum, dan kue, dengan video yang boleh diulang dan tanya langsung. Kelas offline-nya di toko, grupnya kecil."
       />
 
-      <aside className="bg-butter/15 border border-butter/40 rounded-3xl p-6 sm:p-8 mb-10 sm:mb-14">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-terracotta shadow-sm shrink-0">
-            <MapPin className="w-6 h-6" />
-          </div>
+      <aside className="plate mb-10 p-5 sm:mb-14 sm:p-6">
+        <h2 className="flex items-start gap-2 text-2xl font-extrabold leading-tight">
+          <MapPin className="mt-0.5 h-7 w-7 shrink-0" aria-hidden="true" />
+          Praktik di {STORE.name}
+        </h2>
+        <div className="text-lg leading-relaxed">
           <div>
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-rust-ink mb-2">
-              Praktik di {STORE.name}
-            </h2>
-            <p className="text-charcoal-brown/80 leading-relaxed mb-2">
-              <a href={STORE.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-terracotta">
+            <p className="mt-2">
+              <a href={STORE.mapsUrl} target="_blank" rel="noopener noreferrer" className="link font-normal">
                 {STORE.addressLine}
               </a>
             </p>
-            <p className="text-charcoal-brown/80 leading-relaxed mb-5">
-              Sabtu 10.00–13.30. Minggu tutup. Tanggal kelasnya nggak dipasang di sini karena kuotanya cepat penuh. Tanya yang masih kosong, nanti Cece kabari.
+            <p className="mt-2">
+              Sabtu 10.00–13.30. Minggu tutup. Tanggal kelasnya tidak dipasang di sini karena kuotanya cepat penuh. Tanya yang
+              masih kosong, nanti Cece kabari.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                href={waLink('Halo Cece, saya di Tangerang dan mau tanya jadwal kelas masak offline.')}
-                external
-                variant="whatsapp"
-                size="lg"
-                fullWidth
-                className="sm:w-fit"
-              >
-                <WhatsAppIcon className="w-5 h-5 mr-2" />
-                Tanya jadwal kelas
-              </Button>
-              <Button href="/kursus/bakso-sapi-premium" variant="secondary" size="lg" fullWidth className="sm:w-fit">
-                Kelas bakso online
-              </Button>
-            </div>
           </div>
         </div>
+        <a
+          href={waLink('Halo Cece, saya di Tangerang dan mau tanya jadwal kelas masak offline.')}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary mt-5 w-full"
+        >
+          <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+          Tanya jadwal kelas
+        </a>
       </aside>
 
       <section className="mb-4">
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink mb-3">
-          Kelas yang bisa langsung kamu ikuti
-        </h2>
-        <p className="text-charcoal-brown/75 max-w-3xl mb-6 leading-relaxed">
-          Ini kelas online. Kamu nonton dari rumah, aksesnya seumur hidup, dan tetap bisa tanya Cece kalau ada langkah yang nyangkut.
+        <h2 className="text-[1.75rem] font-extrabold leading-tight">Kelas online yang bisa langsung kamu ikuti</h2>
+        <p className="mt-3 max-w-2xl text-lg leading-relaxed">
+          Kamu nonton dari rumah, aksesnya seumur hidup, dan tetap bisa tanya Cece kalau ada langkah yang nyangkut.
         </p>
         {ordered.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8">
+          <ul className="mt-6 grid gap-4 lg:grid-cols-2">
             {ordered.map((course) => (
-              <CourseCardCompact key={course.id} course={course} featured={course.isSignature} />
+              <ClassRow key={course.id} course={course} />
             ))}
-          </div>
+          </ul>
         ) : (
-          <p className="text-charcoal-brown/70">
-            Daftar kelasnya ada di <Link href="/kursus" className="text-terracotta">halaman kursus</Link>.
+          <p className="mt-4 text-lg">
+            Daftar kelasnya ada di <Link href="/kursus" className="link">halaman kelas</Link>.
           </p>
         )}
       </section>
 
-      <p className="mt-8 text-sm text-charcoal-brown/70">
+      <p className="mt-8 text-lg">
         Butuh alatnya juga? Lihat{' '}
-        <Link href="/toko/peralatan-masak" className="text-terracotta font-medium hover:text-rust-ink">
+        <Link href="/toko/peralatan-masak" className="link">
           peralatan masak
         </Link>{' '}
         dan{' '}
-        <Link href="/toko/oven" className="text-terracotta font-medium hover:text-rust-ink">
+        <Link href="/toko/oven" className="link">
           oven
         </Link>{' '}
         di toko yang sama.

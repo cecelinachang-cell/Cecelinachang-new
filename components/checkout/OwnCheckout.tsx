@@ -91,18 +91,11 @@ function newAttemptId(): string {
   }
 }
 
-// Same red apron band as the landing pages.
-const apronStripes = {
-  backgroundColor: "var(--color-sambal)",
-  backgroundImage: "repeating-linear-gradient(90deg, transparent 0 14px, rgba(255,255,255,0.08) 14px 16px)",
-};
-
-const h2 = "font-display text-[1.5rem] font-extrabold leading-tight tracking-[-0.015em]";
-const primaryButton =
-  "tap-target inline-flex min-h-16 w-full items-center justify-center gap-2 rounded-xl bg-sambal px-6 py-4 text-center text-lg font-bold text-white shadow-[0_6px_0_0_var(--color-sambal-deep)] transition-[transform,box-shadow] duration-150 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mie active:translate-y-[3px] active:shadow-[0_3px_0_0_var(--color-sambal-deep)] disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none sm:text-xl";
-const quietButton =
-  "tap-target inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-kecap bg-white px-5 py-3 text-center text-lg font-bold text-kecap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-mie active:bg-enamel";
-const textLink = "text-lg text-seledri underline decoration-seledri/40 underline-offset-4";
+// The site's enamel style (app/globals.css): one red button, navy the rest.
+const h2 = "text-[1.625rem] font-extrabold leading-tight tracking-[-0.01em]";
+const primaryButton = "btn-primary w-full disabled:cursor-wait disabled:opacity-80";
+const quietButton = "btn-secondary w-full";
+const textLink = "link text-lg";
 
 const GROUPS: { group: PayGroup; title: string; hint: string }[] = [
   { group: "bank", title: "Transfer bank", hint: "BCA, Mandiri, BRI, BNI dan bank lain" },
@@ -430,20 +423,35 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
 
   return (
     <div data-own-checkout className="min-h-screen pb-16">
-      <div style={apronStripes} className="px-4 pb-6 pt-4 text-white sm:px-6 sm:pb-8 sm:pt-6">
+      {/* The page is enclosed (no site menu), so it carries Cece's face and name itself. */}
+      <div className="bg-ink px-4 pb-6 pt-3 text-white sm:px-6 sm:pb-8 sm:pt-5">
         <div className="mx-auto max-w-xl">
+          <div className="flex items-center gap-3">
+            <Image
+              src="/images/cece-wajah.webp"
+              alt=""
+              width={48}
+              height={48}
+              priority
+              className="h-12 w-12 shrink-0 rounded-full border-[3px] border-white object-cover"
+            />
+            <p className="min-w-0 leading-tight">
+              <span className="block text-xl font-extrabold">Cece Lina Chang</span>
+              <span className="block text-base text-white/90">Kelas masak online</span>
+            </p>
+          </div>
           {phase === "form" && (
-            <a href={backHref} className="tap-target -ml-1 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-white/90 underline-offset-4 hover:underline">
-              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              Kembali
+            <a href={backHref} className="-ml-1 mt-3 inline-flex min-h-12 items-center gap-1 text-lg font-bold text-white underline decoration-2 underline-offset-[0.2em]">
+              <ChevronLeft className="h-6 w-6" aria-hidden="true" />
+              Kembali ke halaman kelas
             </a>
           )}
           <h1
             ref={headingRef}
             tabIndex={-1}
             className={cn(
-              "font-display text-[1.75rem] font-extrabold leading-[1.15] tracking-[-0.025em] text-balance outline-none sm:text-4xl",
-              phase === "form" ? "mt-2" : "mt-3",
+              "text-[1.875rem] font-extrabold leading-[1.15] tracking-[-0.015em] text-balance outline-none sm:text-4xl",
+              phase === "form" ? "mt-1" : "mt-4",
             )}
           >
             {phase === "form" && `Daftar ${courseTitle}`}
@@ -566,30 +574,45 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           const inGroup = methods.filter((m) => m.group === g.group);
                           const open = group === g.group;
                           return (
-                            <div key={g.group} className={cn("rounded-xl border-2 bg-white", open ? "border-kecap" : "border-steel-line")}>
-                              <label className="tap-target flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3">
+                            // Signature choice: the picked option turns into a navy plate with a big white tick.
+                            <div key={g.group} className="overflow-hidden rounded-[14px] border-[3px] border-ink bg-white">
+                              <label
+                                className={cn(
+                                  "flex min-h-16 cursor-pointer items-center gap-3 px-4 py-3 has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-[6px] has-[:focus-visible]:outline-focus",
+                                  open ? "bg-ink text-white" : "bg-white hover:bg-band",
+                                )}
+                              >
                                 <input
                                   type="radio"
                                   name="oc-group"
                                   checked={open}
                                   onChange={() => pickGroup(g.group)}
-                                  className="h-6 w-6 shrink-0 accent-[var(--color-sambal)]"
+                                  className="sr-only"
                                 />
+                                <span
+                                  aria-hidden="true"
+                                  className={cn(
+                                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[3px]",
+                                    open ? "border-white bg-white text-ink" : "border-ink bg-white",
+                                  )}
+                                >
+                                  {open && <Check className="h-5 w-5" strokeWidth={4} />}
+                                </span>
                                 <span>
-                                  <span className="block text-lg font-bold leading-tight">{g.title}</span>
-                                  <span className="block text-base leading-snug text-steel">{g.hint}</span>
+                                  <span className="block text-xl font-extrabold leading-tight">{g.title}</span>
+                                  <span className={cn("block text-lg leading-snug", open ? "text-white/90" : "text-ink-soft")}>{g.hint}</span>
                                 </span>
                               </label>
                               {open && inGroup.length > 1 && (
-                                <div className="border-t-2 border-steel-line px-4 pb-4 pt-3">
-                                  <p className="text-base font-semibold">{g.group === "bank" ? "Bank kamu yang mana?" : "Pakai yang mana?"}</p>
+                                <div className="px-4 pb-4 pt-3">
+                                  <p className="text-lg font-bold">{g.group === "bank" ? "Bank kamu yang mana?" : "Pakai yang mana?"}</p>
                                   <div className="mt-2 grid grid-cols-2 gap-2">
                                     {inGroup.map((m) => (
                                       <label
                                         key={m.code}
                                         className={cn(
-                                          "tap-target flex min-h-13 cursor-pointer items-center justify-center rounded-lg border-2 px-2 py-2 text-center text-base font-bold leading-tight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mie",
-                                          m.code === methodCode ? "border-kecap bg-kecap text-white" : "border-steel-line bg-white",
+                                          "flex min-h-14 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border-[3px] px-2 py-2 text-center text-lg font-bold leading-tight has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus",
+                                          m.code === methodCode ? "border-ink bg-ink text-white" : "border-steel-line bg-white hover:bg-band",
                                           m.label.length > 14 && "col-span-2",
                                         )}
                                       >
@@ -603,6 +626,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                                             setErrors((e) => ({ ...e, method: undefined, form: undefined }));
                                           }}
                                         />
+                                        {m.code === methodCode && <Check className="h-5 w-5 shrink-0" strokeWidth={4} aria-hidden="true" />}
                                         {m.label}
                                       </label>
                                     ))}
@@ -729,7 +753,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           setVoucherOpen(true);
                           requestAnimationFrame(() => document.getElementById("oc-voucher")?.focus());
                         }}
-                        className="tap-target inline-flex min-h-11 items-center gap-2 text-base text-steel underline decoration-steel/40 underline-offset-4"
+                        className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-ink underline decoration-2 underline-offset-[0.2em]"
                       >
                         <Ticket className="h-5 w-5 shrink-0" aria-hidden="true" />
                         Punya kode voucher?
@@ -863,7 +887,7 @@ function AddonOffer({ addon, checked, disabled, onChange }: AddonOfferProps) {
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn("mt-8 rounded-xl border-2 border-dashed p-4", checked ? "border-seledri bg-white" : "border-kecap bg-mie/15")}
+      className={cn("mt-8 rounded-xl border-2 border-dashed p-4", checked ? "border-seledri bg-white" : "border-kecap bg-band")}
     >
       <h2 id={`${id}-title`} className={h2}>
         Mau sekalian?
@@ -946,7 +970,7 @@ function Field({ id, label, hint, value, onChange, error, type = "text", inputMo
         aria-invalid={error ? true : undefined}
         aria-describedby={[hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined}
         className={cn(
-          "mt-2 block h-14 w-full rounded-xl border-2 bg-white px-4 text-lg text-kecap caret-sambal placeholder:text-steel/70 focus:border-kecap focus:outline-3 focus:outline-offset-0 focus:outline-mie",
+          "mt-2 block h-14 w-full rounded-xl border-2 bg-white px-4 text-lg text-kecap caret-sambal placeholder:text-ink-soft focus:border-kecap focus:outline-3 focus:outline-offset-0 focus:outline-mie",
           error ? "border-sambal" : "border-steel-line",
         )}
       />

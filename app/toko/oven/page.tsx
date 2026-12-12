@@ -77,7 +77,7 @@ export default async function OvenStorePage() {
   const ovens = productsInCategories(products, ['Oven']);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div className="mx-auto max-w-5xl px-4 pb-4 pt-6 sm:px-6 sm:pt-10">
       <JsonLd
         data={localPageJsonLd({
           path: PATH,
@@ -98,10 +98,10 @@ export default async function OvenStorePage() {
       <VisitStore message="Halo Admin, saya cari oven di Tangerang. Boleh lihat unitnya?" />
 
       <section className="mb-10 sm:mb-14">
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink mb-3">
+        <h2 className="text-[1.75rem] font-extrabold leading-tight mb-3">
           Pilih dari yang kamu masak, bukan dari yang paling mahal
         </h2>
-        <p className="text-charcoal-brown/75 max-w-3xl mb-6 leading-relaxed">
+        <p className="text-ink max-w-3xl mb-6 leading-relaxed">
           Oven yang kekecilan bikin kamu bolak-balik panggang. Yang kebesaran cuma makan tempat. Ini patokan yang Cece pakai waktu orang tanya di toko.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -110,16 +110,16 @@ export default async function OvenStorePage() {
               .map((name) => findProductByName(ovens, name))
               .filter((product): product is NonNullable<typeof product> => Boolean(product));
             return (
-              <div key={item.title} className="bg-white border border-butter/40 rounded-2xl p-5">
-                <h3 className="font-serif text-xl font-bold text-rust-ink mb-2">{item.title}</h3>
-                <p className="text-charcoal-brown/75 text-sm leading-relaxed mb-4">{item.body}</p>
+              <div key={item.title} className="plate p-5">
+                <h3 className="text-xl font-extrabold mb-2">{item.title}</h3>
+                <p className="text-ink text-sm leading-relaxed mb-4">{item.body}</p>
                 <ul className="space-y-2">
                   {matches.map((product) => (
                     <li key={product.id}>
-                      <Link href={productPublicPath(product)} className="text-terracotta font-medium hover:text-rust-ink">
+                      <Link href={productPublicPath(product)} className="link">
                         {product.name}
                       </Link>
-                      <div className="text-sm text-charcoal-brown/70">{product.price}</div>
+                      <div className="text-sm text-ink">{product.price}</div>
                     </li>
                   ))}
                 </ul>
@@ -130,31 +130,31 @@ export default async function OvenStorePage() {
       </section>
 
       <section className="mb-4">
-        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-rust-ink mb-6">
+        <h2 className="text-[1.75rem] font-extrabold leading-tight mb-6">
           Oven yang ada di toko
         </h2>
         {ovens.length > 0 ? (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-8">
+          <div className="grid gap-4 lg:grid-cols-2">
             {ovens.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         ) : (
-          <p className="text-charcoal-brown/70">Stok oven lagi dicek. Chat WhatsApp biar admin kabari unit yang ready.</p>
+          <p className="text-ink">Stok oven lagi dicek. Chat WhatsApp biar admin kabari unit yang ready.</p>
         )}
       </section>
 
-      <p className="mt-8 text-sm text-charcoal-brown/70">
+      <p className="mt-8 text-sm text-ink">
         Lihat juga{' '}
-        <Link href="/toko/signora" className="text-terracotta hover:text-rust-ink font-medium">
+        <Link href="/toko/signora" className="link">
           Signora Tangerang
         </Link>{' '}
         dan{' '}
-        <Link href="/toko/peralatan-masak" className="text-terracotta hover:text-rust-ink font-medium">
+        <Link href="/toko/peralatan-masak" className="link">
           peralatan masak
         </Link>
         , atau kembali ke{' '}
-        <Link href="/toko" className="text-terracotta hover:text-rust-ink font-medium">
+        <Link href="/toko" className="link">
           semua produk
         </Link>
         .
