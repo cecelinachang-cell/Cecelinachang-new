@@ -7,6 +7,8 @@ import { ClassBundles } from "@/components/ClassBundles";
 import { saleClassBundles } from "@/lib/bundles";
 import { ClassRow } from "@/components/kelas/ClassRow";
 import { FeaturedClasses, FEATURED_SLUGS } from "@/components/home/FeaturedClasses";
+import { OfferPopup } from "@/components/home/OfferPopup";
+import { buildOfferPopup } from "@/lib/offer-popup";
 import { StudentMessages } from "@/components/kelas/StudentMessages";
 import { STORE } from "@/lib/localStore";
 
@@ -88,6 +90,7 @@ export default async function Home() {
             Sekali bayar, akses seumur hidup. Ditonton di HP, boleh diulang kapan saja.
           </p>
           <FeaturedClasses courses={courses} />
+          <OfferPopup offer={buildOfferPopup(courses)} />
 
           <h2 className={`${h2} mt-14`}>Kelas lainnya</h2>
           <p className="mt-2 text-lg leading-relaxed">Ketuk kelasnya untuk melihat isi, harga, dan cara daftar.</p>
