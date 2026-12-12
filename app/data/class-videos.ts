@@ -120,6 +120,26 @@ export const classVideos: Record<string, ClassVideo[]> = {
       ],
     },
   ],
+  'go-hiong-roll': [
+    {
+      title: "Kelas Go Hiong Roll (Rolade Daging)",
+      playbackId: 'MHx01r6TfMbkBunuiqczCNDtHNUG2qWR4h4Uw8U02Da5A',
+      captions: 'go-hiong-roll',
+      chapters: [
+        { startTime: 0.0, title: "Pembukaan" },
+        { startTime: 56.43, title: "Bahan-bahan" },
+        { startTime: 85.43, title: "Langkah 1 · Mengenal bahan-bahan" },
+        { startTime: 257.7, title: "Langkah 2 · Daging, udang & telur" },
+        { startTime: 315.83, title: "Langkah 3 · Bumbu & sayuran" },
+        { startTime: 407.37, title: "Langkah 4 · Tepung-tepungan" },
+        { startTime: 564.5, title: "Langkah 5 · Air dingin & cek rasa" },
+        { startTime: 653.33, title: "Langkah 6 · Menimbang & menggulung" },
+        { startTime: 840.8, title: "Langkah 7 · Mengukus" },
+        { startTime: 936.53, title: "Langkah 8 · Mendinginkan, menyimpan & menggoreng" },
+        { startTime: 972.23, title: "Hasil akhir" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */
