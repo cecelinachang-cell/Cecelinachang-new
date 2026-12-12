@@ -140,6 +140,28 @@ export const classVideos: Record<string, ClassVideo[]> = {
       ],
     },
   ],
+  'meat-pie': [
+    {
+      title: "Kelas Meat Pie",
+      playbackId: 'idU5aY75fe5zW1PUQ02WtXTbq01Pr02jq8ZukyqjXXklWs',
+      captions: 'meat-pie',
+      chapters: [
+        { startTime: 0.0, title: "Pembuka" },
+        { startTime: 146.07, title: "Bahan-bahan" },
+        { startTime: 169.53, title: "Langkah 1 · Bahan A: kuning telur & air hangat" },
+        { startTime: 253.9, title: "Langkah 2 · Bahan B: tepung, garam & butter" },
+        { startTime: 332.6, title: "Langkah 3 · Menguleni sampai kalis" },
+        { startTime: 447.8, title: "Langkah 4 · Rounding & proofing 35 menit" },
+        { startTime: 505.5, title: "Langkah 5 · Membuat isian daging" },
+        { startTime: 634.2, title: "Langkah 6 · Membentuk isian segitiga" },
+        { startTime: 854.77, title: "Langkah 7 · Memasak saus olesan" },
+        { startTime: 1077.5, title: "Langkah 8 · Membagi & menggilas adonan" },
+        { startTime: 1359.63, title: "Langkah 9 · Mengisi & membentuk meat pie" },
+        { startTime: 1811.1, title: "Langkah 10 · Olesan telur, keju & oven" },
+        { startTime: 1978.93, title: "Hasil akhir · Mengangkat, parsley & penyajian" },
+      ],
+    },
+  ],
 };
 
 /** Preview only: one public Mux demo video stands in for every class, with no token. */
