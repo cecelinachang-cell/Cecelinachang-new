@@ -54,5 +54,5 @@ export function isMembersReady(status: MembersStatus = membersStatus()): boolean
 
 /** Where the order page's paid screen sends a buyer to watch this class on the site, or undefined while it can't play there. */
 export function watchOnSiteHref(slug: string, status: MembersStatus = membersStatus()): string | undefined {
-  return isMembersReady(status) && status.classesWithVideo.includes(slug) ? '/belajar' : undefined;
+  return isMembersReady(status) && status.classesWithVideo.includes(slug) ? `/belajar/${slug}` : undefined;
 }

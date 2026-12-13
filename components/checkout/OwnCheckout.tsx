@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { Check, ChevronLeft, CircleCheck, Clock, Copy, Download, LoaderCircle, Lock, MessageCircle, Ticket } from "lucide-react";
+import { Check, ChevronLeft, CircleCheck, Clock, Copy, Download, LoaderCircle, Lock, MessageCircle, PlayCircle, Ticket } from "lucide-react";
 import { waLink } from "@/lib/links";
 import { suggestEmailFix, isValidIndonesianPhone } from "@/lib/leadValidation";
 import { isEmailAddress } from "@/lib/members/token";
@@ -62,15 +62,22 @@ type Options =
   | { state: "ready"; price: number; methods: PayMethod[]; addons: OfferAddon[] }
   | { state: "down" };
 
-type Phase = "form" | "pay" | "paid" | "expired";
+/** "owned": the buyer signed in on this phone already has the class, so the page offers the video, not the form. */
+type Phase = "form" | "pay" | "paid" | "expired" | "owned";
 
 type FieldName = "name" | "phone" | "email" | "method";
 
 type QuoteAnswer = { ok: true } | { ok: false; code: string; error: string };
 
-/** The unpaid order, remembered in this browser so a reload or a return finds it again. */
+/**
+ * The order, remembered in this browser so a reload or a return finds it
+ * again. Three days, as long as its Kelas Saya pass: a buyer who paid in the
+ * banking app and only comes back two days later still gets the paid screen
+ * and its Tonton button, not a fresh form. An unpaid code expires at Lynk
+ * long before that, and the page then forgets it.
+ */
 const STORE_KEY = "oc_order";
-const STORE_MAX_AGE_MS = 26 * 60 * 60 * 1000;
+const STORE_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 
 interface StoredOrder {
   slug: string;
@@ -153,6 +160,8 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
   const [phase, setPhase] = useState<Phase>("form");
   const [order, setOrder] = useState<PayOrder | null>(null);
   const [pass, setPass] = useState<string | null>(null);
+  /** The paid screen has signed the buyer in on this phone (no email needed to come back). */
+  const [signedIn, setSignedIn] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -264,6 +273,43 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
       alive = false;
     };
   }, [courseSlug]);
+
+  // Someone signed in on this phone who already owns the class came back to
+  // "find" the video: show the Tonton button instead of the form.
+  useEffect(() => {
+    if (!watchHref) return;
+    let alive = true;
+    fetch(`/api/belajar/punya?kelas=${encodeURIComponent(courseSlug)}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json: { owns?: boolean }) => {
+        if (alive && json?.owns) setPhase((p) => (p === "form" ? "owned" : p));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [courseSlug, watchHref]);
+
+  // Paid: sign the buyer in on this phone straight away, before any tap, so
+  // Kelas Saya opens the class next time without an email. If this fails the
+  // Tonton button below makes the same sign-in as a plain form.
+  useEffect(() => {
+    if (phase !== "paid" || !pass || !watchHref || signedIn) return;
+    let alive = true;
+    const body = new FormData();
+    body.set("pass", pass);
+    body.set("kelas", courseSlug);
+    body.set("mode", "json");
+    fetch("/api/belajar/pesanan", { method: "POST", body, cache: "no-store" })
+      .then((res) => res.json())
+      .then((json: { ok?: boolean }) => {
+        if (alive && json?.ok) setSignedIn(true);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [phase, pass, watchHref, signedIn, courseSlug]);
 
   /**
    * Prices the basket with Lynk. Only the latest question counts: a quick
@@ -464,7 +510,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
       const t = setTimeout(() => showOffer(phase === "pay" ? "pay-wait" : phase === "expired" ? "expired" : "form-wait", { force: true }), 300);
       return () => clearTimeout(t);
     }
-    if (phase === "paid") {
+    if (phase === "paid" || phase === "owned") {
       hideOffer();
       return;
     }
@@ -562,6 +608,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
             {phase === "pay" && "Tinggal satu langkah: bayar"}
             {phase === "paid" && "Pembayaran diterima. Terima kasih!"}
             {phase === "expired" && "Waktu bayarnya sudah habis"}
+            {phase === "owned" && "Kelas ini sudah jadi milik kamu"}
           </h1>
         </div>
       </div>
@@ -964,11 +1011,19 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
               {watchHref ? (
                 <>
                   <p className="mt-5 text-lg leading-relaxed">Kelasnya sudah bisa ditonton sekarang, langsung di website Cece.</p>
-                  {pass ? (
+                  {signedIn ? (
+                    // Already signed in on this phone: straight to the video.
+                    <a href={watchHref} className={cn(primaryButton, "mt-5")}>
+                      <PlayCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+                      Tonton Kelas Sekarang
+                    </a>
+                  ) : pass ? (
                     // Signs the buyer in with the email from this form once Lynk confirms payment: no email step.
                     <form method="post" action="/api/belajar/pesanan" className="mt-5">
                       <input type="hidden" name="pass" value={pass} />
+                      <input type="hidden" name="kelas" value={courseSlug} />
                       <button type="submit" className={primaryButton}>
+                        <PlayCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
                         Tonton Kelas Sekarang
                       </button>
                     </form>
@@ -999,11 +1054,37 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
               )}
               <p className="mt-8 text-lg leading-relaxed">
                 Mau menonton lagi minggu depan? Buka <strong>cecelinachang.com</strong>, lalu ketuk menu <strong>Kelas Saya</strong> di atas.
+                {signedIn && " Di HP ini kamu sudah masuk, jadi kelasnya langsung muncul."}
               </p>
               <p className="mt-4 text-lg leading-relaxed">
                 {watchHref ? "Kelasnya belum bisa dibuka? Kabari Cece, nanti dibantu." : "Belum masuk setelah 10 menit? Kabari Cece, nanti dibantu."}
               </p>
               <div className="mt-2">{help}</div>
+            </div>
+          )}
+
+          {phase === "owned" && watchHref && (
+            <div>
+              <p className="text-xl leading-relaxed">
+                Kamu sudah membeli {courseTitle}. Tidak perlu bayar lagi: videonya ada di Kelas Saya.
+              </p>
+              <a href={watchHref} className={cn(primaryButton, "mt-6")}>
+                <PlayCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+                Tonton Kelas Sekarang
+              </a>
+              <button type="button" onClick={() => goTo("form")} className={cn(quietButton, "mt-10")}>
+                Belikan untuk orang lain
+              </button>
+              <p className="mt-2 text-lg leading-snug text-steel">Isi formulirnya dengan nama dan email orang yang akan menonton.</p>
+              <a
+                href={waLink(`Halo Cece, saya sudah membeli ${courseTitle}. Saya mau tanya soal kelasnya.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn("tap-target mt-6 inline-flex min-h-12 items-center gap-2", textLink)}
+              >
+                <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Ada pertanyaan? Tanya Cece lewat WhatsApp
+              </a>
             </div>
           )}
 
