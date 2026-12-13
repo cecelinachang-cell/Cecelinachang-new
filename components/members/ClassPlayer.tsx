@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import MuxPlayer from "@mux/mux-player-react/lazy";
 import type { Cue } from "@/app/data/captions";
 import type { VideoChapter } from "@/app/data/class-videos";
@@ -58,13 +58,59 @@ function toVtt(cues: Cue[]): string {
   return "WEBVTT\n\n" + cues.map(([a, b, t]) => `${vttTime(a)} --> ${vttTime(b)}\n${esc(t)}`).join("\n\n") + "\n";
 }
 
+/** The player element's playback position (Mux Player exposes the media's). */
+type TimedEl = PlayerEl & { currentTime: number; duration: number };
+
+/** Where this phone stopped in a video, in whole seconds (0: from the start). */
+const posKey = (playbackId: string) => `kelas_pos:${playbackId}`;
+
+function readPos(playbackId: string): number {
+  try {
+    const v = Number(window.localStorage.getItem(posKey(playbackId)));
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writePos(playbackId: string, seconds: number): void {
+  try {
+    if (seconds > 0) window.localStorage.setItem(posKey(playbackId), String(Math.floor(seconds)));
+    else window.localStorage.removeItem(posKey(playbackId));
+  } catch {
+    // No storage (private mode): the video simply starts from the beginning next time.
+  }
+}
+
+/** 754 → "12:34". */
+function clock(seconds: number): string {
+  const s = Math.floor(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** A spot worth going back to: past the first half minute, before the last. */
+function resumable(at: number, duration: number): boolean {
+  return at >= 30 && (!Number.isFinite(duration) || duration <= 0 || at < duration - 30);
+}
+
 /**
  * The class video. One part plays straight away; a class in several parts
  * gets large part buttons above the player, so nobody hunts for a playlist.
+ *
+ * A 30-minute class is often watched in pieces, so the phone remembers where
+ * each video stopped and starts there next time, with a "Putar dari awal"
+ * button right above the video.
  */
 export function ClassPlayer({ classTitle, videos }: { classTitle: string; videos: PlayableVideo[] }) {
   const [index, setIndex] = useState(0);
   const current = videos[index];
+  const playerRef = useRef<TimedEl | null>(null);
+  const lastSave = useRef(0);
+  const [resumedAt, setResumedAt] = useState<number | null>(null);
+
+  function savePosition(el: TimedEl) {
+    writePos(current.playbackId, resumable(el.currentTime, el.duration) ? el.currentTime : 0);
+  }
 
   return (
     <div>
@@ -74,7 +120,10 @@ export function ClassPlayer({ classTitle, videos }: { classTitle: string; videos
             <button
               key={v.playbackId}
               type="button"
-              onClick={() => setIndex(i)}
+              onClick={() => {
+                setResumedAt(null);
+                setIndex(i);
+              }}
               aria-pressed={i === index}
               className={cn(
                 "tap-target min-h-14 rounded-xl border-2 px-4 py-3 text-left text-lg font-bold",
@@ -86,6 +135,24 @@ export function ClassPlayer({ classTitle, videos }: { classTitle: string; videos
           ))}
         </div>
       )}
+      {resumedAt !== null && (
+        <p className="mb-3 flex flex-wrap items-center gap-x-4 text-lg leading-snug">
+          <span>
+            Lanjut dari menit <strong>{clock(resumedAt)}</strong>, tempat terakhir kamu berhenti.
+          </span>
+          <button
+            type="button"
+            className="link tap-target min-h-12 text-lg"
+            onClick={() => {
+              if (playerRef.current) playerRef.current.currentTime = 0;
+              writePos(current.playbackId, 0);
+              setResumedAt(null);
+            }}
+          >
+            Putar dari awal
+          </button>
+        </p>
+      )}
       <div className="overflow-hidden rounded-xl bg-kecap">
         <MuxPlayer
           key={current.playbackId}
@@ -96,7 +163,26 @@ export function ClassPlayer({ classTitle, videos }: { classTitle: string; videos
           primaryColor="#FFFFFF"
           playbackRates={[0.75, 1, 1.25]}
           disableCookies
-          onLoadedMetadata={(e) => addTracks(e.currentTarget as unknown as PlayerEl, current)}
+          onLoadedMetadata={(e) => {
+            const el = e.currentTarget as unknown as TimedEl;
+            playerRef.current = el;
+            addTracks(el, current);
+            const saved = readPos(current.playbackId);
+            if (resumable(saved, el.duration)) {
+              el.currentTime = saved;
+              setResumedAt(saved);
+            } else {
+              setResumedAt(null);
+            }
+          }}
+          onTimeUpdate={(e) => {
+            const now = Date.now();
+            if (now - lastSave.current < 5000) return;
+            lastSave.current = now;
+            savePosition(e.currentTarget as unknown as TimedEl);
+          }}
+          onPause={(e) => savePosition(e.currentTarget as unknown as TimedEl)}
+          onEnded={() => writePos(current.playbackId, 0)}
           metadata={{ video_title: videos.length > 1 ? `${classTitle} – ${current.title}` : classTitle }}
           title={videos.length > 1 ? current.title : undefined}
           style={{ aspectRatio: current.aspectRatio ?? "16 / 9", width: "100%", maxHeight: "80vh", display: "block" }}

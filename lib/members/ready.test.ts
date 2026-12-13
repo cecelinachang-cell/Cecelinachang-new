@@ -40,7 +40,7 @@ describe('membersStatus', () => {
 describe('isMembersReady and watchOnSiteHref', () => {
   it('needs every part, and a video for the class', () => {
     expect(isMembersReady(ready)).toBe(true);
-    expect(watchOnSiteHref('bakso-sapi-premium', ready)).toBe('/belajar');
+    expect(watchOnSiteHref('bakso-sapi-premium', ready)).toBe('/belajar/bakso-sapi-premium');
     expect(watchOnSiteHref('lapis-legit', ready)).toBeUndefined();
     for (const part of ['signIn', 'email', 'access', 'muxKeyWorks'] as const) {
       expect(isMembersReady({ ...ready, [part]: false })).toBe(false);
