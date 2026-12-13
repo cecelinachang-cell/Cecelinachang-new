@@ -8,6 +8,8 @@ import { otherClasses } from '@/lib/members/classes';
 import { ClassPage } from '@/components/kelas/ClassPage';
 import { OfferPopup } from '@/components/home/OfferPopup';
 import { buildOfferPopup } from '@/lib/offer-popup';
+import { isPageTestOn } from '@/lib/pageTest';
+import { PageTestTracker } from '@/components/landing/PageTestTracker';
 
 export const revalidate = 60;
 
@@ -68,6 +70,8 @@ export default async function KursusDetailPage({ params }: { params: Promise<{ s
     <>
       {structuredData && <JsonLd data={structuredData} />}
       <ClassPage course={course} others={others} />
+      {/* The "baru" side of the page test (lib/pageTest.ts). */}
+      {isPageTestOn(course.slug) && <PageTestTracker page="baru" contentId={course.slug} />}
       {showOffer && <OfferPopup offer={offer} />}
     </>
   );

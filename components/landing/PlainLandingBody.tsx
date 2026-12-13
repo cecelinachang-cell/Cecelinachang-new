@@ -4,13 +4,14 @@ import { activeAssurances, activeBonus, type LandingCopy, type PlainCopy } from 
 import { BonusBox, GuaranteeBox, OfferShortLines } from './OfferExtras';
 import { POLICIES } from '@/lib/policies';
 import { ownCheckoutSteps, usesOwnCheckout } from '@/lib/ownCheckout';
+import { watchOnSiteHref } from '@/lib/members/ready';
 import { parseIdr } from '@/lib/pixels';
 import { showStudents } from '@/lib/course-stats';
 import { ViewContentPing } from '@/components/ViewContentPing';
 import { CheckoutReturnHelp } from './CheckoutReturnHelp';
 import { FormGuide } from './FormGuide';
 import { LandingFooter } from './LandingFooter';
-import { LpArmTracker } from './LpArmTracker';
+import { PageTestTracker } from './PageTestTracker';
 import { PayNowCta } from './PayNowCta';
 import { ScrollDepthPing } from './ScrollDepthPing';
 import { SelfHostedPreview } from './SelfHostedPreview';
@@ -50,7 +51,7 @@ interface PlainLandingBodyProps {
  * ask. No handwriting font, no quiz, no accordion: nothing to work out.
  *
  * Tracking is the same as the other arms (ViewContent, LP_Scroll*,
- * LP_View_C / LP_Checkout_C, InitiateCheckout, Contact).
+ * LP_View_LAMA / LP_Checkout_LAMA for the page test, InitiateCheckout, Contact).
  */
 export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) {
   const { plain } = copy;
@@ -65,6 +66,12 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
     },
   ];
   const bonus = activeBonus(copy.bonus);
+  // Same "Cara daftar" as the class page (components/kelas/ClassPage.tsx): a
+  // class that plays on the website takes any email on our order page, so the
+  // Gmail and Drive wording goes.
+  const playsOnSite = usesOwnCheckout(course.slug) && Boolean(watchOnSiteHref(course.slug));
+  const steps = usesOwnCheckout(course.slug) ? ownCheckoutSteps(plain.steps, playsOnSite) : plain.steps;
+  const stepsHelp = playsOnSite ? 'Bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.' : copy.heroStepsHelp;
   const benefits = course.benefits ?? [];
 
   return (
@@ -76,7 +83,8 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
         value={parseIdr(course.price)}
       />
       <ScrollDepthPing contentId={course.slug} />
-      <LpArmTracker arm="c" contentId={course.slug} />
+      {/* Since 13 Dec 2026 this page is the "lama" side of the page test (lib/pageTest.ts). */}
+      <PageTestTracker page="lama" contentId={course.slug} />
 
       <section id="lp-hero">
         <div style={apronStripes} className="px-4 pb-7 pt-6 text-white sm:px-6 sm:pb-10 sm:pt-10">
@@ -110,7 +118,7 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
 
             <h2 className={`mt-9 ${h2}`}>Cara daftar</h2>
             <ol className="mt-4 max-w-[44ch] space-y-4">
-              {(usesOwnCheckout(course.slug) ? ownCheckoutSteps(plain.steps) : plain.steps).map((step, i) => (
+              {steps.map((step, i) => (
                 <li key={step} className="flex gap-4 text-lg leading-relaxed">
                   <span
                     className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-kecap font-display text-lg font-extrabold text-white"
@@ -124,7 +132,7 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
             </ol>
             {/* Our own order page is in Indonesian, so there is nothing to translate. */}
             {!usesOwnCheckout(course.slug) && <FormGuide className="mt-6 max-w-[44ch]" />}
-            {copy.heroStepsHelp && <p className="mt-5 max-w-[44ch] text-lg leading-relaxed">{copy.heroStepsHelp}</p>}
+            {stepsHelp && <p className="mt-5 max-w-[44ch] text-lg leading-relaxed">{stepsHelp}</p>}
           </div>
         </div>
       </section>
