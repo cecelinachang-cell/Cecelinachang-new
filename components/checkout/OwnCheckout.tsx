@@ -25,6 +25,7 @@ import {
 } from "@/lib/ownCheckout";
 import { lynkPurchaseEventId, parseIdr, trackPixelCustom, trackPixelEvent, trackPurchase } from "@/lib/pixels";
 import { useAdSearch } from "@/lib/useAdSearch";
+import { isPageTestOn, pageTestEvent, readPageArmCookie } from "@/lib/pageTest";
 import { cn } from "@/lib/utils";
 import { isInAppBrowser } from "@/lib/inAppBrowser";
 import { useOfferSheet, wantsPreview, type OfferMoment, type SheetWording } from "@/components/home/OfferPopup";
@@ -219,6 +220,9 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
       // No storage: send anyway; the shared event id still stops a double count.
     }
     trackPurchase(paidOrderId, { contentId: courseSlug, contentName: courseTitle, contentType: "course", value: goods });
+    // Which page of the page test (lib/pageTest.ts) the buyer came from.
+    const arm = isPageTestOn(courseSlug) ? readPageArmCookie(document.cookie) : null;
+    if (arm) trackPixelCustom(pageTestEvent("Purchase", arm), { contentId: courseSlug });
   }, [paidOrderId, courseSlug, courseTitle, goods]);
 
   // The payment methods and the price Lynk will bill.
