@@ -44,11 +44,13 @@ export async function POST(req: NextRequest) {
 
   const secret = process.env.MEMBER_SESSION_SECRET;
   if (!secret || !isMemberLoginConfigured() || !isAccessConfigured()) {
+    console.error('Kelas Saya sign-in: not configured (session secret or access lookup missing)');
     return NextResponse.json({ ok: false, error: MESSAGES.down }, { status: 503, headers: NO_STORE });
   }
 
   const access = await getOwnedSlugs(email, { fresh: true });
   if (access.state !== 'ok') {
+    console.error('Kelas Saya sign-in: class lookup unavailable');
     return NextResponse.json({ ok: false, error: MESSAGES.down }, { status: 503, headers: NO_STORE });
   }
   if (access.slugs.length === 0) {
@@ -64,11 +66,15 @@ export async function POST(req: NextRequest) {
   }
 
   if (!isResendConfigured()) {
+    console.error('Kelas Saya sign-in: RESEND_API_KEY missing');
     return NextResponse.json({ ok: false, error: MESSAGES.down }, { status: 503, headers: NO_STORE });
   }
   const { subject, html, text } = buildLoginEmail(link);
   const { error } = await resend.emails.send({ from: FROM_ADDRESS, replyTo: REPLY_TO_ADDRESS, to: [email], subject, html, text });
   if (error) {
+    // Resend's own reason (quota, revoked key, unverified domain...), never the
+    // buyer's address: without it a failed send is invisible in the logs.
+    console.error(`Kelas Saya sign-in email failed: ${error.statusCode ?? '-'} ${error.name}: ${error.message}`);
     return NextResponse.json({ ok: false, error: MESSAGES.down }, { status: 502, headers: NO_STORE });
   }
   return NextResponse.json({ ok: true }, { headers: NO_STORE });
