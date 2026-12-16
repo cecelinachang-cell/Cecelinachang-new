@@ -97,8 +97,13 @@ export function clickDataFrom(req: Request, phone: string, pageUrl: string | nul
 
 /** The event as Meta's Conversions API expects it. */
 export function purchaseEvent(o: PaidOrder) {
+  const emailHash = sha256(o.email.trim().toLowerCase());
   const userData: Record<string, unknown> = {
-    em: [sha256(o.email.trim().toLowerCase())],
+    em: [emailHash],
+    // The buyer's id for Meta (16 Dec 2026, from Ads Manager's "Get additional
+    // conversions reported"): the same hashed email the order page's pixel
+    // sends as external_id (lib/pixelMatch.ts), so both copies name one person.
+    external_id: [emailHash],
     country: [sha256('id')],
   };
   if (o.phoneHash) userData.ph = [o.phoneHash];
