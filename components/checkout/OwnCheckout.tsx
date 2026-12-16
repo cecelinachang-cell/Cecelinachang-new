@@ -23,6 +23,7 @@ import {
   type PayOrder,
   type Quote,
 } from "@/lib/ownCheckout";
+import { identifyForPixels } from "@/lib/pixelMatch";
 import { lynkPurchaseEventId, parseIdr, trackPixelCustom, trackPixelEvent, trackPurchase } from "@/lib/pixels";
 import { useAdSearch } from "@/lib/useAdSearch";
 import { isPageTestOn, pageTestEvent, readPageArmCookie } from "@/lib/pageTest";
@@ -465,6 +466,9 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
         lastSubmit.current = null;
         writeStored({ slug: courseSlug, orderId: json.order.orderId, label: json.order.methodLabel, at: Date.now(), pass: json.pass });
         setPass(json.pass ?? null);
+        // Hashed email and phone (and the email as the buyer's id) on the
+        // events from here on, so Meta can tie this sale to the ad. Never throws.
+        await identifyForPixels({ email: fields.email, phone: fields.phone });
         trackPixelEvent("AddPaymentInfo", { contentId: courseSlug, contentName: courseTitle, contentType: "course", value: goods });
         setOrder(json.order);
         goTo(json.order.status === "PAID" ? "paid" : "pay");

@@ -66,7 +66,7 @@ describe("identifyForPixels", () => {
 
     const emailHash = sha("budi@gmail.com");
     const phoneHash = sha("6281299990001");
-    expect(fbq).toHaveBeenCalledWith("init", "1620000000001744", { em: emailHash, ph: phoneHash });
+    expect(fbq).toHaveBeenCalledWith("init", "1620000000001744", { em: emailHash, external_id: emailHash, ph: phoneHash });
     expect(identify).toHaveBeenCalledWith({ email: emailHash, phone_number: phoneHash });
 
     const sent = JSON.stringify([fbq.mock.calls, identify.mock.calls]);

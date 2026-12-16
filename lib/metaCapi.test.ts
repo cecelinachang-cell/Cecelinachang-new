@@ -59,6 +59,7 @@ describe('purchaseEvent', () => {
     expect(e.event_time).toBe(Math.floor(Date.parse('2026-12-12T08:53:00Z') / 1000));
     expect(e.user_data).toEqual({
       em: [sha256('ibu@gmail.com')],
+      external_id: [sha256('ibu@gmail.com')],
       country: [sha256('id')],
       ph: ['h'],
       fbc: 'fb.1.1.abc',

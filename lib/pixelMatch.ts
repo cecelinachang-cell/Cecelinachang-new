@@ -85,6 +85,8 @@ export async function identifyForPixels(contact: PixelContact): Promise<void> {
       // to a pixel that is already initialised. It does not re-fire PageView.
       window.fbq('init', META_PIXEL_ID, {
         ...(emailHash ? { em: emailHash } : {}),
+        // The buyer's id; the server Purchase sends the same (lib/metaCapi.ts).
+        ...(emailHash ? { external_id: emailHash } : {}),
         ...(phoneHash ? { ph: phoneHash } : {}),
       });
     }
