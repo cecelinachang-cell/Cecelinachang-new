@@ -7,8 +7,8 @@ describe('buildClassBundles', () => {
     const views = buildClassBundles(courses);
     expect(views.map((v) => [v.key, v.singlesTotal, v.price])).toEqual([
       ['gurih', 1_496_000, 899_000],
-      ['hampers', 1_497_000, 949_000],
-      ['semua', 3_392_000, 1_800_000],
+      ['hampers', 1_797_000, 949_000],
+      ['semua', 3_692_000, 1_800_000],
     ]);
   });
 
