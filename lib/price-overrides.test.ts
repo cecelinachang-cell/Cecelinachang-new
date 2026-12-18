@@ -13,8 +13,13 @@ describe('withPriceOverride', () => {
   it('sets Mocha & Pandan Sponge Cake to Rp 399.000', () => {
     expect(withPriceOverride({ slug: 'mocha-pandan-sponge', price: 'Rp 299.000' }).price).toBe('Rp 399.000');
   });
+  it('sets Lapis Legit to Rp 799.000 and drops the old struck Rp 799.000', () => {
+    const c = withPriceOverride({ slug: 'lapis-legit', price: 'Rp 699.000', originalPrice: '799.000' });
+    expect(c.price).toBe('Rp 799.000');
+    expect(c.originalPrice).toBeUndefined();
+  });
   it('leaves other courses alone', () => {
-    const c = { slug: 'lapis-legit', price: 'Rp 699.000' };
+    const c = { slug: 'ogura-softcake', price: 'Rp 299.000' };
     expect(withPriceOverride(c)).toBe(c);
   });
 });

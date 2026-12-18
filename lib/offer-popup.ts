@@ -17,7 +17,8 @@ import { parseIdr } from '@/lib/pixels';
  *   (app/data/landing-pages.ts). When that date passes, the pop-up switches
  *   itself off until a new date is added there.
  * - Prices come from the class data; a struck price only where the class
- *   already has one (Lapis Legit Rp 799.000 → Rp 699.000).
+ *   already has one. (Lapis Legit had Rp 799.000 → Rp 699.000 until 18 Dec 2026;
+ *   at Rp 799.000 it has none, so the second offer is hidden.)
  * - No invented discount, total value or scarcity.
  *
  * Turn the whole pop-up off with OFFER_POPUP_ON.

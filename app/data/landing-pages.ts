@@ -597,7 +597,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
   },
 
   // Short, photo-led page for the Lapis Legit ads (Nov 2026). Facts: the
-  // course record (Rp 699.000, was really sold at 799.000, 62-minute video,
+  // course record (Rp 799.000 since 18 Dec 2026; was Rp 699.000, 62-minute video,
   // lifetime access, the 4 benefits, "resep warisan keluarga … 3 generasi"),
   // what's included on the course page, and Cece's own words in her lapis
   // videos, plus her answers on the tool list (15 Nov 2026).
