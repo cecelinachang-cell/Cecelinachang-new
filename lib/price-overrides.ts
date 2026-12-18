@@ -14,6 +14,9 @@ const PRICE_OVERRIDES: Record<string, string> = {
   'mocha-pandan-sponge': 'Rp 399.000',
   // 12 Dec 2026: the owner raised Otak-Otak from Rp 399.000 (Lynk charges it since 12 Dec).
   'otak-otak': 'Rp 499.000',
+  // 18 Dec 2026: the owner raised Lapis Legit from Rp 699.000 (struck Rp 799.000 dropped:
+  // the class now sells at that price, so there is no discount to show).
+  'lapis-legit': 'Rp 799.000',
 };
 
 /** The course with its code-fixed price, if it has one. No struck price: it was never charged. */

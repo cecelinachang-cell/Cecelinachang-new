@@ -57,7 +57,7 @@ const MOCK_PRICES: Record<string, number> = {
   r89n5393k4v2: 399000,
   '0erkqp3nekly': 399000,
   yrjo962jjj6j: 599000,
-  pk25xg58j5pw: 699000,
+  pk25xg58j5pw: 799000,
 };
 
 function priceOf(blockId: string): number {
