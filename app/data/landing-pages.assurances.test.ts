@@ -13,11 +13,11 @@ describe('activeAssurances', () => {
   it('moves on to the next live Q&A once the first has started', () => {
     const after = activeAssurances(list, new Date('2026-12-13T19:00:00+07:00'));
     expect(after.map((a) => a.icon)).toEqual(['phone', 'clock', 'calendar']);
-    expect(after[2].title).toContain('Sabtu 19 Desember');
+    expect(after[2].title).toContain('Sabtu 26 Desember');
   });
 
   it('drops the dated lines once the last live Q&A has started', () => {
-    const after = activeAssurances(list, new Date('2026-12-19T19:00:00+07:00'));
+    const after = activeAssurances(list, new Date('2026-12-26T19:00:00+07:00'));
     expect(after.map((a) => a.icon)).toEqual(['phone', 'clock']);
   });
 
