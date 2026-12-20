@@ -3,7 +3,7 @@
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { TIKTOK_PIXEL_ID, META_PIXEL_ID, pixelsEnabled } from '@/lib/pixels';
+import { TIKTOK_PIXEL_ID, META_PIXEL_ID, CLARITY_PROJECT_ID, pixelsEnabled, clarityEnabled } from '@/lib/pixels';
 
 /**
  * Loads the TikTok + Meta pixel scripts when their env IDs are set, and
@@ -16,7 +16,7 @@ export function Pixels() {
   const lastPathRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pixelsEnabled || pathname?.startsWith('/admin')) return;
+    if (!(pixelsEnabled || clarityEnabled) || pathname?.startsWith('/admin')) return;
     // Skip the initial mount — the pixel scripts' own init call already
     // fires the first PageView once they finish loading.
     if (lastPathRef.current === null) {
@@ -36,10 +36,21 @@ export function Pixels() {
 
   // Admin pages are the owner, not a visitor: they were showing up as
   // PageViews in Events Manager. Skipped on a first load into /admin.
-  if (!pixelsEnabled || pathname?.startsWith('/admin')) return null;
+  if (!(pixelsEnabled || clarityEnabled) || pathname?.startsWith('/admin')) return null;
 
   return (
     <>
+      {CLARITY_PROJECT_ID && clarityEnabled && (
+        <Script id="microsoft-clarity" strategy="afterInteractive">
+          {`
+            (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window,document,"clarity","script","${CLARITY_PROJECT_ID}");
+          `}
+        </Script>
+      )}
       {TIKTOK_PIXEL_ID && (
         <Script id="tiktok-pixel" strategy="afterInteractive">
           {`
