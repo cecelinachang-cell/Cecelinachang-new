@@ -72,6 +72,12 @@ export default function KebijakanPrivasiPage() {
               versi ter-acak (hashed) dari email dan nomor WhatsApp saat kamu daftar, seperti dijelaskan
               di atas. Cookie ini diatur oleh TikTok dan Meta sesuai kebijakan privasi masing-masing.
             </li>
+            <li>
+              <strong className="text-ink">Cookie analitik (Microsoft Clarity).</strong> Merekam cara
+              halaman dipakai (bagian yang dilihat, digeser, dan diketuk) supaya website ini bisa kami
+              perbaiki. Isi kolom formulir seperti nama, email, dan nomor WhatsApp disamarkan dan tidak
+              ikut terekam. Data ini diolah oleh Microsoft sesuai kebijakan privasinya.
+            </li>
           </ul>
         </section>
 

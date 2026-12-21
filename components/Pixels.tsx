@@ -40,7 +40,9 @@ export function Pixels() {
 
   return (
     <>
-      {CLARITY_PROJECT_ID && clarityEnabled && (
+      {/* Not in the members area: Clarity records the screen, and those pages show
+          the student's email. */}
+      {clarityEnabled && !pathname?.startsWith('/belajar') && (
         <Script id="microsoft-clarity" strategy="afterInteractive">
           {`
             (function(c,l,a,r,i,t,y){
