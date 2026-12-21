@@ -629,7 +629,8 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                 <strong className="font-display text-[1.75rem] font-extrabold tracking-[-0.02em]">
                   {classPrice ? formatRupiah(classPrice) : price}
                 </strong>
-                {priceNote && <span className="ml-2 inline-block max-w-full">{priceNote}</span>}
+                {/* A plain space, not a margin: a long note that wraps below the price then starts at the edge. */}{" "}
+                {priceNote && <span className="inline-block max-w-full">{priceNote}</span>}
               </p>
               {guaranteeLine && (
                 <p className="mt-3 flex items-start gap-2 text-lg leading-snug">

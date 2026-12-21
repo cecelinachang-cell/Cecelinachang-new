@@ -1,6 +1,8 @@
 import { Check } from 'lucide-react';
 import type { Course } from '@/lib/courses';
 import { activeAssurances, activeBonus, type LandingCopy, type PlainCopy } from '@/app/data/landing-pages';
+import { activeBatch, BATCH_BAR_LABEL, BATCH_TITLE, batchPayLabel, withBatch } from '@/app/data/bakso-batch';
+import { BatchSteps } from './BatchSteps';
 import { BonusBox, GuaranteeBox, OfferShortLines } from './OfferExtras';
 import { POLICIES } from '@/lib/policies';
 import { ownCheckoutSteps, usesOwnCheckout } from '@/lib/ownCheckout';
@@ -53,7 +55,11 @@ interface PlainLandingBodyProps {
  * Tracking is the same as the other arms (ViewContent, LP_Scroll*,
  * LP_View_LAMA / LP_Checkout_LAMA for the page test, InitiateCheckout, Contact).
  */
-export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) {
+export function PlainLandingBody({ course, copy: baseCopy, hook }: PlainLandingBodyProps) {
+  // During a practice batch the dated offer takes over, whatever ad she came from.
+  const batch = activeBatch(course.slug);
+  const copy = withBatch(baseCopy, batch);
+  const payLabel = batch ? batchPayLabel(batch) : undefined;
   const { plain } = copy;
   const cta = { courseSlug: course.slug, courseTitle: course.title, price: course.price };
   const assurances = activeAssurances(copy.assurances);
@@ -70,7 +76,7 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
   // class that plays on the website takes any email on our order page, so the
   // Gmail and Drive wording goes.
   const playsOnSite = usesOwnCheckout(course.slug) && Boolean(watchOnSiteHref(course.slug));
-  const steps = usesOwnCheckout(course.slug) ? ownCheckoutSteps(plain.steps, playsOnSite) : plain.steps;
+  const steps = usesOwnCheckout(course.slug) ? ownCheckoutSteps(plain.steps, playsOnSite, payLabel) : plain.steps;
   const stepsHelp = playsOnSite ? 'Bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.' : copy.heroStepsHelp;
   const benefits = course.benefits ?? [];
 
@@ -90,8 +96,9 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
         <div style={apronStripes} className="px-4 pb-7 pt-6 text-white sm:px-6 sm:pb-10 sm:pt-10">
           <div className="mx-auto max-w-3xl">
             <h1 className="font-display text-[2.05rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-balance sm:text-5xl sm:leading-[1.08]">
-              {hook}
+              {batch ? BATCH_TITLE : hook}
             </h1>
+            {batch && <p className="mt-2 text-2xl font-extrabold">{batch.name}</p>}
             <p className="mt-4 max-w-[36ch] text-xl font-medium leading-snug">{plain.what}</p>
             {showStudents(course.students) && (
               <p className="mt-3 text-lg font-bold">{course.students.toLocaleString('id-ID')} murid sudah ikut kelas ini</p>
@@ -105,9 +112,11 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
               <strong className="font-display text-[1.75rem] font-extrabold tracking-[-0.02em]">{course.price}</strong>
               <span className="ml-2">{plain.priceNote}</span>
             </p>
-            <PayNowCta {...cta} className="mt-4 min-h-16 w-full text-lg sm:w-auto sm:text-xl" />
+            <PayNowCta {...cta} label={payLabel} className="mt-4 min-h-16 w-full text-lg sm:w-auto sm:text-xl" />
             <WhatsAppAsk {...cta} label="Tanya Cece dulu lewat WhatsApp" className={`mt-3 ${waLink}`} />
             <OfferShortLines guarantee={copy.guarantee} bonus={bonus} assurances={assurances} className="mt-5 max-w-[44ch]" />
+
+            {batch && <BatchSteps batch={batch} headingClass={h2} className="mt-9" />}
 
             {copy.heroTestimonial && (
               <figure className="mt-7 border-y border-steel-line py-5">
@@ -205,13 +214,13 @@ export function PlainLandingBody({ course, copy, hook }: PlainLandingBodyProps) 
             <strong className="font-display text-[1.75rem] font-extrabold tracking-[-0.02em]">{course.price}</strong>
             <span className="ml-2">{plain.priceNote}</span>
           </p>
-          <PayNowCta {...cta} className="mt-4 min-h-16 w-full text-lg sm:w-auto sm:text-xl" />
+          <PayNowCta {...cta} label={payLabel} className="mt-4 min-h-16 w-full text-lg sm:w-auto sm:text-xl" />
           <WhatsAppAsk {...cta} label="Tanya Cece dulu lewat WhatsApp" className={`mt-3 ${waLink}`} />
         </div>
       </section>
 
       <LandingFooter />
-      <StickyQuizBar {...cta} />
+      <StickyQuizBar {...cta} payLabel={batch ? BATCH_BAR_LABEL : undefined} />
       <CheckoutReturnHelp {...cta} />
     </div>
   );

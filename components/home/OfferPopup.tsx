@@ -119,9 +119,9 @@ function Countdown({ endsAt }: { endsAt: string }) {
     [pad(seconds), 'detik'],
   ];
   return (
-    <span className="figures" aria-hidden="true">
+    <span className="figures inline-flex flex-wrap justify-center gap-x-2" aria-hidden="true">
       {parts.map(([n, unit]) => (
-        <span key={unit} className="ml-2 first:ml-0">
+        <span key={unit} className="whitespace-nowrap">
           <span className="font-extrabold text-paper">{n}</span> <span className="text-[#C9D4E3]">{unit}</span>
         </span>
       ))}
@@ -193,10 +193,10 @@ function OfferSheet({ offer, dialogRef, isOpen, onClosed, onDismiss, wording, mo
           <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border-2 border-paper/30 bg-[#0B1C36] px-4 py-2 text-lg">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-mie px-3 py-0.5 font-extrabold text-ink">
               <Hourglass className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
-              Penawaran terbatas
+              {offer.tag}
             </span>
             {isOpen && <Countdown endsAt={offer.endsAt} />}
-            <span className="sr-only">Berakhir {offer.whenText}</span>
+            <span className="sr-only">{offer.deadlineText}</span>
           </span>
         </p>
 
@@ -209,7 +209,7 @@ function OfferSheet({ offer, dialogRef, isOpen, onClosed, onDismiss, wording, mo
           {heading[2]}
         </h2>
         <p className="relative mx-auto mt-4 max-w-[34ch] text-center text-xl leading-relaxed text-[#DCE4EE]">
-          {offer.whenText}. Murid yang daftar sebelum itu langsung bisa tanya Cece.
+          {offer.line}
         </p>
         <p className="relative mt-4 text-center text-lg font-bold text-[#DCE4EE]">Ribuan ibu-ibu sudah belajar dengan Cece</p>
 
