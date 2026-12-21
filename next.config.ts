@@ -60,11 +60,13 @@ const nextConfig: NextConfig = {
       // that aborts hydration, leaving the whole app inert (no click
       // handlers fire) any time this repo is run locally. Production never
       // needs eval, so the built bundle stays eval-free either way.
-      `script-src 'self' 'unsafe-inline' https://analytics.tiktok.com https://connect.facebook.net${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
+      // *.clarity.ms (script, img, connect) and c.bing.com (img): Microsoft Clarity
+      // loads its recorder, sends sessions and syncs its cookie through these.
+      `script-src 'self' 'unsafe-inline' https://analytics.tiktok.com https://connect.facebook.net https://*.clarity.ms${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://picsum.photos https://i.postimg.cc https://signora.co.id https://*.public.blob.vercel-storage.com https://www.facebook.com https://analytics.tiktok.com https://i.ytimg.com https://image.mux.com",
+      "img-src 'self' data: blob: https://picsum.photos https://i.postimg.cc https://signora.co.id https://*.public.blob.vercel-storage.com https://www.facebook.com https://analytics.tiktok.com https://i.ytimg.com https://image.mux.com https://*.clarity.ms https://c.bing.com",
       "font-src 'self' data:",
-      "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://analytics.tiktok.com https://www.facebook.com https://connect.facebook.net https://*.mux.com https://*.litix.io",
+      "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://analytics.tiktok.com https://www.facebook.com https://connect.facebook.net https://*.mux.com https://*.litix.io https://*.clarity.ms",
       // Kelas Saya (/belajar): Mux streams the class videos (stream.mux.com and
       // its CDN hosts) and its player reports playback errors to Mux Data (litix.io).
       "media-src 'self' blob: https://*.mux.com",

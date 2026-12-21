@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lynkPurchaseEventId, trackPurchase } from './pixels';
+import { CLARITY_PROJECT_ID, lynkPurchaseEventId, trackPurchase } from './pixels';
 
 describe('lynkPurchaseEventId', () => {
   it('matches the id the Lynk webhook sends to the Conversions API', () => {
@@ -28,5 +28,21 @@ describe('trackPurchase', () => {
   it('does nothing and does not throw without the pixel', () => {
     vi.stubGlobal('window', {});
     expect(() => trackPurchase('abc12345')).not.toThrow();
+  });
+});
+
+describe('Clarity', () => {
+  it('is let through by the security rules: script, data and images', async () => {
+    const { default: config } = await import('../next.config');
+    const rules = (await config.headers!()).flatMap((h) => h.headers);
+    const csp = rules.find((h) => h.key === 'Content-Security-Policy')!.value;
+    for (const name of ['script-src', 'connect-src', 'img-src']) {
+      const rule = csp.split('; ').find((r) => r.startsWith(name));
+      expect(rule).toContain('https://*.clarity.ms');
+    }
+  });
+
+  it('has a project id without a Vercel setting', () => {
+    expect(CLARITY_PROJECT_ID).toBe('zvyfdbp36j');
   });
 });

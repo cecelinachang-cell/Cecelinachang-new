@@ -704,6 +704,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                       {suggestEmailFix(email.trim()) && (
                         <button
                           type="button"
+                          data-clarity-mask="True"
                           onClick={() => {
                             setEmail(suggestEmailFix(email.trim()) ?? email);
                             setErrors((e) => ({ ...e, email: undefined }));
