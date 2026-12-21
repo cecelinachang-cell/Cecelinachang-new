@@ -2,6 +2,8 @@
 // pixel scripts haven't loaded (env IDs absent, ad-blocker, SSR) so call
 // sites never need to guard — see components/Pixels.tsx for the loader.
 
+import { newEventId, sendServerCopy } from './serverCopy';
+
 export type PixelEvent =
   | 'PageView'
   | 'ViewContent'
@@ -42,6 +44,8 @@ declare global {
       identify?: (data: Record<string, string>) => void;
     };
     fbq?: (...args: unknown[]) => void;
+    /** Event id of this page load's first PageView, see components/Pixels.tsx. */
+    __pageViewId?: string;
   }
 }
 
@@ -84,17 +88,47 @@ export function trackPixelEvent(event: PixelEvent, params: PixelParams = {}): vo
       });
     }
 
+    // One id on the browser and the server copy, so Meta counts them once.
+    const eventID = newEventId();
     if (window.fbq) {
-      window.fbq('track', event, {
-        content_ids: params.contentId ? [params.contentId] : undefined,
-        content_name: params.contentName,
-        content_type: params.contentType,
-        value: params.value,
-        currency,
-      });
+      window.fbq(
+        'track',
+        event,
+        {
+          content_ids: params.contentId ? [params.contentId] : undefined,
+          content_name: params.contentName,
+          content_type: params.contentType,
+          value: params.value,
+          currency,
+        },
+        { eventID },
+      );
     }
+    if (pixelsEnabled && META_PIXEL_ID) sendServerCopy(event, eventID, params);
   } catch {
     // Analytics must never break the page.
+  }
+}
+
+/**
+ * PageView. On the first load the pixel's own snippet sends the browser copy
+ * and only the server copy is sent here; after that, a page change inside the
+ * site sends both.
+ */
+export function trackPageView(firstLoad: boolean): void {
+  try {
+    let eventID: string;
+    if (firstLoad) {
+      // Whichever runs first, this or the snippet, makes the shared id.
+      eventID = window.__pageViewId ||= newEventId();
+    } else {
+      eventID = newEventId();
+      window.ttq?.page();
+      window.fbq?.('track', 'PageView', {}, { eventID });
+    }
+    if (pixelsEnabled && META_PIXEL_ID) sendServerCopy('PageView', eventID);
+  } catch {
+    // Analytics must never break navigation.
   }
 }
 
