@@ -3,7 +3,7 @@
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { TIKTOK_PIXEL_ID, META_PIXEL_ID, CLARITY_PROJECT_ID, pixelsEnabled, clarityEnabled } from '@/lib/pixels';
+import { TIKTOK_PIXEL_ID, META_PIXEL_ID, CLARITY_PROJECT_ID, pixelsEnabled, clarityEnabled, trackPageView } from '@/lib/pixels';
 
 /**
  * Loads the TikTok + Meta pixel scripts when their env IDs are set, and
@@ -17,21 +17,12 @@ export function Pixels() {
 
   useEffect(() => {
     if (!(pixelsEnabled || clarityEnabled) || pathname?.startsWith('/admin')) return;
-    // Skip the initial mount — the pixel scripts' own init call already
-    // fires the first PageView once they finish loading.
-    if (lastPathRef.current === null) {
-      lastPathRef.current = pathname;
-      return;
-    }
     if (lastPathRef.current === pathname) return;
+    // On the initial mount the pixel scripts' own init call already fires the
+    // first PageView in the browser; only its server copy is sent here.
+    const firstLoad = lastPathRef.current === null;
     lastPathRef.current = pathname;
-
-    try {
-      window.ttq?.page();
-      window.fbq?.('track', 'PageView');
-    } catch {
-      // Analytics must never break navigation.
-    }
+    trackPageView(firstLoad);
   }, [pathname]);
 
   // Admin pages are the owner, not a visitor: they were showing up as
@@ -69,7 +60,8 @@ export function Pixels() {
           {`
             !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
             fbq('init', '${META_PIXEL_ID}');
-            fbq('track', 'PageView');
+            window.__pageViewId=window.__pageViewId||(window.crypto&&crypto.randomUUID?crypto.randomUUID():'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,12));
+            fbq('track', 'PageView', {}, {eventID: window.__pageViewId});
           `}
         </Script>
       )}

@@ -8,6 +8,7 @@
 // trackConversion('lead_form_submit').
 
 import { META_PIXEL_ID, pixelsEnabled } from './pixels';
+import { rememberIdentity } from './serverCopy';
 
 export interface PixelContact {
   email?: string | null;
@@ -79,6 +80,8 @@ export async function identifyForPixels(contact: PixelContact): Promise<void> {
       phone ? sha256Hex(phone) : Promise.resolve(null),
     ]);
     if (!emailHash && !phoneHash) return;
+    // The server copies of the events that follow carry the same hashes.
+    rememberIdentity(emailHash, phoneHash);
 
     if (window.fbq && META_PIXEL_ID) {
       // Re-init with user data: Meta's documented way to add advanced matching

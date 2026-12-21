@@ -47,6 +47,12 @@ export default function KebijakanPrivasiPage() {
             Gunanya supaya mereka bisa mencocokkan pendaftaranmu dengan iklan yang kamu lihat, jadi iklan
             kami lebih tepat sasaran. Email dan nomor aslinya nggak pernah kami kirim ke mereka.
           </p>
+          <p className="mt-3">
+            Kunjungan halaman dan tombol yang ditekan (misalnya tombol bayar) juga dikirim dari server kami
+            ke Meta, bersama alamat IP, jenis browser, dan kode klik iklan. Pengiriman ini tetap berjalan
+            walaupun Meta Pixel di browser kamu diblokir. Kalau kamu keberatan, kabari kami lewat WhatsApp
+            atau email.
+          </p>
         </section>
 
         <section>

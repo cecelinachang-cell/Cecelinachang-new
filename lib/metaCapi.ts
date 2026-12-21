@@ -127,12 +127,13 @@ export function purchaseEvent(o: PaidOrder) {
   };
 }
 
-/** Sends one Purchase. True when Meta accepted it. Never throws. */
-export async function sendPurchase(o: PaidOrder): Promise<boolean> {
+/** Sends one event. True when Meta accepted it. Never throws. */
+export async function sendToMeta(event: { event_name: string }): Promise<boolean> {
   const token = process.env.META_CAPI_TOKEN;
   if (!token || !META_PIXEL_ID) return false;
+  const name = event.event_name;
   try {
-    const body: Record<string, unknown> = { data: [purchaseEvent(o)] };
+    const body: Record<string, unknown> = { data: [event] };
     if (process.env.META_CAPI_TEST_CODE) body.test_event_code = process.env.META_CAPI_TEST_CODE;
     const res = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${META_PIXEL_ID}/events`, {
       method: 'POST',
@@ -143,12 +144,17 @@ export async function sendPurchase(o: PaidOrder): Promise<boolean> {
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
-      console.error(`Meta CAPI: Purchase refused (${res.status}): ${text.slice(0, 300)}`);
+      console.error(`Meta CAPI: ${name} refused (${res.status}): ${text.slice(0, 300)}`);
       return false;
     }
     return true;
   } catch (err) {
-    console.error('Meta CAPI: Purchase not sent:', err instanceof Error ? err.message : err);
+    console.error(`Meta CAPI: ${name} not sent:`, err instanceof Error ? err.message : err);
     return false;
   }
+}
+
+/** Sends one Purchase. True when Meta accepted it. Never throws. */
+export function sendPurchase(o: PaidOrder): Promise<boolean> {
+  return sendToMeta(purchaseEvent(o));
 }
