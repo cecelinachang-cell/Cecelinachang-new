@@ -197,6 +197,12 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
   const voucher = quote?.voucher ?? null;
   /** The goods after the voucher, before the payment fee. */
   const goods = quote?.total ?? classPrice;
+  /**
+   * The class's price with the voucher, for the top of the form: a buyer who
+   * tapped "Harga murid" must see that price at once. With extras ticked the
+   * voucher covers the whole basket, so then only the total below shows it.
+   */
+  const voucherPrice = classPrice && quote && quote.voucher && quote.discount > 0 && chosenAddons.length === 0 ? quote.total : null;
 
   const goTo = useCallback((next: Phase) => {
     setPhase(next);
@@ -627,8 +633,14 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
             <>
               <p className="text-xl leading-snug">
                 <strong className="font-display text-[1.75rem] font-extrabold tracking-[-0.02em]">
-                  {classPrice ? formatRupiah(classPrice) : price}
+                  {voucherPrice !== null ? formatRupiah(voucherPrice) : classPrice ? formatRupiah(classPrice) : price}
                 </strong>
+                {voucherPrice !== null && classPrice && (
+                  <span className="ml-2 text-steel">
+                    <span className="sr-only">Harga biasa </span>
+                    <s className="whitespace-nowrap">{formatRupiah(classPrice)}</s>
+                  </span>
+                )}
                 {priceNote && <span className="ml-2 inline-block max-w-full">{priceNote}</span>}
               </p>
               {guaranteeLine && (
