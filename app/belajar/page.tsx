@@ -66,7 +66,7 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
   const [access, courses] = await Promise.all([getOwnedSlugs(email, { fresh: params.cek === '1' }), getAllCourses()]);
   const owned = access.state === 'ok' ? ownedClasses(courses, access.slugs) : [];
   if (wanted && owned.some((c) => c.slug === wanted)) redirect(`/belajar/${wanted}`);
-  const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug).slice(0, 3) : [];
+  const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug, wanted).slice(0, 3) : [];
   // One next class gets a card of its own; the member price is only for someone who owns a class.
   const next = owned.length > 0 ? others[0] : undefined;
   // They came for a class this email does not have (yet): say so, with the way to it.

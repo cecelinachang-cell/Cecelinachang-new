@@ -128,3 +128,48 @@ export function buildAnnounceEmail(opts: {
   const text = `Halo Kak, ini Cece.\n\n${kelasLine} sekarang bisa ditonton langsung di website Cece, tanpa Google Drive:\n${listText}\n\nTonton di sini:\n${watchLink}${giftText}\n\nLink di email ini berlaku 7 hari. Setelah itu, buka cecelinachang.com/belajar lalu tulis email ini: ${email}\n\nTidak mau dapat email dari Cece lagi? ${stopLink}`;
   return { subject, html, text };
 }
+
+/**
+ * Once in January 2027 to buyers without the Lapis Legit class: the class for
+ * Imlek at the member price. Both prices come from Lynk at send time. The
+ * green button signs in and opens the order page with that price applied.
+ */
+export function buildImlekEmail(opts: {
+  offerLink: string;
+  stopLink: string;
+  classTitle: string;
+  /** "62 menit", from the catalogue. */
+  duration: string | null;
+  normalPrice: string;
+  memberPrice: string;
+  email: string;
+}): { subject: string; html: string; text: string } {
+  const { offerLink, stopLink, classTitle, duration, email } = opts;
+  // formatRupiah's no-break space is for the page; a plain one is safer in a subject and plain text.
+  const normal = opts.normalPrice.replace(/\u00A0/g, ' ');
+  const member = opts.memberPrice.replace(/\u00A0/g, ' ');
+  const subject = `${classTitle} untuk Imlek, harga murid ${member}`;
+  const opening = 'Imlek jatuh tanggal 6 Februari 2027. Mau bikin lapis legit sendiri tahun ini?';
+  const teach = 'Cece ajarkan cara memanggangnya selapis demi selapis di';
+  const video = `Videonya ${duration ? `${duration}, ` : ''}ditonton di website Cece, dan bisa diulang kapan saja.`;
+  const note = 'Harga khusus untuk yang sudah punya kelas Cece. Potongannya terpasang sendiri waktu daftar.';
+  const html = `<!doctype html>
+<html lang="id"><body style="margin:0;padding:0;background:#EEF2F6;">
+<div style="max-width:520px;margin:0 auto;padding:28px 20px;font-family:Arial,Helvetica,sans-serif;color:#13294B;">
+  <p style="font-size:22px;line-height:1.4;font-weight:bold;margin:0 0 12px;">Halo Kak, ini Cece.</p>
+  <p style="font-size:18px;line-height:1.5;margin:0 0 12px;">${opening}</p>
+  <p style="font-size:18px;line-height:1.5;margin:0 0 20px;">${teach} <strong>${escapeHtml(classTitle)}</strong>. ${escapeHtml(video)}</p>
+  <div style="margin:0 0 20px;padding:20px;border:2px solid #13294B;border-radius:12px;background:#ffffff;">
+    <p style="font-size:22px;line-height:1.4;font-weight:bold;margin:0 0 4px;">Harga murid ${escapeHtml(member)}</p>
+    <p style="font-size:18px;line-height:1.5;margin:0 0 10px;color:#3A4E68;">Harga biasa <s>${escapeHtml(normal)}</s></p>
+    <p style="font-size:18px;line-height:1.5;margin:0;">${note}</p>
+  </div>
+  <a href="${offerLink}" style="display:block;background:#1A7F37;color:#ffffff;text-decoration:none;text-align:center;font-size:20px;font-weight:bold;padding:18px 20px;border-radius:12px;">Daftar Kelas Ini</a>
+  <p style="font-size:16px;line-height:1.5;margin:14px 0 0;color:#3A4E68;">Ketuk sekali, halaman daftarnya langsung terbuka. HP ini tetap masuk selama 6 bulan.</p>
+  <p style="font-size:16px;line-height:1.5;margin:28px 0 0;color:#3A4E68;">Tombol ini berlaku 7 hari. Setelah itu, ketuk lagi tombolnya, lalu tulis email ini untuk masuk: ${escapeHtml(email)}</p>
+  <p style="font-size:16px;line-height:1.5;margin:12px 0 0;color:#3A4E68;">Bingung? Balas email ini, atau chat Cece lewat WhatsApp.</p>
+  <p style="font-size:14px;line-height:1.5;margin:24px 0 0;color:#3A4E68;">Tidak mau dapat email dari Cece lagi? <a href="${stopLink}" style="color:#3A4E68;">Berhenti</a></p>
+</div></body></html>`;
+  const text = `Halo Kak, ini Cece.\n\n${opening}\n\n${teach} ${classTitle}. ${video}\n\nHarga murid: ${member}\nHarga biasa: ${normal}\n${note}\n\nDaftar kelas ini di sini:\n${offerLink}\n\nLink ini berlaku 7 hari. Setelah itu, buka lagi link ini, lalu tulis email ini untuk masuk: ${email}\n\nBingung? Balas email ini, atau chat Cece lewat WhatsApp.\n\nTidak mau dapat email dari Cece lagi? ${stopLink}`;
+  return { subject, html, text };
+}

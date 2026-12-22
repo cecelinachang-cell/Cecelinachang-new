@@ -88,6 +88,28 @@ function check(slug: string, voucher: string, fresh = false): Promise<Check> {
   return run;
 }
 
+/** Our order page, with the voucher applied by itself when there is one. */
+function orderHref(slug: string, voucher: string | null, tags: Record<string, string>): string {
+  return `${ownCheckoutPath(slug)}?${new URLSearchParams({ ...(voucher ? { voucher } : {}), ...tags })}`;
+}
+
+/**
+ * Where an email's member-price button lands: the same order page as the
+ * "Harga murid" card. Made at the tap, so the voucher is never in the email.
+ * The order page checks the voucher with Lynk itself, so nobody waits here.
+ */
+export async function memberOrderPath(slug: string, tags: Record<string, string>): Promise<string> {
+  return orderHref(slug, await memberVoucher(), tags);
+}
+
+/** One class's member price, asked now and waited for (an email must not go out with a guess), or why there is none. */
+export async function memberPriceNow(slug: string): Promise<{ ok: true; normal: number; price: number } | { ok: false; code: string }> {
+  const voucher = await memberVoucher();
+  if (!voucher) return { ok: false, code: 'NO_VOUCHER' };
+  const c = await check(slug, voucher, true);
+  return c.state === 'accepted' ? { ok: true, normal: c.normal, price: c.price } : { ok: false, code: c.code };
+}
+
 /** The member price of each class that has one. Any trouble means "not in the answer", never an error. */
 export async function memberPrices(slugs: string[], from: string): Promise<Record<string, MemberPrice>> {
   const voucher = slugs.length ? await memberVoucher() : null;
@@ -101,8 +123,8 @@ export async function memberPrices(slugs: string[], from: string): Promise<Recor
     slugs.map(async (slug) => {
       const result = await Promise.race([check(slug, voucher), tooLong]);
       if (result?.state !== 'accepted') return;
-      const query = new URLSearchParams({ voucher, utm_source: 'kelas-saya', utm_medium: 'members', utm_content: from });
-      found[slug] = { normal: result.normal, price: result.price, href: `${ownCheckoutPath(slug)}?${query}` };
+      const tags = { utm_source: 'kelas-saya', utm_medium: 'members', utm_content: from };
+      found[slug] = { normal: result.normal, price: result.price, href: orderHref(slug, voucher, tags) };
     }),
   );
   clearTimeout(timer);

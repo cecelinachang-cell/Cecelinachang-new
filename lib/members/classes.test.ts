@@ -27,6 +27,15 @@ describe('otherClasses', () => {
     ]);
     expect(otherClasses(courses, ['lapis-legit'], 'lapis-legit')[0].slug).toBe('ogura-softcake');
   });
+  it('puts the class they came for before everything, unless they own it', () => {
+    expect(otherClasses(courses, ['bakso-sapi-premium'], 'bakso-sapi-premium', 'lapis-legit').map((c) => c.slug)).toEqual([
+      'lapis-legit',
+      'go-hiong-roll',
+      'fu-kian',
+      'ogura-softcake',
+    ]);
+    expect(otherClasses(courses, ['lapis-legit'], 'lapis-legit', 'lapis-legit')[0].slug).toBe('ogura-softcake');
+  });
 });
 
 describe('ownedClasses', () => {
