@@ -169,3 +169,14 @@ describe('buyer list', () => {
     expect(capi.sent.map((x) => x.orderId)).toEqual(['p2']);
   });
 });
+
+describe('grantClass', () => {
+  it('gives a class once per email and reports whether it is new', async () => {
+    const { grantClass, ownedFromBuyerList } = await import('@/lib/members/buyers');
+    const first = await grantClass(' Lama@Gmail.com ', 'meat-pie', 'drive');
+    expect(first).toEqual({ email: 'lama@gmail.com', courseSlug: 'meat-pie', isNew: true });
+    const again = await grantClass('lama@gmail.com', 'meat-pie', 'hadiah');
+    expect(again.isNew).toBe(false);
+    expect(await ownedFromBuyerList('lama@gmail.com')).toEqual(['meat-pie']);
+  });
+});

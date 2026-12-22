@@ -12,7 +12,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 const MESSAGES = {
   invalid: 'Tulis alamat email lengkap, contoh: namakamu@gmail.com',
   notFound:
-    'Email ini belum punya kelas di website. Coba email lain yang kamu tulis waktu membeli. Kelasmu dulu dikirim lewat Google Drive? Kelas itu tetap ada di aplikasi Google Drive, di bagian "Dibagikan kepada saya".',
+    'Email ini belum punya kelas di website. Coba email lain yang kamu tulis waktu membeli. Kelasmu dulu dikirim lewat Google Drive? Coba Gmail yang kamu pakai waktu itu. Masih tidak bisa? Tanya Cece lewat WhatsApp, nanti dibukakan di sini.',
   down: 'Maaf, Kelas Saya sedang tidak bisa dibuka. Coba lagi beberapa menit lagi, atau tanya Cece lewat WhatsApp.',
   tooMany: 'Sudah beberapa kali dicoba. Tunggu 10 menit, lalu coba lagi.',
 } as const;

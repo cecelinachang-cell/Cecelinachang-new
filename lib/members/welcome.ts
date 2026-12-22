@@ -1,6 +1,6 @@
 import { getCourseBySlug } from '@/lib/courses';
 import { claimReadyEmail, grantPaidOrder, isBuyerListConfigured, releaseReadyEmail, type Grant } from '@/lib/members/buyers';
-import { buildReadyEmail } from '@/lib/members/email';
+import { buildReadyEmail, type ReadyKind } from '@/lib/members/email';
 import { READY_LINK_MS, sealToken } from '@/lib/members/token';
 import type { NextRequest } from 'next/server';
 import { SITE_URL } from '@/lib/links';
@@ -11,7 +11,7 @@ import { FROM_ADDRESS, REPLY_TO_ADDRESS, isResendConfigured, resend } from '@/li
  * Sends the "kelas siap" email for a new grant, once per (email, class).
  * Never throws: a failed send is logged and tried again at the next check.
  */
-export async function sendReadyEmail(grant: Grant, origin: string): Promise<'sent' | 'skipped' | 'failed'> {
+export async function sendReadyEmail(grant: Grant, origin: string, kind: ReadyKind = 'beli'): Promise<'sent' | 'skipped' | 'failed'> {
   const secret = process.env.MEMBER_SESSION_SECRET;
   if (!secret || !isResendConfigured()) return 'skipped';
   try {
@@ -19,7 +19,7 @@ export async function sendReadyEmail(grant: Grant, origin: string): Promise<'sen
     const course = await getCourseBySlug(grant.courseSlug).catch(() => null);
     const title = course?.title ? `Kelas ${course.title.replace(/^kelas\s+/i, '')}` : 'Kelas kamu';
     const token = await sealToken(grant.email, 'link', secret, Date.now(), READY_LINK_MS);
-    const { subject, html, text } = buildReadyEmail(`${origin}/api/belajar/link?t=${token}`, title, grant.email);
+    const { subject, html, text } = buildReadyEmail(`${origin}/api/belajar/link?t=${token}`, title, grant.email, kind);
     const { error } = await resend.emails.send({ from: FROM_ADDRESS, replyTo: REPLY_TO_ADDRESS, to: [grant.email], subject, html, text });
     if (error) {
       await releaseReadyEmail(grant.email, grant.courseSlug);

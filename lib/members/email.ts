@@ -29,20 +29,50 @@ function escapeHtml(text: string): string {
  * so the button signs them straight in (valid 7 days) and the text says what
  * to do after that.
  */
-export function buildReadyEmail(link: string, classTitle: string, email: string): { subject: string; html: string; text: string } {
-  const title = escapeHtml(classTitle);
+export type ReadyKind = 'beli' | 'hadiah' | 'pindah';
+
+/** First line, class line and subject for a purchase, a gift, or an old Drive buyer moved to the website. */
+function readyWords(kind: ReadyKind, classTitle: string): { subject: string; opening: string; body: string } {
+  if (kind === 'hadiah') {
+    return {
+      subject: `Hadiah dari Cece: ${classTitle}`,
+      opening: 'Ini hadiah dari Cece. Terima kasih, ya.',
+      body: `${classTitle} sudah bisa ditonton di website Cece, gratis.`,
+    };
+  }
+  if (kind === 'pindah') {
+    return {
+      subject: `${classTitle} sekarang bisa ditonton di website`,
+      opening: 'Kelasmu sekarang ada di website Cece.',
+      body: `${classTitle} yang dulu kamu beli sekarang bisa ditonton di website Cece, tanpa Google Drive.`,
+    };
+  }
+  return {
+    subject: `${classTitle} sudah siap ditonton`,
+    opening: 'Terima kasih, pembayaranmu sudah diterima.',
+    body: `${classTitle} sudah bisa ditonton di website Cece.`,
+  };
+}
+
+export function buildReadyEmail(
+  link: string,
+  classTitle: string,
+  email: string,
+  kind: ReadyKind = 'beli',
+): { subject: string; html: string; text: string } {
+  const words = readyWords(kind, classTitle);
   const to = escapeHtml(email);
-  const subject = `${classTitle} sudah siap ditonton`;
+  const subject = words.subject;
   const html = `<!doctype html>
 <html lang="id"><body style="margin:0;padding:0;background:#EEF2F6;">
 <div style="max-width:520px;margin:0 auto;padding:28px 20px;font-family:Arial,Helvetica,sans-serif;color:#13294B;">
-  <p style="font-size:22px;line-height:1.4;font-weight:bold;margin:0 0 12px;">Terima kasih, pembayaranmu sudah diterima.</p>
-  <p style="font-size:18px;line-height:1.5;margin:0 0 24px;">${title} sudah bisa ditonton di website Cece. Ketuk tombol merah di bawah, kelasnya langsung terbuka. HP ini akan tetap masuk selama 6 bulan.</p>
+  <p style="font-size:22px;line-height:1.4;font-weight:bold;margin:0 0 12px;">${escapeHtml(words.opening)}</p>
+  <p style="font-size:18px;line-height:1.5;margin:0 0 24px;">${escapeHtml(words.body)} Ketuk tombol hijau di bawah, kelasnya langsung terbuka. HP ini akan tetap masuk selama 6 bulan.</p>
   <a href="${link}" style="display:block;background:#1A7F37;color:#ffffff;text-decoration:none;text-align:center;font-size:20px;font-weight:bold;padding:18px 20px;border-radius:12px;">Tonton Kelas Sekarang</a>
   <p style="font-size:16px;line-height:1.5;margin:24px 0 0;color:#3A4E68;">Tombol ini berlaku 7 hari. Setelah itu, buka cecelinachang.com/belajar lalu tulis email ini: ${to}</p>
   <p style="font-size:16px;line-height:1.5;margin:12px 0 0;color:#3A4E68;">Bingung? Balas email ini, atau chat Cece lewat WhatsApp.</p>
   <p style="font-size:14px;line-height:1.5;margin:24px 0 0;color:#3A4E68;word-break:break-all;">Tombol tidak bisa diketuk? Salin link ini ke browser:<br>${link}</p>
 </div></body></html>`;
-  const text = `Terima kasih, pembayaranmu sudah diterima.\n\n${classTitle} sudah bisa ditonton di website Cece. Buka link ini, kelasnya langsung terbuka:\n${link}\n\nLink ini berlaku 7 hari. Setelah itu, buka cecelinachang.com/belajar lalu tulis email ini: ${email}\n\nBingung? Balas email ini, atau chat Cece lewat WhatsApp.`;
+  const text = `${words.opening}\n\n${words.body} Buka link ini, kelasnya langsung terbuka:\n${link}\n\nLink ini berlaku 7 hari. Setelah itu, buka cecelinachang.com/belajar lalu tulis email ini: ${email}\n\nBingung? Balas email ini, atau chat Cece lewat WhatsApp.`;
   return { subject, html, text };
 }

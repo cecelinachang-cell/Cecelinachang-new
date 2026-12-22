@@ -63,6 +63,10 @@ function ensureTables(): Promise<void> {
       ready_email_sent_at timestamptz,
       primary key (email, course_slug)
     )`;
+    // Where a grant without an order on our page came from: 'lynk' (a sale on
+    // a Lynk page, told by Cece's script), 'drive' (an old buyer moved over from
+    // Google Drive) or 'hadiah' (a gift). Added 22 Dec 2026.
+    await sql`alter table class_buyers add column if not exists source text`;
   })().catch((err) => {
     tables = null;
     throw err;
@@ -160,6 +164,24 @@ export async function grantPaidOrder(orderId: string): Promise<Grant | null> {
     returning email`;
   await sendPurchaseOnce(orderId);
   return { email: row.email, courseSlug: row.course_slug, isNew: added.length > 0 };
+}
+
+export type GrantSource = 'lynk' | 'drive' | 'hadiah';
+
+/**
+ * Puts a class on an email's list without an order on our page: a sale on a
+ * Lynk page (Cece's webhook script tells the site), a buyer from before the
+ * website moved over from Google Drive, or a gift. `ref` is Lynk's order ref
+ * when there is one. Safe to call again: an email owns a class once.
+ */
+export async function grantClass(email: string, courseSlug: string, source: GrantSource, ref: string | null = null): Promise<Grant> {
+  await ensureTables();
+  const e = normalizeEmail(email);
+  const added = await getSql()`insert into class_buyers (email, course_slug, order_id, source)
+    values (${e}, ${courseSlug}, ${ref}, ${source})
+    on conflict (email, course_slug) do nothing
+    returning email`;
+  return { email: e, courseSlug, isNew: added.length > 0 };
 }
 
 /** Asks Lynk about one open order: PAID becomes access, EXPIRED or FAILED is closed. */

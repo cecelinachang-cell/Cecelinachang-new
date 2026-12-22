@@ -54,8 +54,8 @@ export default function SyaratKetentuanPage() {
           <p>
             Kelas online dibayar lewat halaman pembayaran Lynk (lynk.id) dengan QRIS, e-wallet, atau
             Virtual Account. Biaya admin dari metode bayar tampil di halaman pembayaran. Setelah
-            pembayaran berhasil, akses folder kelas di Google Drive dikirim otomatis ke alamat Gmail
-            yang kamu isi. Alat masak dipesan lewat WhatsApp (transfer bank) atau Shopee.
+            pembayaran berhasil, kelas terbuka otomatis di Kelas Saya di website ini untuk email yang
+            kamu isi, dan kami kirim email berisi tombol untuk masuk. Alat masak dipesan lewat WhatsApp (transfer bank) atau Shopee.
           </p>
         </section>
 

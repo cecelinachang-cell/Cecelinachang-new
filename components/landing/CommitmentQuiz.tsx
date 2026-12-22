@@ -24,10 +24,6 @@ interface CommitmentQuizProps {
   offlineClass?: OfflineClass;
 }
 
-function isGmail(email: string): boolean {
-  return /@(gmail|googlemail)\.com\s*$/i.test(email);
-}
-
 const inputClass =
   "w-full min-h-12 px-4 py-3 text-base border border-steel-line rounded-xl bg-white focus:ring-2 focus:ring-sambal/40 focus:border-sambal outline-none transition-colors";
 
@@ -422,13 +418,10 @@ export function CommitmentQuiz({
                     </p>
                   ) : (
                     <p id="lp-email-hint" className="mt-1.5 text-sm text-steel">
-                      {/* Cece shares the video through Google Drive "manage access",
-                          which only opens for a Google account with this address. */}
+                      {/* The class plays on the website; the sign-in link goes to this address. */}
                       {isOffline
                         ? "Untuk data pendaftaran kelas offline."
-                        : isGmail(email) || !email.includes("@")
-                          ? "Link video kelas dikirim lewat Google Drive ke email ini. Paling lancar pakai Gmail."
-                          : "Link Google Drive cuma bisa dibuka kalau email ini terdaftar di akun Google. Kalau belum, pakai Gmail saja."}
+                        : "Link masuk kelas dikirim ke email ini. Pastikan tulisannya benar."}
                     </p>
                   )}
                 </div>
