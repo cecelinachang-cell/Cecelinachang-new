@@ -14,16 +14,32 @@ import { isValidIndonesianPhone } from '@/lib/leadValidation';
 
 /**
  * Classes whose pay button opens our own order page instead of the Lynk
- * checkout: a comma-separated list of course slugs, or "*" for all. Unset in
- * production until the test starts, so merging this changes nothing by itself.
- * Build-time variable: redeploy after changing it.
+ * checkout. Since 22 Dec 2026 that is every class: right after paying, the
+ * buyer gets one green button to the video, where Lynk's own page hands out a
+ * Google Drive link new buyers cannot open. If Lynk will not take an order for
+ * a class, the order page sends the buyer to Lynk's checkout by itself.
  */
-const ENABLED_SLUGS = new Set(
-  (process.env.NEXT_PUBLIC_OWN_CHECKOUT_SLUGS || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean),
-);
+const ALWAYS_OWN = [
+  'bakso-sapi-premium',
+  'fu-kian',
+  'go-hiong-roll',
+  'lapis-legit',
+  'meat-pie',
+  'mocha-pandan-sponge',
+  'ogura-softcake',
+  'otak-otak',
+];
+
+/**
+ * The switch: a comma-separated list of slugs, or "*". Set to anything, the
+ * classes above are on too; empty turns our order page off for every class
+ * (the way back if it breaks). Build-time variable: redeploy after changing it.
+ */
+const FROM_ENV = (process.env.NEXT_PUBLIC_OWN_CHECKOUT_SLUGS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const ENABLED_SLUGS = new Set(FROM_ENV.length ? [...FROM_ENV, ...ALWAYS_OWN] : []);
 
 export function usesOwnCheckout(courseSlug: string): boolean {
   return ENABLED_SLUGS.has('*') || ENABLED_SLUGS.has(courseSlug);
