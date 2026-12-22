@@ -41,8 +41,8 @@ describe('readPageArmCookie', () => {
 });
 
 describe('page test setup', () => {
-  it('runs for Bakso only', () => {
-    expect(isPageTestOn('bakso-sapi-premium')).toBe(true);
+  it('is over: no class is in the test', () => {
+    expect(isPageTestOn('bakso-sapi-premium')).toBe(false);
     expect(isPageTestOn('otak-otak')).toBe(false);
   });
 

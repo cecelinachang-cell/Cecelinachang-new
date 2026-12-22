@@ -25,8 +25,8 @@ export type PageArm = 'lama' | 'baru';
 export const PAGE_TEST_COOKIE = 'uji_halaman';
 export const PAGE_TEST_MAX_AGE = 60 * 60 * 24 * 30;
 
-/** Classes in the test. Empty this to end it: every visitor then gets "baru". */
-export const PAGE_TEST_SLUGS: ReadonlySet<string> = new Set(['bakso-sapi-premium']);
+/** Classes in the test. Empty since 22 Dec 2026, when the test ended: every visitor gets "baru". */
+export const PAGE_TEST_SLUGS: ReadonlySet<string> = new Set<string>();
 
 export function isPageTestOn(slug: string): boolean {
   return PAGE_TEST_SLUGS.has(slug);
