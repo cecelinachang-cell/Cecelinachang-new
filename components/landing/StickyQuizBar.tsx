@@ -13,9 +13,10 @@ interface StickyQuizBarProps {
   price: string;
   courseSlug: string;
   courseTitle: string;
+  payLabel?: string;
 }
 
-export function StickyQuizBar({ price, courseSlug, courseTitle }: StickyQuizBarProps) {
+export function StickyQuizBar({ price, courseSlug, courseTitle, payLabel = "Bayar Sekarang" }: StickyQuizBarProps) {
   // Starts hidden: the hero is always on the page and starts in view.
   const [hidden, setHidden] = useState(true);
 
@@ -60,7 +61,7 @@ export function StickyQuizBar({ price, courseSlug, courseTitle }: StickyQuizBarP
           courseSlug={courseSlug}
           courseTitle={courseTitle}
           price={price}
-          label="Bayar Sekarang"
+          label={payLabel}
           variant="bar"
           tabIndex={hidden ? -1 : undefined}
         />

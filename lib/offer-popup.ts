@@ -1,5 +1,6 @@
 import type { Course } from '@/lib/courses';
 import { getLandingCopy, type CourseAssurance } from '@/app/data/landing-pages';
+import { activeBatch, keepDate } from '@/app/data/bakso-batch';
 import { ownCheckoutPath, usesOwnCheckout } from '@/lib/ownCheckout';
 import { parseIdr } from '@/lib/pixels';
 
@@ -15,7 +16,9 @@ import { parseIdr } from '@/lib/pixels';
  * - The countdown runs to a real date only: Cece's next live Q&A for Bakso
  *   buyers, read from the `calendar` assurance on the Bakso page
  *   (app/data/landing-pages.ts). When that date passes, the pop-up switches
- *   itself off until a new date is added there.
+ *   itself off until a new date is added there. During a practice batch
+ *   (app/data/bakso-batch.ts) it runs to the end of sign-up for that batch, and
+ *   the tag says exactly that: the class and the price don't end.
  * - Prices come from the class data; a struck price only where the class
  *   already has one. (Lapis Legit had Rp 799.000 → Rp 699.000 until 18 Dec 2026;
  *   at Rp 799.000 it has none, so the second offer is hidden.)
@@ -33,8 +36,14 @@ export interface OfferPopupData {
   id: string;
   /** ISO time the countdown runs to; the pop-up stays closed after it. */
   endsAt: string;
-  /** "Minggu, 13 Desember, jam 19.00 WIB" */
+  /** When the live is: "Minggu, 13 Desember, jam 19.00 WIB" */
   whenText: string;
+  /** Next to the countdown: what the date limits. */
+  tag: string;
+  /** The countdown's date, for screen readers. */
+  deadlineText: string;
+  /** The line under the headline. */
+  line: string;
   main: { slug: string; title: string; price: string; href: string; points: string[] };
   second?: { slug: string; title: string; price: string; was: string; saving: string; href: string };
 }
@@ -66,9 +75,34 @@ export function nextLiveQa(now: Date = new Date()): CourseAssurance | null {
 /** What the pop-up shows, or null when it is off or has no real deadline. */
 export function buildOfferPopup(courses: Course[], now: Date = new Date()): OfferPopupData | null {
   if (!OFFER_POPUP_ON) return null;
+  const batch = activeBatch(MAIN_SLUG, now);
   const live = nextLiveQa(now);
   const bakso = courses.find((c) => c.slug === MAIN_SLUG);
-  if (!live?.endsAt || !bakso) return null;
+  if (!bakso) return null;
+  let when: Pick<OfferPopupData, 'id' | 'endsAt' | 'whenText' | 'tag' | 'deadlineText' | 'line'>;
+  if (batch) {
+    const whenText = liveQaText(batch.liveAt);
+    when = {
+      id: `batch-${batch.signUpEndsAt.slice(0, 10)}`,
+      endsAt: batch.signUpEndsAt,
+      whenText,
+      tag: `Daftar sampai ${batch.signUpShort}`,
+      deadlineText: `Daftar sampai ${batch.signUpText}`,
+      line: keepDate(`Daftar sampai ${batch.signUpText} untuk ikut live ${batch.liveText}, jam 19.00 WIB.`),
+    };
+  } else if (live?.endsAt) {
+    const whenText = liveQaText(live.endsAt);
+    when = {
+      id: `live-qa-${live.endsAt.slice(0, 10)}`,
+      endsAt: live.endsAt,
+      whenText,
+      tag: 'Penawaran terbatas',
+      deadlineText: `Berakhir ${whenText}`,
+      line: `${whenText}. Murid yang daftar sebelum itu langsung bisa tanya Cece.`,
+    };
+  } else {
+    return null;
+  }
 
   const lapis = courses.find((c) => c.slug === SECOND_SLUG);
   const lapisNow = parseIdr(lapis?.price);
@@ -86,9 +120,7 @@ export function buildOfferPopup(courses: Course[], now: Date = new Date()): Offe
       : undefined;
 
   return {
-    id: `live-qa-${live.endsAt.slice(0, 10)}`,
-    endsAt: live.endsAt,
-    whenText: liveQaText(live.endsAt),
+    ...when,
     main: {
       slug: bakso.slug,
       title: bakso.title,

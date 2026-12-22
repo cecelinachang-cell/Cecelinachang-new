@@ -5,6 +5,7 @@ import { OwnCheckout } from '@/components/checkout/OwnCheckout';
 import { getCourseBySlug } from '@/lib/courses';
 import { lynkBlockId, lynkCheckoutUrl } from '@/lib/lynk';
 import { watchOnSiteHref } from '@/lib/members/ready';
+import { activeBatch, withBatch } from '@/app/data/bakso-batch';
 import { buildOfferPopup } from '@/lib/offer-popup';
 
 export const revalidate = 60;
@@ -39,7 +40,7 @@ export default async function OrderPage({ params }: { params: Promise<{ slug: st
       courseSlug={course.slug}
       courseTitle={course.title}
       price={course.price}
-      priceNote={hasPlainPage(copy) ? copy.plain.priceNote : undefined}
+      priceNote={hasPlainPage(copy) ? withBatch(copy, activeBatch(slug)).plain.priceNote : undefined}
       guaranteeLine={guarantee?.short}
       backHref={copy ? `/lp/${course.slug}` : `/kursus/${course.slug}`}
       lynkUrl={lynkCheckoutUrl(course.slug, 'landing_page')}

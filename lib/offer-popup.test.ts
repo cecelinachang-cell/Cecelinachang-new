@@ -13,13 +13,14 @@ const courses = [
 describe('offer pop-up', () => {
   const before = new Date('2026-12-12T12:00:00+07:00');
   const afterFirst = new Date('2026-12-13T19:00:01+07:00');
-  const afterAll = new Date('2026-12-26T19:00:01+07:00');
+  const afterAll = new Date('2027-01-18T00:00:01+07:00');
 
   it('counts down to the live Q&A on the Bakso page', () => {
     expect(nextLiveQa(before)?.endsAt).toBe('2026-12-13T19:00:00+07:00');
     const offer = buildOfferPopup(courses, before);
     expect(offer?.endsAt).toBe('2026-12-13T19:00:00+07:00');
     expect(offer?.whenText).toBe('Minggu, 13 Desember, jam 19.00 WIB');
+    expect(offer?.tag).toBe('Penawaran terbatas');
     expect(offer?.main.price).toBe('Rp 599.000');
   });
 

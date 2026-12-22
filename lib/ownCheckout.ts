@@ -41,17 +41,17 @@ export function ownCheckoutPath(courseSlug: string): string {
  * unless the class plays on the website: then the page's Drive step is wrong
  * and ours replaces it.
  */
-export function ownCheckoutSteps(pageSteps: string[], playsOnSite = false): string[] {
+export function ownCheckoutSteps(pageSteps: string[], playsOnSite = false, payLabel = 'Bayar Sekarang'): string[] {
   if (playsOnSite) {
     return [
-      'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat email kamu.',
+      `Ketuk "${payLabel}". Isi nama, nomor WhatsApp, dan alamat email kamu.`,
       'Pilih cara bayar: transfer bank, QRIS, atau e-wallet. Total bayarnya terlihat sebelum kamu lanjut.',
       'Setelah bayar, kelasnya langsung bisa ditonton di website Cece. Tombol untuk membukanya lagi juga dikirim ke email kamu.',
     ];
   }
   const afterPaying = pageSteps[pageSteps.length - 1];
   return [
-    'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).',
+    `Ketuk "${payLabel}". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).`,
     'Pilih cara bayar: transfer bank, QRIS, atau e-wallet. Total bayarnya terlihat sebelum kamu lanjut.',
     ...(afterPaying ? [afterPaying] : []),
   ];

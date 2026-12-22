@@ -7,10 +7,12 @@ import {
   activeAssurances,
   activeBonus,
   getLandingCopy,
+  hasPlainPage,
   isShortLanding,
   type LandingCopy,
   type ShortLandingCopy,
 } from '@/app/data/landing-pages';
+import { activeBatch, BATCH_BAR_LABEL, BATCH_TITLE, batchPayLabel, withBatch } from '@/app/data/bakso-batch';
 import { POLICIES } from '@/lib/policies';
 import { ownCheckoutSteps, usesOwnCheckout } from '@/lib/ownCheckout';
 import { parseIdr } from '@/lib/pixels';
@@ -22,6 +24,7 @@ import { ScrollDepthPing } from '@/components/landing/ScrollDepthPing';
 import { PayNowCta } from '@/components/landing/PayNowCta';
 import { WhatsAppAsk } from '@/components/landing/WhatsAppAsk';
 import { BonusBox, GuaranteeBox, OfferShortLines } from '@/components/landing/OfferExtras';
+import { BatchSteps } from '@/components/landing/BatchSteps';
 import { SelfHostedPreview } from '@/components/landing/SelfHostedPreview';
 import { StudentMessages } from '@/components/kelas/StudentMessages';
 import { STUDENT_TESTIMONIALS } from '@/app/data/student-testimonials';
@@ -76,7 +79,11 @@ function firstSentence(html: string): string {
 }
 
 export async function ClassPage({ course, others }: { course: Course; others: Course[] }) {
-  const copy = getLandingCopy(course.slug);
+  const baseCopy = getLandingCopy(course.slug);
+  // A dated practice batch (Bakso only) changes the copy while its sign-up is open.
+  const batch = activeBatch(course.slug);
+  const copy = hasPlainPage(baseCopy) ? withBatch(baseCopy, batch) : baseCopy;
+  const payLabel = batch ? batchPayLabel(batch) : 'Bayar Sekarang';
   const full: LandingCopy | null = copy && !isShortLanding(copy) ? copy : null;
   const short: ShortLandingCopy | null = copy && isShortLanding(copy) ? copy : null;
 
@@ -88,7 +95,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
   const pageSteps = full?.plain?.steps ?? short?.heroSteps ?? DEFAULT_STEPS;
   // On our own order page a class that plays on the website takes any email, so the Gmail and Drive steps go.
   const playsOnSite = usesOwnCheckout(course.slug) && Boolean(watchOnSiteHref(course.slug));
-  const steps = usesOwnCheckout(course.slug) ? ownCheckoutSteps(pageSteps, playsOnSite) : pageSteps;
+  const steps = usesOwnCheckout(course.slug) ? ownCheckoutSteps(pageSteps, playsOnSite, payLabel) : pageSteps;
   const stepsHelp = playsOnSite ? 'Bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.' : copy?.heroStepsHelp;
   const bonus = activeBonus(full?.bonus);
   const assurances = activeAssurances(full?.assurances);
@@ -115,7 +122,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
       <ViewContentPing contentId={course.slug} contentName={course.title} contentType="course" value={parseIdr(course.price)} />
       <ScrollDepthPing contentId={course.slug} />
       {/* Phone: the price and pay button follow the reader once the first one scrolls away. */}
-      <StickyQuizBar price={course.price} courseSlug={course.slug} courseTitle={course.title} />
+      <StickyQuizBar price={course.price} courseSlug={course.slug} courseTitle={course.title} payLabel={batch ? BATCH_BAR_LABEL : undefined} />
 
       {/* First screen: the dish, the name, the price, the one green button. */}
       <section id="lp-hero" className="px-4 pb-10 pt-3 sm:px-6 sm:pt-8">
@@ -133,8 +140,9 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
             </div>
             <div className="p-4 sm:p-6">
               <h1 className="text-[1.875rem] font-extrabold leading-[1.15] tracking-[-0.015em] text-balance sm:text-[2.375rem]">
-                {course.title}
+                {batch ? BATCH_TITLE : course.title}
               </h1>
+              {batch && <p className="mt-1 text-2xl font-extrabold">{batch.name}</p>}
               {showStudents(course.students) && (
                 <p className="mt-2 flex items-center gap-2 text-lg font-bold text-green">
                   <Check className="h-6 w-6 shrink-0" strokeWidth={3} aria-hidden="true" />
@@ -145,14 +153,14 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
               {course.duration && (
                 <p className="mt-2 flex items-center gap-2 text-lg">
                   <PlayCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
-                  Kelas video {course.duration}, ditonton di HP
+                  {batch ? `${course.title}, video ditonton di HP` : `Kelas video ${course.duration}, ditonton di HP`}
                 </p>
               )}
 
               <p className="mt-4">
                 <span className="price-plate text-[1.75rem]">{course.price}</span>
               </p>
-              <PayNowCta {...cta} label="Bayar Sekarang" className="mt-4 w-full" />
+              <PayNowCta {...cta} label={payLabel} className="mt-4 w-full" />
               <p className="mt-2 text-lg">{priceNote}</p>
               <WhatsAppAsk {...cta} variant="link" label="Tanya Cece di WhatsApp" className="mt-1" />
             </div>
@@ -174,6 +182,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
             </figure>
           )}
           <OfferShortLines guarantee={guarantee} bonus={bonus} className="mt-5 space-y-3" />
+          {batch && <BatchSteps batch={batch} headingClass={h2} className="mt-10" />}
         </div>
       </section>
 
@@ -216,7 +225,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
           {bonus && <BonusBox bonus={bonus} size="lg" className="mt-6" />}
           {guarantee && <GuaranteeBox guarantee={guarantee} size="lg" className="mt-5" />}
           {/* A pay button where the offer has just been read, not only at the top and the bottom. */}
-          <PayNowCta {...cta} label="Bayar Sekarang" className="mt-6 w-full" />
+          <PayNowCta {...cta} label={payLabel} className="mt-6 w-full" />
 
           {course.benefits.length > 0 && (
             <>
@@ -314,7 +323,7 @@ export async function ClassPage({ course, others }: { course: Course; others: Co
           <p className="mt-4">
             <span className="price-plate text-[1.75rem]">{course.price}</span>
           </p>
-          <PayNowCta {...cta} label="Bayar Sekarang" className="mt-4 w-full" />
+          <PayNowCta {...cta} label={payLabel} className="mt-4 w-full" />
           <p className="mt-2 text-lg">{priceNote}</p>
           <WhatsAppAsk {...cta} variant="link" label="Tanya Cece di WhatsApp" className="mt-1" />
         </div>
