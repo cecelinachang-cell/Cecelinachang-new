@@ -9,6 +9,7 @@ import { isEmailAddress } from "@/lib/members/token";
 import { withAdTags } from "@/lib/lynk";
 import {
   FORM_ERRORS,
+  RESUME_COOKIE,
   countdownText,
   deadlineText,
   formatRupiah,
@@ -116,6 +117,14 @@ function writeStored(order: StoredOrder | null): void {
   } catch {
     // Private mode: the order simply isn't remembered across a reload.
   }
+}
+
+/** The order from the reminder email's button, read once: its payment screen opens on any phone. */
+function takeResumeOrder(): string | null {
+  const found = document.cookie.match(new RegExp(`(?:^|; )${RESUME_COOKIE}=([^;]+)`))?.[1];
+  if (!found) return null;
+  document.cookie = `${RESUME_COOKIE}=; path=${window.location.pathname}; max-age=0`;
+  return isOrderId(found) ? found : null;
 }
 
 function newAttemptId(): string {
@@ -253,8 +262,12 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
 
   // An unpaid order from earlier in this browser: show its payment screen again.
   useEffect(() => {
-    const stored = readStored(courseSlug);
+    const saved = readStored(courseSlug);
+    const resume = takeResumeOrder();
+    const stored: StoredOrder | null =
+      resume && resume !== saved?.orderId ? { slug: courseSlug, orderId: resume, label: "", at: Date.now() } : saved;
     if (!stored) return;
+    if (stored !== saved) writeStored(stored);
     let alive = true;
     fetch(`/api/checkout/status?order=${encodeURIComponent(stored.orderId)}`, { cache: "no-store" })
       .then((res) => res.json())

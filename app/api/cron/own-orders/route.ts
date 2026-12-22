@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/links';
 import { isBuyerListConfigured, sweepOpenOrders } from '@/lib/members/buyers';
 import { sendReadyEmail } from '@/lib/members/welcome';
 import { sendAnnounceBatch } from '@/lib/members/announce';
+import { runUnpaidReminders } from '@/lib/members/unpaid';
 
 export const maxDuration = 120;
 
@@ -25,12 +26,17 @@ export async function GET(req: NextRequest) {
     const { checked, grants, closed } = await sweepOpenOrders();
     let emailed = 0;
     for (const grant of grants) if ((await sendReadyEmail(grant, SITE_URL)) === 'sent') emailed += 1;
+    // Before the announcement: these few matter more if the day's email limit is near.
+    const reminders = await runUnpaidReminders().catch((err) => {
+      console.error('Unpaid reminders failed:', err instanceof Error ? err.message : err);
+      return null;
+    });
     // The "classes on the website + free class for a story" email, a day's batch while switched on.
     const announce = await sendAnnounceBatch().catch((err) => {
       console.error('Announcement batch failed:', err instanceof Error ? err.message : err);
       return null;
     });
-    return NextResponse.json({ ok: true, checked, granted: grants.length, emailed, closed, announce });
+    return NextResponse.json({ ok: true, checked, granted: grants.length, emailed, closed, reminders, announce });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error('own-orders sweep failed:', message);
