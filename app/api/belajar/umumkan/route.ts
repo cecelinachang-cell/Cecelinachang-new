@@ -6,7 +6,7 @@ import { keyMatches } from '@/lib/members/grant';
 import { isEmailAddress, normalizeEmail } from '@/lib/members/token';
 import { setSetting } from '@/lib/testimoni';
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 

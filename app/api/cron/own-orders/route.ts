@@ -4,7 +4,7 @@ import { isBuyerListConfigured, sweepOpenOrders } from '@/lib/members/buyers';
 import { sendReadyEmail } from '@/lib/members/welcome';
 import { sendAnnounceBatch } from '@/lib/members/announce';
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /**
  * Once a day (see vercel.json): asks Lynk about every order made on our order
