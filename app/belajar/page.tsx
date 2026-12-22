@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { Gift, MessageCircle, PlayCircle } from 'lucide-react';
+import { ClassPrice, MEMBER_PRICE_NOTE } from '@/components/members/ClassPrice';
 import { MembersHeader } from '@/components/members/MembersHeader';
 import { SignInForm } from '@/components/members/SignInForm';
 import { h2, primaryButton, quietButton, textLink } from '@/components/members/styles';
@@ -9,8 +10,10 @@ import { getAllCourses } from '@/lib/courses';
 import { getOwnedSlugs } from '@/lib/members/access';
 import { isGoogleSignInConfigured, isInAppBrowser } from '@/lib/members/google';
 import { otherClasses, ownedClasses } from '@/lib/members/classes';
+import { memberPrices } from '@/lib/members/offer';
 import { getMemberEmail } from '@/lib/members/session';
 import { waLink } from '@/lib/links';
+import { pitchLine } from '@/lib/ownCheckout';
 import { giftFor, storyGiftOf } from '@/lib/testimoni';
 import { cn } from '@/lib/utils';
 
@@ -55,6 +58,10 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
   const [access, courses] = await Promise.all([getOwnedSlugs(email, { fresh: params.cek === '1' }), getAllCourses()]);
   const owned = access.state === 'ok' ? ownedClasses(courses, access.slugs) : [];
   const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug).slice(0, 3) : [];
+  // One next class gets a card of its own; the member price is only for someone who owns a class.
+  const next = owned.length > 0 ? others[0] : undefined;
+  const rest = next ? others.slice(1) : others;
+  const member = owned.length > 0 ? await memberPrices(others.map((c) => c.slug), 'daftar') : {};
   // The free class for a story: offered until this buyer has sent one, while a gift class is left to give.
   const storyGift =
     access.state === 'ok' && owned.length > 0 && giftFor(access.slugs) !== null
@@ -149,13 +156,41 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
             </section>
           )}
 
-          {others.length > 0 && (
+          {next && (
+            <section aria-labelledby="kelas-berikutnya" className="mt-14">
+              <h2 id="kelas-berikutnya" className={h2}>
+                Lanjut ke kelas berikutnya
+              </h2>
+              <div className="mt-4 rounded-xl border-2 border-ink bg-white p-5">
+                <div className="flex items-start gap-4">
+                  <Image
+                    src={next.imageUrl}
+                    alt=""
+                    width={112}
+                    height={112}
+                    className="h-24 w-24 shrink-0 rounded-[10px] border-2 border-ink object-cover sm:h-28 sm:w-28"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="font-display text-xl font-extrabold leading-tight tracking-[-0.01em] text-balance">{next.title}</h3>
+                    <ClassPrice price={next.price} duration={next.duration} member={member[next.slug]} />
+                  </div>
+                </div>
+                {pitchLine(next.description) && <p className="mt-4 text-lg leading-relaxed">{pitchLine(next.description)}</p>}
+                {member[next.slug] && <p className="mt-3 text-lg leading-relaxed">{MEMBER_PRICE_NOTE}</p>}
+                <Link href={member[next.slug]?.href ?? offerHref(next.slug)} prefetch={false} className={cn(quietButton, 'mt-5')}>
+                  {member[next.slug] ? 'Daftar kelas ini' : 'Lihat kelasnya'}
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {rest.length > 0 && (
             <section aria-labelledby="kelas-lain" className="mt-14">
               <h2 id="kelas-lain" className={h2}>
                 Kelas lain dari Cece
               </h2>
               <ul className="mt-4 space-y-6">
-                {others.map((course) => (
+                {rest.map((course) => (
                   <li key={course.slug} className="flex items-start gap-4">
                     <Image
                       src={course.imageUrl}
@@ -166,12 +201,13 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
                     />
                     <div className="min-w-0 flex-1">
                       <h3 className="text-lg font-bold leading-snug text-balance">{course.title}</h3>
-                      <p className="mt-0.5 text-lg">
-                        <strong className="font-display font-extrabold">{course.price}</strong>
-                        <span className="text-steel"> · video {course.duration}</span>
-                      </p>
-                      <Link href={offerHref(course.slug)} className={cn(textLink, 'mt-1 inline-flex min-h-12 items-center')}>
-                        Lihat kelasnya
+                      <ClassPrice price={course.price} duration={course.duration} member={member[course.slug]} />
+                      <Link
+                        href={member[course.slug]?.href ?? offerHref(course.slug)}
+                        prefetch={false}
+                        className={cn(textLink, 'mt-1 inline-flex min-h-12 items-center')}
+                      >
+                        {member[course.slug] ? 'Daftar kelas ini' : 'Lihat kelasnya'}
                       </Link>
                     </div>
                   </li>

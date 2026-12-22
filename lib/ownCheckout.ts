@@ -199,6 +199,12 @@ export function normalizeVoucher(code: string): string {
 }
 
 const VOUCHER_RE = /^[A-Z0-9_-]{1,50}$/;
+
+/** Whether a code (already through normalizeVoucher) can be a Lynk voucher at all. */
+export function isVoucherCode(code: string): boolean {
+  return VOUCHER_RE.test(code);
+}
+
 const ADDON_ID_RE = /^[A-Za-z0-9._-]{1,200}$/;
 const MAX_ADDONS = 10;
 
@@ -274,6 +280,8 @@ export interface OfferAddon {
   price: number;
   /** When the add-on is another class on the site: that class's own price, really charged when bought alone. */
   normalPrice?: number;
+  /** When the add-on is another class: which one, so paying for it opens that class too. */
+  courseSlug?: string;
   /** When the add-on is another class: a line from its description on the site. */
   pitch?: string;
   /** When the add-on is another class: its picture on the site. */

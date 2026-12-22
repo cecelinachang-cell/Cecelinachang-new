@@ -67,6 +67,8 @@ function ensureTables(): Promise<void> {
     // a Lynk page, told by Cece's script), 'drive' (an old buyer moved over from
     // Google Drive) or 'hadiah' (a gift). Added 22 Dec 2026.
     await sql`alter table class_buyers add column if not exists source text`;
+    // Other classes ticked as add-ons on the same order, comma-separated slugs. Added 22 Dec 2026.
+    await sql`alter table own_orders add column if not exists addon_slugs text`;
   })().catch((err) => {
     tables = null;
     throw err;
@@ -79,14 +81,15 @@ export async function recordOrder(
   orderId: string,
   email: string,
   courseSlug: string,
-  extra: { value?: number; click?: ClickData } = {},
+  extra: { value?: number; click?: ClickData; addonSlugs?: string[] } = {},
 ): Promise<void> {
   await ensureTables();
   const c = extra.click;
   await getSql()`insert into own_orders
-      (order_id, email, course_slug, value, fbc, fbp, client_ip, user_agent, source_url, phone_hash)
+      (order_id, email, course_slug, value, fbc, fbp, client_ip, user_agent, source_url, phone_hash, addon_slugs)
     values (${orderId}, ${normalizeEmail(email)}, ${courseSlug}, ${extra.value ?? null},
-      ${c?.fbc ?? null}, ${c?.fbp ?? null}, ${c?.ip ?? null}, ${c?.userAgent ?? null}, ${c?.sourceUrl ?? null}, ${c?.phoneHash ?? null})
+      ${c?.fbc ?? null}, ${c?.fbp ?? null}, ${c?.ip ?? null}, ${c?.userAgent ?? null}, ${c?.sourceUrl ?? null}, ${c?.phoneHash ?? null},
+      ${extra.addonSlugs?.length ? extra.addonSlugs.join(',') : null})
     on conflict (order_id) do nothing`;
 }
 
@@ -144,6 +147,8 @@ export interface Grant {
   courseSlug: string;
   /** True the first time this email gets this class (so the "kelas siap" email goes once). */
   isNew: boolean;
+  /** Classes bought as add-ons on the same order, given at the same time. */
+  alsoSlugs?: string[];
 }
 
 /**
@@ -155,15 +160,22 @@ export async function grantPaidOrder(orderId: string): Promise<Grant | null> {
   const sql = getSql();
   const rows = (await sql`update own_orders set paid_at = coalesce(paid_at, now())
     where order_id = ${orderId}
-    returning email, course_slug`) as { email: string; course_slug: string }[];
+    returning email, course_slug, addon_slugs`) as { email: string; course_slug: string; addon_slugs?: string | null }[];
   const row = rows[0];
   if (!row) return null;
   const added = await sql`insert into class_buyers (email, course_slug, order_id)
     values (${row.email}, ${row.course_slug}, ${orderId})
     on conflict (email, course_slug) do nothing
     returning email`;
+  const alsoSlugs = (row.addon_slugs ?? '').split(',').filter((s) => s && s !== row.course_slug);
+  for (const slug of alsoSlugs) {
+    await sql`insert into class_buyers (email, course_slug, order_id)
+      values (${row.email}, ${slug}, ${orderId})
+      on conflict (email, course_slug) do nothing
+      returning email`;
+  }
   await sendPurchaseOnce(orderId);
-  return { email: row.email, courseSlug: row.course_slug, isNew: added.length > 0 };
+  return { email: row.email, courseSlug: row.course_slug, isNew: added.length > 0, ...(alsoSlugs.length ? { alsoSlugs } : {}) };
 }
 
 export type GrantSource = 'lynk' | 'drive' | 'hadiah';

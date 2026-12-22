@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
     try {
       // What Meta needs to credit the sale to the ad it came from (lib/metaCapi.ts).
       const click = clickDataFrom(req, input.phone, req.headers.get('referer'));
-      await recordOrder(result.order.orderId, input.email, input.courseSlug, { value: result.goods, click });
+      await recordOrder(result.order.orderId, input.email, input.courseSlug, { value: result.goods, click, addonSlugs: result.addonSlugs });
       if (result.order.status === 'PAID') await grantAndWelcome(result.order.orderId, siteOrigin(req));
     } catch (err) {
       console.error('Buyer list: could not record an order:', err instanceof Error ? err.message : err);

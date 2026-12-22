@@ -112,6 +112,14 @@ describe('createOwnOrder', () => {
     expect(other.order.orderId).not.toBe(first.order.orderId);
   });
 
+  it('says which classes were bought as add-ons, so the payment can open them', async () => {
+    const res = await createOwnOrder(input({ addons: [GO_HIONG], attempt: 'attempt-addon' }));
+    if (!res.ok) throw new Error(res.code);
+    expect(res.addonSlugs).toEqual(['go-hiong-roll']);
+    const plain = await createOwnOrder(input());
+    expect(plain.ok && plain.addonSlugs).toEqual([]);
+  });
+
   it('refuses the credit card and any method Lynk does not list, with the Lynk page as the way out', async () => {
     for (const method of ['VC', 'ZZ']) {
       const res = await createOwnOrder(input({ method, attempt: `attempt-${method}` }));

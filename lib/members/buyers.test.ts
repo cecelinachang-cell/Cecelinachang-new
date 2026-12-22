@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A tiny stand-in for the two tables, answering the exact queries buyers.ts sends.
-type Order = { order_id: string; email: string; course_slug: string; paid: boolean; closed: boolean; sent: boolean; value: unknown; fbc: unknown };
+type Order = { order_id: string; email: string; course_slug: string; paid: boolean; closed: boolean; sent: boolean; value: unknown; fbc: unknown; addons?: unknown };
 type Buyer = { email: string; course_slug: string; emailed: boolean };
 const db = { orders: [] as Order[], buyers: [] as Buyer[] };
 
@@ -11,14 +11,14 @@ function fakeSql(strings: TemplateStringsArray, ...values: unknown[]): Promise<R
   const open = (o: Order) => !o.paid && !o.closed;
   if (q.startsWith('create') || q.startsWith('alter') || q.startsWith('update own_orders set capi_sent_at = paid_at')) return Promise.resolve([]);
   if (q.startsWith('insert into own_orders')) {
-    if (!db.orders.some((o) => o.order_id === v[0])) db.orders.push({ order_id: v[0], email: v[1], course_slug: v[2], paid: false, closed: false, sent: false, value: v[3], fbc: v[4] });
+    if (!db.orders.some((o) => o.order_id === v[0])) db.orders.push({ order_id: v[0], email: v[1], course_slug: v[2], paid: false, closed: false, sent: false, value: v[3], fbc: v[4], addons: v[10] });
     return Promise.resolve([]);
   }
   if (q.startsWith('update own_orders set paid_at')) {
     const o = db.orders.find((x) => x.order_id === v[0]);
     if (!o) return Promise.resolve([]);
     o.paid = true;
-    return Promise.resolve([{ email: o.email, course_slug: o.course_slug }]);
+    return Promise.resolve([{ email: o.email, course_slug: o.course_slug, addon_slugs: o.addons }]);
   }
   if (q.startsWith('insert into class_buyers')) {
     if (db.buyers.some((b) => b.email === v[0] && b.course_slug === v[1])) return Promise.resolve([]);
@@ -105,6 +105,15 @@ describe('buyer list', () => {
     const grant = await buyers.grantPaidOrder('o1');
     expect(grant).toEqual({ email: 'ibu.ani@yahoo.co.id', courseSlug: 'bakso-sapi-premium', isNew: true });
     expect(await buyers.ownedFromBuyerList('IBU.ANI@yahoo.co.id')).toEqual(['bakso-sapi-premium']);
+  });
+
+  it('opens the classes bought as add-ons together with the main one', async () => {
+    await buyers.recordOrder('o1', 'a@gmail.com', 'bakso-sapi-premium', { addonSlugs: ['go-hiong-roll', 'fu-kian'] });
+    expect(await buyers.ownedFromBuyerList('a@gmail.com')).toEqual([]);
+    const grant = await buyers.grantPaidOrder('o1');
+    expect(grant).toEqual({ email: 'a@gmail.com', courseSlug: 'bakso-sapi-premium', isNew: true, alsoSlugs: ['go-hiong-roll', 'fu-kian'] });
+    await buyers.grantPaidOrder('o1');
+    expect(await buyers.ownedFromBuyerList('a@gmail.com')).toEqual(['bakso-sapi-premium', 'go-hiong-roll', 'fu-kian']);
   });
 
   it('is safe to grant the same order twice, and ignores orders not made on our page', async () => {

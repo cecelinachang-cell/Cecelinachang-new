@@ -7,29 +7,44 @@ import { SITE_URL } from '@/lib/links';
 import { isProduction } from '@/lib/members/access';
 import { FROM_ADDRESS, REPLY_TO_ADDRESS, isResendConfigured, resend } from '@/lib/resend';
 
+/** "A", "A dan B", "A, B dan C". */
+function joinTitles(titles: string[]): string {
+  return titles.length < 2 ? (titles[0] ?? '') : `${titles.slice(0, -1).join(', ')} dan ${titles[titles.length - 1]}`;
+}
+
 /**
  * Sends the "kelas siap" email for a new grant, once per (email, class).
+ * Classes bought as add-ons on the same order are named in the same email.
  * Never throws: a failed send is logged and tried again at the next check.
  */
 export async function sendReadyEmail(grant: Grant, origin: string, kind: ReadyKind = 'beli'): Promise<'sent' | 'skipped' | 'failed'> {
   const secret = process.env.MEMBER_SESSION_SECRET;
   if (!secret || !isResendConfigured()) return 'skipped';
+  const claimed: string[] = [];
+  const release = async () => {
+    for (const slug of claimed) await releaseReadyEmail(grant.email, slug).catch(() => {});
+  };
   try {
-    if (!(await claimReadyEmail(grant.email, grant.courseSlug))) return 'skipped';
-    const course = await getCourseBySlug(grant.courseSlug).catch(() => null);
-    const title = course?.title ? `Kelas ${course.title.replace(/^kelas\s+/i, '')}` : 'Kelas kamu';
+    for (const slug of [grant.courseSlug, ...(grant.alsoSlugs ?? [])]) if (await claimReadyEmail(grant.email, slug)) claimed.push(slug);
+    if (!claimed.length) return 'skipped';
+    const titles: string[] = [];
+    for (const slug of claimed) {
+      const course = await getCourseBySlug(slug).catch(() => null);
+      if (course?.title) titles.push(`Kelas ${course.title.replace(/^kelas\s+/i, '')}`);
+    }
+    const title = joinTitles(titles) || 'Kelas kamu';
     const token = await sealToken(grant.email, 'link', secret, Date.now(), READY_LINK_MS);
     const { subject, html, text } = buildReadyEmail(`${origin}/api/belajar/link?t=${token}`, title, grant.email, kind);
     const { error } = await resend.emails.send({ from: FROM_ADDRESS, replyTo: REPLY_TO_ADDRESS, to: [grant.email], subject, html, text });
     if (error) {
-      await releaseReadyEmail(grant.email, grant.courseSlug);
+      await release();
       console.error(`Kelas siap email failed for ${grant.courseSlug}: ${error.message}`);
       return 'failed';
     }
     return 'sent';
   } catch (err) {
     console.error('Kelas siap email failed:', err instanceof Error ? err.message : err);
-    await releaseReadyEmail(grant.email, grant.courseSlug).catch(() => {});
+    await release();
     return 'failed';
   }
 }
