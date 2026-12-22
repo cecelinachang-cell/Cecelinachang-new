@@ -391,6 +391,9 @@ export interface PayOrder {
 }
 
 /** Lynk order ids are opaque; this is the shape its API accepts. */
+/** Set by the reminder email's button (app/api/checkout/lanjut): the order whose payment screen to open. */
+export const RESUME_COOKIE = 'oc_lanjut';
+
 export function isOrderId(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(value);
 }

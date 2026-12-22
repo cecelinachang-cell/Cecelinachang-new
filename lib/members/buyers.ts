@@ -29,7 +29,7 @@ export function isBuyerListConfigured(): boolean {
 
 let tables: Promise<void> | null = null;
 
-function ensureTables(): Promise<void> {
+export function ensureTables(): Promise<void> {
   tables ??= (async () => {
     const sql = getSql();
     await sql`create table if not exists own_orders (

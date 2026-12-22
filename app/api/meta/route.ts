@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { nudgeUnpaid } from '@/lib/members/unpaid';
 import { isCapiConfigured, sendToMeta } from '@/lib/metaCapi';
 import { browserCopyEvent, newClickCookie } from '@/lib/metaEvent';
 import { getClientIp, isRateLimited } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
+// The answer goes out at once; the rest is for nudgeUnpaid after it.
+export const maxDuration = 60;
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
 
@@ -17,6 +20,8 @@ export async function POST(req: Request) {
   if (isRateLimited(`meta:${getClientIp(req)}`, 120, 60_000)) {
     return NextResponse.json({ sent: false }, { status: 429, headers: NO_STORE });
   }
+  // Every page view passes here, so it also wakes the unpaid-order reminders, after the answer is sent.
+  after(nudgeUnpaid);
   if (!isCapiConfigured()) return NextResponse.json({ sent: false }, { headers: NO_STORE });
 
   const raw = await req.text().catch(() => '');

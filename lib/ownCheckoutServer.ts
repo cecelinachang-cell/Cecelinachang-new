@@ -87,7 +87,20 @@ function pickAddons(ready: Ready, ids: string[]): OfferAddon[] | null {
 }
 
 // Lynk reports a method by its code; the page wants the buyer's word for it.
-const methodLabels = new Map<string, string>();
+// Starts with the banks' codes, so an order opened from an email on a server
+// that has not listed the methods yet still says "BCA", not "BC".
+const methodLabels = new Map<string, string>([
+  ['BC', 'BCA'],
+  ['M2', 'Mandiri'],
+  ['BR', 'BRI'],
+  ['I1', 'BNI'],
+  ['BV', 'BSI'],
+  ['B1', 'CIMB Niaga'],
+  ['BT', 'Permata'],
+  ['VA', 'Maybank'],
+  ['A1', 'Bank lain (ATM Bersama)'],
+  ['SQ', 'QRIS'],
+]);
 
 async function prepare(courseSlug: string): Promise<Ready | Extract<OptionsResult, { ok: false }>> {
   const blockId = lynkBlockId(courseSlug);
