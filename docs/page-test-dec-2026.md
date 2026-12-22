@@ -1,5 +1,14 @@
 # Page test: old plain page against the new class page (Dec 2026)
 
+**Ended 22 Dec 2026: every visitor gets the new page.** Counts from Meta, 13 to 22 Dec:
+
+| Page | Visits | Tapped "Bayar" | Share | Paid |
+|---|---|---|---|---|
+| lama | 525 | 17 | 3,2% | 4 |
+| baru | 367 | 19 | 5,2% | 7 |
+
+The new page leads on taps and sales, but by less than the "double" that rule 2 asks for, so this is not a proven win. Rule 2 keeps the new page in that case too. To run the test again, put the slug back in `PAGE_TEST_SLUGS`.
+
 Code: `lib/pageTest.ts`, `middleware.ts`, `components/landing/PageTestTracker.tsx`. Class: Bakso Sapi Premium only.
 
 ## Why
