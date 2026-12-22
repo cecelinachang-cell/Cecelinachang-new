@@ -39,6 +39,7 @@ export function SignInForm({
   googleHref,
   googleInAppNote = false,
   notice,
+  kelas,
 }: {
   linkExpired?: boolean;
   /** Shown as the main way in when Google sign-in is set up and this browser allows it. */
@@ -47,6 +48,8 @@ export function SignInForm({
   googleInAppNote?: boolean;
   /** `?masuk=` reason from a sign-in that came back unfinished. */
   notice?: string;
+  /** The class they came to watch: the emailed link opens it directly. */
+  kelas?: string;
 }) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(
@@ -71,7 +74,7 @@ export function SignInForm({
       const res = await fetch("/api/belajar/masuk", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: value, website: honeypot.current?.value ?? "" }),
+        body: JSON.stringify({ email: value, kelas, website: honeypot.current?.value ?? "" }),
       });
       const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; previewLink?: string } | null;
       if (json?.ok) {
@@ -111,7 +114,7 @@ export function SignInForm({
           </li>
           <li className="flex gap-3">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-kecap font-bold text-white">3</span>
-            <span>Ketuk tombol merah <strong>Masuk ke Kelas Saya</strong>.</span>
+            <span>Ketuk tombol hijau <strong>Masuk ke Kelas Saya</strong>.</span>
           </li>
         </ol>
         {phase.previewLink && (

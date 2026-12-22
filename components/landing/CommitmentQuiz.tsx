@@ -232,7 +232,7 @@ export function CommitmentQuiz({
                 <>
                   <p className="mb-2 font-display text-2xl font-extrabold text-kecap">Mau langsung mulai belajar?</p>
                   <p className="mb-6 text-kecap/70">
-                    Bayar sekarang via QRIS, e-wallet, atau Virtual Account. Link kelas langsung masuk ke Gmail kamu.
+                    Bayar sekarang via QRIS, e-wallet, atau Virtual Account. Kelasnya langsung bisa ditonton di website ini, di menu Kelas Saya.
                   </p>
                   <a
                     href={payUrl}

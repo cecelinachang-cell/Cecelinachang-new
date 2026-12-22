@@ -1067,7 +1067,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </a>
                   )}
                   <p className="mt-5 text-lg leading-relaxed">
-                    Kami juga kirim email ke {email ? <strong className="break-all">{email.trim().toLowerCase()}</strong> : "alamat email kamu"} berisi tombol untuk membuka kelas ini lagi. Bukti bayar dari Lynk.id dikirim ke email yang sama.
+                    Kami juga kirim email ke {email ? <strong className="break-all">{email.trim().toLowerCase()}</strong> : "alamat email kamu"} berisi tombol untuk membuka kelas ini lagi. Kelasnya ditonton di website ini saja, tidak perlu Google Drive. Email dari Lynk.id hanya bukti bayar.
                   </p>
                 </>
               ) : (

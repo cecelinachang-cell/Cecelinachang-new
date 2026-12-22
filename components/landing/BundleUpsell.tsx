@@ -57,7 +57,7 @@ export function BundleUpsell({ bundle, courseTitle }: { bundle: ClassBundleView;
           Beli Paket · {formatRupiah(bundle.price)}
         </a>
         <p className="mt-4 text-sm leading-relaxed text-kecap/70">
-          Cara bayar dan cara akses kelasnya sama: lewat Gmail yang kamu isi waktu bayar.
+          Cara bayar dan cara menontonnya sama: di website ini, di menu Kelas Saya.
         </p>
       </div>
     </section>

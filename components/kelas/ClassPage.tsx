@@ -55,7 +55,7 @@ const DEFAULT_STEPS = [
 const DEFAULT_FAQ = [
   {
     question: 'Videonya ditonton di mana?',
-    answer: 'Di HP, tablet, atau laptop. Setelah bayar, link kelasnya dikirim ke Gmail kamu. Kalau bingung membukanya, chat Cece, nanti dibantu.',
+    answer: 'Di website ini, di menu Kelas Saya. Bisa dari HP, tablet, atau laptop. Tidak perlu Google Drive atau aplikasi lain. Setelah bayar, kamu juga dapat email berisi tombol untuk langsung membukanya.',
   },
   {
     question: 'Bisa ditonton berulang kali?',
