@@ -38,8 +38,8 @@ export default function KebijakanPrivasiPage() {
             Saat kamu mengisi form pendaftaran kelas, form kontak, atau chat dengan admin lewat WhatsApp,
             kami menyimpan nama, nomor WhatsApp, email, dan pesan yang kamu kirim. Data ini dipakai untuk
             menghubungimu balik soal kelas, pesanan, atau pertanyaanmu. Data ini tidak dijual, dan hanya
-            dibagikan sejauh yang dijelaskan di halaman ini: pembayaran lewat Lynk, berbagi folder kelas
-            lewat Google Drive, dan pengukuran iklan.
+            dibagikan sejauh yang dijelaskan di halaman ini: pembayaran lewat Lynk, email untuk masuk ke
+            kelas, dan pengukuran iklan.
           </p>
           <p className="mt-3">
             Untuk pengukuran iklan: waktu kamu menekan tombol daftar, email dan nomor WhatsApp-mu diubah dulu
@@ -59,7 +59,8 @@ export default function KebijakanPrivasiPage() {
           <h2 className="text-xl font-extrabold mb-2">Pembayaran kelas</h2>
           <p>
             Diproses oleh Lynk (lynk.id). Nama, email, nomor WhatsApp, dan alamat Gmail yang kamu isi di
-            sana diterima Lynk dan kami; Gmail dipakai untuk membagikan folder kelas di Google Drive. Data
+            sana diterima Lynk dan kami; email dipakai untuk membuka kelasmu di Kelas Saya
+            (dan, untuk pembeli lama, folder kelas di Google Drive). Data
             pembelian (nilai pembelian dan kode klik iklan) dikirim ke Meta untuk mengukur iklan.
           </p>
         </section>

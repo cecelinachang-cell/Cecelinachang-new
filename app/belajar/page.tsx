@@ -91,7 +91,7 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
                 Cek lagi
               </Link>
               <p className="mt-8 border-t-2 border-steel-line pt-5 text-xl leading-relaxed">
-                Kelasmu dulu dikirim lewat Google Drive? Kelas itu tetap ada di sana. Buka dengan Gmail yang kamu pakai waktu membeli.
+                Kelasmu dulu dikirim lewat Google Drive? Keluar, lalu masuk dengan Gmail yang kamu pakai waktu itu. Kalau belum muncul juga, kelasnya tetap ada di Google Drive, dan Cece bisa membukakannya di sini.
               </p>
               <a href="https://drive.google.com/drive/shared-with-me" target="_blank" rel="noopener noreferrer" className={cn(quietButton, 'mt-4')}>
                 Buka Google Drive

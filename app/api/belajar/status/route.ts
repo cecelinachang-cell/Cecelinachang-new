@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const status = membersStatus();
   return NextResponse.json(
-    { ready: isMembersReady(status), ...status, lynkApi: lynkApiMode(), metaPurchaseFromServer: isCapiConfigured() },
+    { ready: isMembersReady(status), ...status, lynkApi: lynkApiMode(), metaPurchaseFromServer: isCapiConfigured(), grantFromScript: (process.env.MEMBERS_GRANT_KEY ?? '').length >= 24 },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

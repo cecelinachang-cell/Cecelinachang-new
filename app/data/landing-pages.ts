@@ -616,13 +616,13 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     },
     proofPoints: ['Resep keluarga 3 generasi', 'Video 62 menit', 'Akses seumur hidup'],
     heroNext:
-      'Bayar lewat QRIS, GoPay, ShopeePay, atau Virtual Account. Akses kelas langsung masuk ke Gmail kamu lewat Google Drive.',
+      'Bayar lewat QRIS, GoPay, ShopeePay, atau Virtual Account. Kelasnya langsung bisa ditonton di website ini, di menu Kelas Saya.',
     // Same steps as Bakso. No fee amount here: Lynk's fee was only checked
     // on the Bakso price.
     heroSteps: [
       'Ketuk "Bayar Sekarang", lalu pilih cara bayar: QRIS, GoPay, ShopeePay, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya.',
       'Tulis alamat Gmail kamu (yang belakangnya @gmail.com) di formulir pembayaran.',
-      'Link kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja, akses seumur hidup.',
+      'Setelah bayar, kamu dapat email "sudah siap ditonton". Ketuk tombolnya, videonya langsung main di website ini. Tonton kapan saja, akses seumur hidup.',
     ],
     heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
     // Verbatim from wa-berhasil-sekali-coba.jpg (shown in full below the hero).
@@ -758,7 +758,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Bagaimana cara akses kelasnya?',
         answer:
-          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), akses folder kelas di Google Drive langsung masuk ke Gmail yang kamu isi waktu bayar. Jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
+          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), kelasnya masuk ke Kelas Saya di website ini, dan kamu dapat email berisi tombol untuk langsung masuk. Mau nonton lagi kapan saja: ketuk Kelas Saya, tulis email yang kamu pakai waktu bayar. Tidak perlu aplikasi lain. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
       },
       {
         question: 'Alat apa yang dibutuhkan?',
@@ -773,7 +773,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Sudah bayar tapi kelasnya belum masuk?',
         answer:
-          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
+          'Buka Kelas Saya di website ini dan masuk pakai email yang kamu tulis waktu bayar. Email dari kami kadang masuk ke folder Spam atau Promosi. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
       },
     ],
   },
@@ -801,12 +801,12 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     },
     proofPoints: ['Pakai ikan tenggiri', 'Video 26 menit', 'Akses seumur hidup'],
     heroNext:
-      'Bayar lewat QRIS, GoPay, ShopeePay, atau Virtual Account. Akses kelas langsung masuk ke Gmail kamu lewat Google Drive.',
+      'Bayar lewat QRIS, GoPay, ShopeePay, atau Virtual Account. Kelasnya langsung bisa ditonton di website ini, di menu Kelas Saya.',
     // Same steps as Bakso and Lapis.
     heroSteps: [
       'Ketuk "Bayar Sekarang", lalu pilih cara bayar: QRIS, GoPay, ShopeePay, atau Virtual Account. Ada biaya admin kecil dari cara bayarnya.',
       'Tulis alamat Gmail kamu (yang belakangnya @gmail.com) di formulir pembayaran.',
-      'Link kelas langsung masuk ke Gmail kamu lewat Google Drive. Buka pakai Gmail yang sama, tonton kapan saja, akses seumur hidup.',
+      'Setelah bayar, kamu dapat email "sudah siap ditonton". Ketuk tombolnya, videonya langsung main di website ini. Tonton kapan saja, akses seumur hidup.',
     ],
     heroStepsHelp: 'Belum punya Gmail atau bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
 
@@ -900,7 +900,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Bagaimana cara akses kelasnya?',
         answer:
-          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), akses folder kelas di Google Drive langsung masuk ke Gmail yang kamu isi waktu bayar. Jadi perlu alamat Gmail (yang belakangnya @gmail.com). HP Android biasanya sudah punya Gmail. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
+          'Setelah bayar (QRIS, GoPay, ShopeePay, atau Virtual Account), kelasnya masuk ke Kelas Saya di website ini, dan kamu dapat email berisi tombol untuk langsung masuk. Mau nonton lagi kapan saja: ketuk Kelas Saya, tulis email yang kamu pakai waktu bayar. Tidak perlu aplikasi lain. Kalau bingung, ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.',
       },
       {
         question: 'Alat apa yang dibutuhkan?',
@@ -915,7 +915,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         question: 'Sudah bayar tapi kelasnya belum masuk?',
         answer:
-          'Cek dulu folder Spam atau Promosi di Gmail kamu, dan pastikan kamu buka pakai Gmail yang sama dengan yang ditulis waktu bayar. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
+          'Buka Kelas Saya di website ini dan masuk pakai email yang kamu tulis waktu bayar. Email dari kami kadang masuk ke folder Spam atau Promosi. Kalau masih belum ada, ketuk "Tanya Cece" dan kirim bukti bayarnya, nanti dicek.',
       },
     ],
   },

@@ -21,7 +21,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Bagaimana cara ikut kelas online?',
-    a: 'Pilih kelas di menu Kelas, ketuk "Bayar Sekarang", lalu bayar lewat transfer bank (virtual account), QRIS, atau e-wallet. Akses kelas langsung masuk ke Gmail yang kamu isi, lewat Google Drive.',
+    a: 'Pilih kelas di menu Kelas, ketuk "Bayar Sekarang", lalu bayar lewat transfer bank (virtual account), QRIS, atau e-wallet. Setelah bayar, kelasnya langsung bisa ditonton di website ini, di menu Kelas Saya.',
     category: 'course',
   },
   {
@@ -36,7 +36,7 @@ export const faqs: FaqItem[] = [
   },
   {
     q: 'Bagaimana cara mengakses video kelasnya?',
-    a: 'Setelah bayar, folder kelas di Google Drive dibagikan ke Gmail yang kamu isi waktu bayar. Buka pakai Gmail yang sama, di HP atau laptop, kapan saja.',
+    a: 'Setelah bayar, kelasnya masuk ke Kelas Saya di website ini, dan kamu dapat email berisi tombol untuk langsung masuk. Mau nonton lagi? Ketuk Kelas Saya, tulis email yang kamu pakai waktu bayar. Bisa di HP atau laptop, kapan saja, tanpa aplikasi lain.',
     category: 'course',
   },
   {

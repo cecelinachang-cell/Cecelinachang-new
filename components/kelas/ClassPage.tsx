@@ -49,7 +49,7 @@ const DEFAULT_INCLUDES = [
 const DEFAULT_STEPS = [
   'Ketuk "Bayar Sekarang". Isi nama, nomor WhatsApp, dan alamat Gmail kamu (yang belakangnya @gmail.com).',
   'Pilih cara bayar: QRIS, e-wallet, atau transfer bank. Total bayarnya terlihat sebelum kamu bayar.',
-  'Setelah bayar, link kelas masuk ke Gmail kamu. Buka pakai Gmail yang sama, tonton kapan saja.',
+  'Setelah bayar, kelasnya langsung bisa ditonton di website ini, di menu Kelas Saya. Tonton kapan saja.',
 ];
 
 const DEFAULT_FAQ = [
