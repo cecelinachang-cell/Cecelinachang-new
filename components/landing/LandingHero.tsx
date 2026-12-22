@@ -4,6 +4,7 @@ import { Check } from 'lucide-react';
 import { Marginalia } from '@/components/Marginalia';
 import { FormGuide } from './FormGuide';
 import { ownCheckoutSteps, usesOwnCheckout } from '@/lib/ownCheckout';
+import { watchOnSiteHref } from '@/lib/members/ready';
 import { PayNowCta } from './PayNowCta';
 import { YouTubePreview } from './YouTubePreview';
 import { SelfHostedPreview, type PreviewVideo } from './SelfHostedPreview';
@@ -42,6 +43,9 @@ const apronStripes = {
 };
 
 export function LandingHero({ hook, subhook, proofPoints, students, imageUrl, courseTitle, videoId, video, courseSlug, price, included, nextStep, steps, stepsHelp, quote, offerLines }: LandingHeroProps) {
+  // Same rule as PlainLandingBody: a class that plays on the website takes any email, so no Gmail step.
+  const playsOnSite = usesOwnCheckout(courseSlug) && Boolean(watchOnSiteHref(courseSlug));
+  const help = playsOnSite && stepsHelp ? 'Bingung caranya? Ketuk "Tanya Cece", nanti dibantu lewat WhatsApp.' : stepsHelp;
   const proof = showStudents(students) ? [...proofPoints, `${students.toLocaleString('id-ID')} murid`] : proofPoints;
 
   return (
@@ -106,7 +110,7 @@ export function LandingHero({ hook, subhook, proofPoints, students, imageUrl, co
             <div className="mt-5 max-w-[42ch]">
               <p className="font-display text-lg font-extrabold text-kecap">Cara daftar</p>
               <ol className="mt-2 space-y-2">
-                {(usesOwnCheckout(courseSlug) ? ownCheckoutSteps(steps) : steps).map((step, i) => (
+                {(usesOwnCheckout(courseSlug) ? ownCheckoutSteps(steps, playsOnSite) : steps).map((step, i) => (
                   <li key={step} className="flex gap-3 text-[1.0625rem] leading-snug text-kecap">
                     <span
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sambal text-sm font-bold text-white"
@@ -120,7 +124,7 @@ export function LandingHero({ hook, subhook, proofPoints, students, imageUrl, co
               </ol>
               {/* Our own order page is in Indonesian, so there is nothing to translate. */}
               {!usesOwnCheckout(courseSlug) && <FormGuide className="mt-5" />}
-              {stepsHelp && <p className="mt-4 text-lg leading-relaxed text-kecap/85">{stepsHelp}</p>}
+              {help && <p className="mt-4 text-lg leading-relaxed text-kecap/85">{help}</p>}
             </div>
           ) : (
             <p className="mt-2 max-w-[42ch] text-base leading-relaxed text-kecap/70">{nextStep}</p>

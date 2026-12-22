@@ -232,11 +232,12 @@ describe('usesOwnCheckout', () => {
     expect(uses('bakso-sapi-premium')).toBe(false);
   });
 
-  it('is on only for the classes listed', async () => {
-    const uses = await load('bakso-sapi-premium, fu-kian');
-    expect(uses('bakso-sapi-premium')).toBe(true);
-    expect(uses('fu-kian')).toBe(true);
-    expect(uses('lapis-legit')).toBe(false);
+  it('is on for every class on Lynk, and for a class named in the variable, once the variable is set', async () => {
+    const uses = await load('bakso-sapi-premium, kelas-baru');
+    const { classVideos } = await import('@/app/data/class-videos');
+    for (const slug of Object.keys(classVideos)) expect(uses(slug), slug).toBe(true);
+    expect(uses('kelas-baru')).toBe(true);
+    expect(uses('apa-saja')).toBe(false);
   });
 
   it('"*" turns it on for all', async () => {

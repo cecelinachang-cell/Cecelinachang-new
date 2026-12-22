@@ -9,6 +9,7 @@ import { buildQuizLead, offersOffline, quizPains } from "@/lib/quizLead";
 import { isValidIndonesianPhone, suggestEmailFix } from "@/lib/leadValidation";
 import { NEXT_SCHEDULE_LABEL, offlineScheduleLabel } from "@/lib/offlineClass";
 import { lynkCheckoutUrl, withAdTags } from "@/lib/lynk";
+import { ownCheckoutPath, usesOwnCheckout } from "@/lib/ownCheckout";
 import { parseIdr } from "@/lib/pixels";
 import { useAdSearch } from "@/lib/useAdSearch";
 
@@ -68,7 +69,7 @@ export function CommitmentQuiz({
   // for an admin reply. The lead (and the ads' Lead event) is recorded either way.
   const adSearch = useAdSearch();
   const lynkBase = isOffline ? null : lynkCheckoutUrl(courseSlug, "landing_page");
-  const payUrl = lynkBase ? withAdTags(lynkBase, adSearch) : null;
+  const payUrl = !lynkBase ? null : usesOwnCheckout(courseSlug) ? ownCheckoutPath(courseSlug) : withAdTags(lynkBase, adSearch);
 
   useEffect(() => {
     flushPendingLeads();

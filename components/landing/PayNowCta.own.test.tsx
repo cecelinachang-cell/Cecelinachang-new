@@ -22,9 +22,9 @@ describe('PayNowCta and our own order page', () => {
     expect(html).not.toContain('/daftar/');
   });
 
-  it('opens /daftar/<slug> for a class that is switched on, and only for that class', async () => {
+  it('opens /daftar/<slug> for every class while the switch is on', async () => {
     expect(await render('bakso-sapi-premium', 'bakso-sapi-premium')).toContain('href="/daftar/bakso-sapi-premium"');
-    expect(await render('bakso-sapi-premium', 'fu-kian')).toContain('href="https://lynk.id/cecelinachang/ep36mr441n81/checkout');
+    expect(await render('bakso-sapi-premium', 'fu-kian')).toContain('href="/daftar/fu-kian"');
   });
 
   it('keeps the same button text', async () => {
