@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { ExternalLink, FileText, Maximize, MessageCircle, Play } from 'lucide-react';
 import { loadCaptions } from '@/app/data/captions';
 import { classFilesFor } from '@/app/data/class-files';
+import { ClassPrice, MEMBER_PRICE_NOTE } from '@/components/members/ClassPrice';
 import { ClassPlayer, type PlayableVideo } from '@/components/members/ClassPlayer';
 import { MembersHeader } from '@/components/members/MembersHeader';
 import { h2, quietButton, textLink } from '@/components/members/styles';
@@ -11,6 +12,7 @@ import { getAllCourses } from '@/lib/courses';
 import { getOwnedSlugs } from '@/lib/members/access';
 import { otherClasses, videosFor } from '@/lib/members/classes';
 import { playbackTokens } from '@/lib/members/mux';
+import { memberPrices } from '@/lib/members/offer';
 import { getMemberEmail } from '@/lib/members/session';
 import { pitchLine } from '@/lib/ownCheckout';
 import { waLink } from '@/lib/links';
@@ -47,6 +49,7 @@ export default async function ClassPage({ params }: { params: Promise<{ slug: st
 
   const files = classFilesFor(slug);
   const next = otherClasses(courses, access.slugs, slug)[0];
+  const member = next ? (await memberPrices([next.slug], slug))[next.slug] : undefined;
   const ask = waLink(`Halo Cece, saya mau tanya soal ${course.title}.`);
 
   return (
@@ -125,18 +128,17 @@ export default async function ClassPage({ params }: { params: Promise<{ slug: st
                 <Image src={next.imageUrl} alt="" width={112} height={112} className="h-24 w-24 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
                 <div className="min-w-0">
                   <h3 className="font-display text-xl font-extrabold leading-tight tracking-[-0.01em] text-balance">{next.title}</h3>
-                  <p className="mt-1 text-lg">
-                    <strong className="font-display font-extrabold">{next.price}</strong>
-                    <span className="text-steel"> · video {next.duration}</span>
-                  </p>
+                  <ClassPrice price={next.price} duration={next.duration} member={member} />
                 </div>
               </div>
               {pitchLine(next.description) && <p className="mt-3 text-lg leading-relaxed">{pitchLine(next.description)}</p>}
+              {member && <p className="mt-3 text-lg leading-relaxed">{MEMBER_PRICE_NOTE}</p>}
               <Link
-                href={`/kursus/${next.slug}?utm_source=kelas-saya&utm_medium=members&utm_content=${slug}`}
+                prefetch={false}
+                href={member?.href ?? `/kursus/${next.slug}?utm_source=kelas-saya&utm_medium=members&utm_content=${slug}`}
                 className={cn(quietButton, 'mt-5')}
               >
-                Lihat kelasnya
+                {member ? 'Daftar kelas ini' : 'Lihat kelasnya'}
               </Link>
             </section>
           )}

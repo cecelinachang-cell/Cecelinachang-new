@@ -70,7 +70,7 @@ async function offerAddons(block: LynkBlockDetail, courseSlug: string): Promise<
       name: a.name.trim(),
       price: a.price,
       ...(normalPrice > a.price ? { normalPrice } : {}),
-      ...(course ? { pitch: pitchLine(course.description), imageUrl: course.imageUrl } : {}),
+      ...(course ? { courseSlug: course.slug, pitch: pitchLine(course.description), imageUrl: course.imageUrl } : {}),
     };
   });
 }
@@ -246,7 +246,14 @@ async function fromCheckout(c: LynkCheckout, method: PayMethod): Promise<PayOrde
 }
 
 export type CreateResult =
-  | { ok: true; order: PayOrder; /** What the class costs, without the payment fee: the Purchase value for Meta. */ goods: number }
+  | {
+      ok: true;
+      order: PayOrder;
+      /** What the class costs, without the payment fee: the Purchase value for Meta. */
+      goods: number;
+      /** The classes bought as add-ons, opened together with the main one when paid. */
+      addonSlugs: string[];
+    }
   | { ok: false; code: string; fallbackUrl: string | null };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -292,7 +299,12 @@ export async function createOwnOrder(input: OwnCheckoutInput, ip?: string): Prom
   }
   const order = await fromCheckout(res.data, method);
   if (!order) return { ok: false, code: 'NO_INSTRUCTIONS', fallbackUrl };
-  return { ok: true, order, goods: Math.max(0, order.total - method.fee) };
+  for (const a of chosen) {
+    // Paid for, but the site cannot tell which class it is: Cece has to deliver it.
+    if (!a.courseSlug) console.error(`Own checkout: add-on "${a.name}" on order ${order.orderId} matches no class; it will not open by itself.`);
+  }
+  const addonSlugs = chosen.flatMap((a) => (a.courseSlug ? [a.courseSlug] : []));
+  return { ok: true, order, goods: Math.max(0, order.total - method.fee), addonSlugs };
 }
 
 export type ReadResult = { ok: true; order: PayOrder } | { ok: false; code: string };
