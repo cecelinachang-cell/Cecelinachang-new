@@ -4,7 +4,8 @@ import { redirectSignedIn } from '@/lib/members/signIn';
 
 /**
  * GET /api/belajar/link?t=…: the button in the sign-in email. A valid link
- * signs the phone in for six months and opens "Kelas Saya"; an expired or
+ * signs the phone in for six months and opens "Kelas Saya" (or the story
+ * form, with ?ke=testimoni); an expired or
  * broken one goes back to the sign-in screen with a note.
  */
 export async function GET(req: NextRequest) {
@@ -13,5 +14,7 @@ export async function GET(req: NextRequest) {
   if (!email || !secret) {
     return NextResponse.redirect(new URL('/belajar?link=habis', req.url), 303);
   }
-  return redirectSignedIn(req, '/belajar', email, secret);
+  // ?ke=testimoni: the "story + free class" button in the announcement email.
+  const path = req.nextUrl.searchParams.get('ke') === 'testimoni' ? '/belajar/testimoni' : '/belajar';
+  return redirectSignedIn(req, path, email, secret);
 }
