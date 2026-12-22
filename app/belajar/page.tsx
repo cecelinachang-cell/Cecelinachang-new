@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { headers } from 'next/headers';
-import { MessageCircle, PlayCircle } from 'lucide-react';
+import { Gift, MessageCircle, PlayCircle } from 'lucide-react';
 import { MembersHeader } from '@/components/members/MembersHeader';
 import { SignInForm } from '@/components/members/SignInForm';
 import { h2, primaryButton, quietButton, textLink } from '@/components/members/styles';
@@ -11,6 +11,7 @@ import { isGoogleSignInConfigured, isInAppBrowser } from '@/lib/members/google';
 import { otherClasses, ownedClasses } from '@/lib/members/classes';
 import { getMemberEmail } from '@/lib/members/session';
 import { waLink } from '@/lib/links';
+import { giftFor, storyGiftOf } from '@/lib/testimoni';
 import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -54,6 +55,11 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
   const [access, courses] = await Promise.all([getOwnedSlugs(email, { fresh: params.cek === '1' }), getAllCourses()]);
   const owned = access.state === 'ok' ? ownedClasses(courses, access.slugs) : [];
   const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug).slice(0, 3) : [];
+  // The free class for a story: offered until this buyer has sent one, while a gift class is left to give.
+  const storyGift =
+    access.state === 'ok' && owned.length > 0 && giftFor(access.slugs) !== null
+      ? !(await storyGiftOf(email).catch(() => ({ sent: true }))).sent
+      : false;
   const help = (text: string) => (
     <a
       href={waLink('Halo Cece, saya mau tanya soal kelas saya di website.')}
@@ -128,6 +134,18 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
                 ))}
               </ul>
               <div className="mt-5">{help('Ada pertanyaan soal resep? Tanya Cece lewat WhatsApp')}</div>
+              {storyGift && (
+                <div className="mt-10 rounded-xl border-2 border-ink bg-white p-5">
+                  <h2 className="flex items-center gap-2 text-xl font-extrabold">
+                    <Gift className="h-6 w-6 shrink-0" aria-hidden="true" />
+                    Sudah pernah masak dari kelas ini?
+                  </h2>
+                  <p className="mt-2 text-lg leading-relaxed">Kirim satu foto masakanmu dan ceritakan hasilnya. Cece kasih satu kelas lagi, gratis.</p>
+                  <Link href="/belajar/testimoni" className={cn(quietButton, 'mt-4')}>
+                    Kirim Cerita
+                  </Link>
+                </div>
+              )}
             </section>
           )}
 

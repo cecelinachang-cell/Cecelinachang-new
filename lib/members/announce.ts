@@ -1,0 +1,139 @@
+import { getAllCourses } from '@/lib/courses';
+import { getSql } from '@/lib/db';
+import { SITE_URL } from '@/lib/links';
+import { buildAnnounceEmail } from '@/lib/members/email';
+import { READY_LINK_MS, STOP_LINK_MS, sealToken } from '@/lib/members/token';
+import { FROM_ADDRESS, REPLY_TO_ADDRESS, isResendConfigured, resend } from '@/lib/resend';
+import { ensureTestimoniTables, getSetting, giftFor } from '@/lib/testimoni';
+
+/**
+ * The one-time email to buyers from before the website (moved over from
+ * Google Drive on 22 Dec 2026): one email per person, listing all their
+ * classes, plus the free class for a story with a photo.
+ *
+ * Off until someone turns it on (POST /api/belajar/umumkan {action:"start"}),
+ * then a batch goes out with each daily sweep. Resend's free plan sends 100
+ * a day, and sign-in links need some of those, so a day's batch stays small.
+ */
+export const ANNOUNCE_SETTING = 'umumkan';
+export const DEFAULT_PER_DAY = 60;
+
+type Pending = { email: string; slugs: string[] };
+
+async function pending(limit: number): Promise<Pending[]> {
+  await ensureTestimoniTables();
+  const rows = (await getSql()`select b.email, array_agg(distinct a.course_slug) as slugs
+    from class_buyers b
+    join class_buyers a on a.email = b.email
+    left join announce_log l on l.email = b.email
+    where b.source = 'drive' and l.email is null
+    group by b.email
+    order by min(b.granted_at), b.email
+    limit ${limit}`) as { email: string; slugs: string[] }[];
+  return rows;
+}
+
+export async function announceCounts(): Promise<{
+  waiting: number;
+  sent: number;
+  stopped: number;
+  on: boolean;
+}> {
+  await ensureTestimoniTables();
+  const sql = getSql();
+  const [w] = (await sql`select count(distinct b.email)::int as n from class_buyers b
+    left join announce_log l on l.email = b.email where b.source = 'drive' and l.email is null`) as {
+    n: number;
+  }[];
+  const [s] = (await sql`select count(*) filter (where sent_at is not null)::int as sent,
+    count(*) filter (where stopped_at is not null)::int as stopped from announce_log`) as {
+    sent: number;
+    stopped: number;
+  }[];
+  return {
+    waiting: w.n,
+    sent: s.sent,
+    stopped: s.stopped,
+    on: (await getSetting(ANNOUNCE_SETTING)) === 'on',
+  };
+}
+
+/** Sends one announcement. The row is claimed first, so two runs never email the same person twice. */
+export async function sendAnnounce(
+  email: string,
+  slugs: string[],
+  courses: { slug: string; title: string; price: string }[],
+): Promise<'sent' | 'failed' | 'skipped'> {
+  const secret = process.env.MEMBER_SESSION_SECRET;
+  if (!secret || !isResendConfigured()) return 'skipped';
+  const sql = getSql();
+  const claimed =
+    await sql`insert into announce_log (email, sent_at) values (${email}, now()) on conflict (email) do nothing returning email`;
+  if (!claimed.length) return 'skipped';
+  try {
+    const bySlug = new Map(courses.map((c) => [c.slug, c]));
+    const title = (slug: string) => {
+      const t = bySlug.get(slug)?.title;
+      return t ? `Kelas ${t.replace(/^kelas\s+/i, '')}` : null;
+    };
+    const classTitles = slugs.map(title).filter((t): t is string => Boolean(t));
+    const giftSlug = giftFor(slugs);
+    const gift = giftSlug
+      ? {
+          title: title(giftSlug) ?? 'satu kelas',
+          price: bySlug.get(giftSlug)?.price ?? null,
+        }
+      : null;
+    const link = await sealToken(email, 'link', secret, Date.now(), READY_LINK_MS);
+    const stop = await sealToken(email, 'stop', secret, Date.now(), STOP_LINK_MS);
+    const stopLink = `${SITE_URL}/api/belajar/berhenti?t=${stop}`;
+    const { subject, html, text } = buildAnnounceEmail({
+      watchLink: `${SITE_URL}/api/belajar/link?t=${link}`,
+      storyLink: `${SITE_URL}/api/belajar/link?t=${link}&ke=testimoni`,
+      stopLink,
+      classTitles: classTitles.length ? classTitles : ['Kelas kamu'],
+      gift,
+      email,
+    });
+    const { error } = await resend.emails.send({
+      from: FROM_ADDRESS,
+      replyTo: REPLY_TO_ADDRESS,
+      to: [email],
+      subject,
+      html,
+      text,
+      headers: { 'List-Unsubscribe': `<${stopLink}>` },
+    });
+    if (error) {
+      await sql`delete from announce_log where email = ${email} and stopped_at is null`;
+      console.error(`Announcement failed: ${error.message}`);
+      return 'failed';
+    }
+    return 'sent';
+  } catch (err) {
+    await sql`delete from announce_log where email = ${email} and stopped_at is null`.catch(() => {});
+    console.error('Announcement failed:', err instanceof Error ? err.message : err);
+    return 'failed';
+  }
+}
+
+/** One day's batch, only while switched on. Counts only, never addresses. Stops at the first failure (likely the daily limit). */
+export async function sendAnnounceBatch(limit = DEFAULT_PER_DAY): Promise<{ sent: number; failed: number; skipped: number; on: boolean }> {
+  const count = { sent: 0, failed: 0, skipped: 0, on: false };
+  if ((await getSetting(ANNOUNCE_SETTING)) !== 'on') return count;
+  count.on = true;
+  const courses = await getAllCourses();
+  for (const p of await pending(limit)) {
+    const r = await sendAnnounce(p.email, p.slugs, courses);
+    count[r] += 1;
+    if (r === 'failed') break;
+  }
+  return count;
+}
+
+/** The no-more-email link: marks the address so it is never sent the announcement (or a later one). */
+export async function stopAnnounce(email: string): Promise<void> {
+  await ensureTestimoniTables();
+  await getSql()`insert into announce_log (email, stopped_at) values (${email}, now())
+    on conflict (email) do update set stopped_at = coalesce(announce_log.stopped_at, now())`;
+}

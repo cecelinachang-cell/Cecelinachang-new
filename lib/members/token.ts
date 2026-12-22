@@ -15,7 +15,8 @@ export const SESSION_MS = 180 * 24 * 60 * 60 * 1000;
 /** A sign-in link works for one hour after it is sent. */
 export const LINK_MS = 60 * 60 * 1000;
 
-export type TokenPurpose = 'session' | 'link';
+/** 'stop' is the no-more-email link in the announcement email: it can never sign anyone in. */
+export type TokenPurpose = 'session' | 'link' | 'stop';
 
 interface Payload {
   e: string; // email, lower case
@@ -55,6 +56,9 @@ export function normalizeEmail(email: string): string {
 
 /** The sign-in link in the "kelas siap" email after a purchase: the buyer may open it days later. */
 export const READY_LINK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** The no-more-email link keeps working for a year. */
+export const STOP_LINK_MS = 365 * 24 * 60 * 60 * 1000;
 
 export async function sealToken(
   email: string,
