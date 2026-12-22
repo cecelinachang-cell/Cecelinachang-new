@@ -14,6 +14,7 @@ import { otherClasses, videosFor } from '@/lib/members/classes';
 import { playbackTokens } from '@/lib/members/mux';
 import { memberPrices } from '@/lib/members/offer';
 import { getMemberEmail } from '@/lib/members/session';
+import { isClassSlug } from '@/lib/members/signIn';
 import { pitchLine } from '@/lib/ownCheckout';
 import { waLink } from '@/lib/links';
 import { cn } from '@/lib/utils';
@@ -27,10 +28,12 @@ export const dynamic = 'force-dynamic';
 export default async function ClassPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const email = await getMemberEmail();
-  if (!email) redirect('/belajar');
+  // The class stays in the address, so signing in (or "Cek lagi") comes back to it.
+  const list = isClassSlug(slug) ? `/belajar?kelas=${slug}` : '/belajar';
+  if (!email) redirect(list);
 
   const [access, courses] = await Promise.all([getOwnedSlugs(email), getAllCourses()]);
-  if (access.state !== 'ok' || !access.slugs.includes(slug)) redirect('/belajar');
+  if (access.state !== 'ok' || !access.slugs.includes(slug)) redirect(list);
   const course = courses.find((c) => c.slug === slug);
   if (!course) redirect('/belajar');
 

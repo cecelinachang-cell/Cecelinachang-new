@@ -25,8 +25,8 @@ const CECE_PHOTO = "/images/uploads/settings/hero_image/migrated-0-1784362982350
 
 const HOW = [
   { title: "Pilih kelasnya", body: "Lihat foto, harga, dan isi kelasnya. Bingung pilih yang mana? Tanya Cece." },
-  { title: "Bayar", body: "Isi nama, nomor WhatsApp, dan Gmail. Bayar pakai QRIS, e-wallet, atau transfer bank." },
-  { title: "Tonton di HP", body: "Link kelas masuk ke Gmail kamu. Tonton kapan saja, boleh diulang, dan tanya Cece kalau bingung." },
+  { title: "Bayar", body: "Isi nama, nomor WhatsApp, dan email. Bayar pakai QRIS, e-wallet, atau transfer bank." },
+  { title: "Tonton di HP", body: "Kelasnya terbuka di website ini, di menu Kelas Saya. Tonton kapan saja, boleh diulang, dan tanya Cece kalau bingung." },
 ];
 
 const h2 = "text-[1.75rem] font-extrabold leading-tight tracking-[-0.01em] text-balance sm:text-[2rem]";

@@ -90,7 +90,7 @@ export function ClassBundles({ bundles, contained = true }: { bundles: ClassBund
         </div>
 
         <p className="text-xs text-charcoal-brown/60 text-center mt-5">
-          Bayar via QRIS, e-wallet, atau Virtual Account. Akses kelas langsung masuk ke Gmail yang kamu isi. Termasuk konsultasi dengan Cece.
+          Bayar via QRIS, e-wallet, atau Virtual Account. Kelasnya ditonton di website ini, di menu Kelas Saya. Termasuk konsultasi dengan Cece.
         </p>
       </div>
     </section>

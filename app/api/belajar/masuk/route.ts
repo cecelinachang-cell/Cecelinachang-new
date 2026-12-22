@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getOwnedSlugs, isAccessConfigured, isProduction, mockSlugs } from '@/lib/members/access';
 import { buildLoginEmail } from '@/lib/members/email';
 import { isMemberLoginConfigured } from '@/lib/members/session';
+import { isClassSlug } from '@/lib/members/signIn';
 import { isEmailAddress, normalizeEmail, sealToken } from '@/lib/members/token';
 import { getClientIp, isRateLimited } from '@/lib/rate-limit';
 import { FROM_ADDRESS, REPLY_TO_ADDRESS, isResendConfigured, resend } from '@/lib/resend';
@@ -12,14 +13,16 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 const MESSAGES = {
   invalid: 'Tulis alamat email lengkap, contoh: namakamu@gmail.com',
   notFound:
-    'Email ini belum punya kelas di website. Coba email lain yang kamu tulis waktu membeli. Kelasmu dulu dikirim lewat Google Drive? Coba Gmail yang kamu pakai waktu itu. Masih tidak bisa? Tanya Cece lewat WhatsApp, nanti dibukakan di sini.',
+    'Email ini belum punya kelas di website. Baru saja bayar? Tunggu 1 menit, lalu tekan tombolnya sekali lagi. Atau coba email lain yang kamu tulis waktu membeli. Kelasmu dulu dikirim lewat Google Drive? Coba Gmail yang kamu pakai waktu itu. Masih tidak bisa? Tanya Cece lewat WhatsApp, nanti dibukakan di sini.',
   down: 'Maaf, Kelas Saya sedang tidak bisa dibuka. Coba lagi beberapa menit lagi, atau tanya Cece lewat WhatsApp.',
   tooMany: 'Sudah beberapa kali dicoba. Tunggu 10 menit, lalu coba lagi.',
 } as const;
 
 /**
- * POST /api/belajar/masuk { email }: emails a one-hour sign-in link to a
- * buyer who owns at least one class. Says plainly when the address owns
+ * POST /api/belajar/masuk { email, kelas? }: emails a one-hour sign-in link to
+ * a buyer who owns at least one class. With `kelas` (they came to watch that
+ * class) the link opens its video; if this email does not own it, Kelas Saya
+ * says so. Says plainly when the address owns
  * nothing, because a buyer who typed another address would otherwise wait for
  * an email that never comes.
  */
@@ -58,7 +61,8 @@ export async function POST(req: NextRequest) {
   }
 
   const origin = isProduction() ? SITE_URL : req.nextUrl.origin;
-  const link = `${origin}/api/belajar/link?t=${await sealToken(email, 'link', secret)}`;
+  const kelas = isClassSlug(body.kelas) ? `&kelas=${body.kelas}` : '';
+  const link = `${origin}/api/belajar/link?t=${await sealToken(email, 'link', secret)}${kelas}`;
 
   // Preview with mock access: no email goes out; the page shows the link instead.
   if (mockSlugs()) {

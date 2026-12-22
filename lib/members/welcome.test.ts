@@ -43,6 +43,15 @@ describe('sendReadyEmail', () => {
     expect(mail.sent.map((m) => m.subject)).toEqual(['Kelas Bakso Sapi Premium dan Kelas Otak-Otak sudah siap ditonton']);
   });
 
+  it('opens the class itself for one class, and the list for several', async () => {
+    await sendReadyEmail(order, 'https://x');
+    expect(mail.sent[0].html).not.toContain('&kelas=');
+    claims.clear();
+    await sendReadyEmail({ ...order, alsoSlugs: undefined }, 'https://x');
+    expect(mail.sent[1].html).toContain('&kelas=bakso-sapi-premium"');
+    expect(mail.sent[1].html).toContain('Tidak perlu Google Drive');
+  });
+
   it('still tells a buyer who already had the main class about the add-on', async () => {
     claims.add('bakso-sapi-premium');
     await sendReadyEmail(order, 'https://x');

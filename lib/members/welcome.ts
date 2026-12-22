@@ -34,7 +34,9 @@ export async function sendReadyEmail(grant: Grant, origin: string, kind: ReadyKi
     }
     const title = joinTitles(titles) || 'Kelas kamu';
     const token = await sealToken(grant.email, 'link', secret, Date.now(), READY_LINK_MS);
-    const { subject, html, text } = buildReadyEmail(`${origin}/api/belajar/link?t=${token}`, title, grant.email, kind);
+    // One class: the button opens its video. Several: the list, with a button for each.
+    const kelas = claimed.length === 1 ? `&kelas=${claimed[0]}` : '';
+    const { subject, html, text } = buildReadyEmail(`${origin}/api/belajar/link?t=${token}${kelas}`, title, grant.email, kind);
     const { error } = await resend.emails.send({ from: FROM_ADDRESS, replyTo: REPLY_TO_ADDRESS, to: [grant.email], subject, html, text });
     if (error) {
       await release();

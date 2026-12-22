@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { Gift, MessageCircle, PlayCircle } from 'lucide-react';
 import { ClassPrice, MEMBER_PRICE_NOTE } from '@/components/members/ClassPrice';
 import { MembersHeader } from '@/components/members/MembersHeader';
@@ -12,6 +13,7 @@ import { isGoogleSignInConfigured, isInAppBrowser } from '@/lib/members/google';
 import { otherClasses, ownedClasses } from '@/lib/members/classes';
 import { memberPrices } from '@/lib/members/offer';
 import { getMemberEmail } from '@/lib/members/session';
+import { isClassSlug } from '@/lib/members/signIn';
 import { waLink } from '@/lib/links';
 import { pitchLine } from '@/lib/ownCheckout';
 import { giftFor, storyGiftOf } from '@/lib/testimoni';
@@ -28,23 +30,29 @@ const offerHref = (slug: string) => `/kursus/${slug}?utm_source=kelas-saya&utm_m
 export default async function KelasSayaPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const email = await getMemberEmail();
+  // Set when they came for one class: from Lynk's receipt, an old link or /belajar/<slug>.
+  const wanted = isClassSlug(params.kelas) ? params.kelas : undefined;
 
   if (!email) {
     const googleReady = isGoogleSignInConfigured();
     const inApp = isInAppBrowser((await headers()).get('user-agent'));
+    const wantedTitle = wanted ? (await getAllCourses()).find((c) => c.slug === wanted)?.title : undefined;
     return (
       <div className="min-h-screen pb-16">
         <MembersHeader title="Kelas Saya" />
         <main className="px-4 pt-6 sm:px-6 sm:pt-8">
           <div className="mx-auto max-w-xl">
             <p className="mb-8 text-xl leading-relaxed">
-              Tonton kelas yang sudah kamu beli, langsung di sini.
+              {wantedTitle
+                ? `${wantedTitle} ditonton di sini, di website Cece. Cukup masuk sekali, HP ini akan tetap masuk selama 6 bulan.`
+                : 'Tonton kelas yang sudah kamu beli, langsung di sini.'}
             </p>
             <SignInForm
               linkExpired={params.link === 'habis'}
               googleHref={googleReady && !inApp ? '/api/belajar/google' : undefined}
               googleInAppNote={googleReady && inApp}
               notice={typeof params.masuk === 'string' ? params.masuk : undefined}
+              kelas={wantedTitle ? wanted : undefined}
             />
           </div>
         </main>
@@ -57,9 +65,12 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
   // paid and closed the page finds the class here.
   const [access, courses] = await Promise.all([getOwnedSlugs(email, { fresh: params.cek === '1' }), getAllCourses()]);
   const owned = access.state === 'ok' ? ownedClasses(courses, access.slugs) : [];
+  if (wanted && owned.some((c) => c.slug === wanted)) redirect(`/belajar/${wanted}`);
   const others = access.state === 'ok' ? otherClasses(courses, access.slugs, owned[0]?.slug).slice(0, 3) : [];
   // One next class gets a card of its own; the member price is only for someone who owns a class.
   const next = owned.length > 0 ? others[0] : undefined;
+  // They came for a class this email does not have (yet): say so, with the way to it.
+  const missing = wanted && owned.length > 0 ? courses.find((c) => c.slug === wanted) : undefined;
   const rest = next ? others.slice(1) : others;
   const member = owned.length > 0 ? await memberPrices(others.map((c) => c.slug), 'daftar') : {};
   // The free class for a story: offered until this buyer has sent one, while a gift class is left to give.
@@ -100,19 +111,27 @@ export default async function KelasSayaPage({ searchParams }: { searchParams: Pr
                 Kelas terdaftar di email yang kamu tulis waktu membeli. Kalau kamu pakai email lain, keluar dulu lalu masuk dengan email itu.
               </p>
               <p className="mt-3 text-xl leading-relaxed">Baru saja bayar? Tunggu sebentar, lalu ketuk Cek lagi.</p>
-              <Link href="/belajar?cek=1" prefetch={false} className={cn(quietButton, 'mt-5')}>
+              <Link href={wanted ? `/belajar?cek=1&kelas=${wanted}` : '/belajar?cek=1'} prefetch={false} className={cn(quietButton, 'mt-5')}>
                 Cek lagi
               </Link>
               <p className="mt-8 border-t-2 border-steel-line pt-5 text-xl leading-relaxed">
-                Kelasmu dulu dikirim lewat Google Drive? Keluar, lalu masuk dengan Gmail yang kamu pakai waktu itu. Kalau belum muncul juga, kelasnya tetap ada di Google Drive, dan Cece bisa membukakannya di sini.
+                Kelasmu dulu dikirim lewat Google Drive? Sekarang ditonton di sini. Keluar, lalu masuk dengan Gmail yang kamu pakai waktu itu. Kalau belum muncul juga, kabari Cece, nanti dibukakan di sini.
               </p>
-              <a href="https://drive.google.com/drive/shared-with-me" target="_blank" rel="noopener noreferrer" className={cn(quietButton, 'mt-4')}>
-                Buka Google Drive
-              </a>
               <div className="mt-5">{help('Sudah beli tapi tidak muncul? Tanya Cece lewat WhatsApp')}</div>
             </section>
           ) : (
             <section aria-labelledby="kelas-kamu">
+              {missing && (
+                <div role="status" className="mb-10 rounded-xl border-2 border-ink bg-white p-5">
+                  <h2 className="text-xl font-extrabold leading-snug">{missing.title} belum ada di email ini</h2>
+                  <p className="mt-2 text-lg leading-relaxed">
+                    Baru saja bayar? Tunggu sebentar, lalu ketuk Cek lagi. Membeli dengan email lain? Ketuk Keluar di atas, lalu masuk dengan email itu.
+                  </p>
+                  <Link href={`/belajar?cek=1&kelas=${missing.slug}`} prefetch={false} className={cn(quietButton, 'mt-4')}>
+                    Cek lagi
+                  </Link>
+                </div>
+              )}
               <h2 id="kelas-kamu" className={h2}>
                 {owned.length === 1 ? 'Kelas kamu' : `${owned.length} kelas kamu`}
               </h2>
