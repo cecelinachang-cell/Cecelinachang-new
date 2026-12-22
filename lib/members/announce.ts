@@ -18,6 +18,15 @@ import { ensureTestimoniTables, getSetting, giftFor } from '@/lib/testimoni';
 export const ANNOUNCE_SETTING = 'umumkan';
 export const DEFAULT_PER_DAY = 60;
 
+/** Resend allows about 2 requests a second; 11 sends in one second failed on 22 Dec 2026. */
+const GAP_MS = 650;
+/** A batch stops starting new emails after this, well inside the routes' 120 s. */
+const BATCH_MS = 90_000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The last send error's kind (never an address), for the switch's answer. */
+let lastError: string | null = null;
+
 type Pending = { email: string; slugs: string[] };
 
 async function pending(limit: number): Promise<Pending[]> {
@@ -95,7 +104,7 @@ export async function sendAnnounce(
       gift,
       email,
     });
-    const { error } = await resend.emails.send({
+    const message = {
       from: FROM_ADDRESS,
       replyTo: REPLY_TO_ADDRESS,
       to: [email],
@@ -103,8 +112,14 @@ export async function sendAnnounce(
       html,
       text,
       headers: { 'List-Unsubscribe': `<${stopLink}>` },
-    });
+    };
+    let { error } = await resend.emails.send(message);
+    if (error && /rate_limit/i.test(error.name ?? '')) {
+      await sleep(2000);
+      ({ error } = await resend.emails.send(message));
+    }
     if (error) {
+      lastError = `${error.name ?? 'error'}: ${error.message}`.slice(0, 200);
       await sql`delete from announce_log where email = ${email} and stopped_at is null`;
       console.error(`Announcement failed: ${error.message}`);
       return 'failed';
@@ -118,15 +133,24 @@ export async function sendAnnounce(
 }
 
 /** One day's batch, only while switched on. Counts only, never addresses. Stops at the first failure (likely the daily limit). */
-export async function sendAnnounceBatch(limit = DEFAULT_PER_DAY): Promise<{ sent: number; failed: number; skipped: number; on: boolean }> {
-  const count = { sent: 0, failed: 0, skipped: 0, on: false };
+export async function sendAnnounceBatch(
+  limit = DEFAULT_PER_DAY,
+): Promise<{ sent: number; failed: number; skipped: number; on: boolean; lastError: string | null }> {
+  const count = { sent: 0, failed: 0, skipped: 0, on: false, lastError: null as string | null };
+  lastError = null;
   if ((await getSetting(ANNOUNCE_SETTING)) !== 'on') return count;
   count.on = true;
   const courses = await getAllCourses();
+  const stopAt = Date.now() + BATCH_MS;
   for (const p of await pending(limit)) {
+    if (Date.now() > stopAt) break; // the rest go with the next run
     const r = await sendAnnounce(p.email, p.slugs, courses);
     count[r] += 1;
-    if (r === 'failed') break;
+    if (r === 'failed') {
+      count.lastError = lastError;
+      break;
+    }
+    await sleep(GAP_MS);
   }
   return count;
 }
