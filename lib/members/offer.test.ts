@@ -18,7 +18,7 @@ type Answer = { ok: true; quote: { subtotal: number; discount: number; total: nu
 const quote = vi.fn<(input: { courseSlug: string; voucher: string | null }) => Promise<Answer>>();
 vi.mock('@/lib/ownCheckoutServer', () => ({ quoteOwnOrder: (input: { courseSlug: string; voucher: string | null }) => quote(input) }));
 
-const { WAIT_MS, forgetMemberPrices, memberPrices, memberVoucher, voucherReport } = await import('./offer');
+const { WAIT_MS, forgetMemberPrices, memberPriceList, memberPrices, memberVoucher, voucherReport } = await import('./offer');
 
 const accepted = (subtotal: number, discount: number): Answer => ({ ok: true, quote: { subtotal, discount, total: subtotal - discount } });
 
@@ -100,6 +100,28 @@ describe('memberVoucher', () => {
     expect(await memberVoucher()).toBe('CONTOH');
     vi.stubEnv('VERCEL_ENV', 'production');
     expect(await memberVoucher()).toBeNull();
+  });
+});
+
+describe('memberPriceList', () => {
+  it('lists only the classes with a lower price', async () => {
+    quote.mockImplementation(async ({ courseSlug }) => (courseSlug === 'otak-otak' ? { ok: false, code: 'VOUCHER_INVALID' } : accepted(799000, 79900)));
+    expect(await memberPriceList(['otak-otak', 'lapis-legit'])).toEqual({ 'lapis-legit': { normal: 799000, price: 719100 } });
+  });
+
+  it('is empty without a voucher, and never asks Lynk', async () => {
+    db.voucher = null;
+    expect(await memberPriceList(['lapis-legit'])).toEqual({});
+    expect(quote).not.toHaveBeenCalled();
+  });
+
+  it('stops waiting for a Lynk that never answers and keeps what it has', async () => {
+    vi.useFakeTimers();
+    quote.mockImplementation(({ courseSlug }) => (courseSlug === 'lapis-legit' ? Promise.resolve(accepted(799000, 79900)) : new Promise(() => {})));
+    const list = memberPriceList(['lapis-legit', 'otak-otak', 'fu-kian'], 5000);
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(Object.keys(await list)).toEqual(['lapis-legit']);
+    expect(quote).toHaveBeenCalledTimes(2);
   });
 });
 
