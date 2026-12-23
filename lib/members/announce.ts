@@ -1,15 +1,19 @@
 import { getAllCourses } from '@/lib/courses';
 import { getSql } from '@/lib/db';
 import { SITE_URL } from '@/lib/links';
+import { otherClasses, ownedClasses } from '@/lib/members/classes';
 import { buildAnnounceEmail } from '@/lib/members/email';
+import { memberPriceList } from '@/lib/members/offer';
 import { READY_LINK_MS, STOP_LINK_MS, sealToken } from '@/lib/members/token';
 import { FROM_ADDRESS, REPLY_TO_ADDRESS, isResendConfigured, resend } from '@/lib/resend';
+import { formatRupiah } from '@/lib/ownCheckout';
 import { ensureTestimoniTables, getSetting, giftFor } from '@/lib/testimoni';
 
 /**
  * The one-time email to buyers from before the website (moved over from
  * Google Drive on 22 Dec 2026): one email per person, listing all their
- * classes, plus the free class for a story with a photo.
+ * classes, plus the free class for a story with a photo, and the member
+ * price of a next class (since 23 Dec 2026).
  *
  * Off until someone turns it on (POST /api/belajar/umumkan {action:"start"}),
  * then a batch goes out with each daily sweep. Resend's free plan sends 100
@@ -67,11 +71,39 @@ export async function announceCounts(): Promise<{
   };
 }
 
+type Prices = Record<string, { normal: number; price: number }>;
+type Course = { slug: string; title: string; price: string; students: number };
+
+const kelas = (title: string) => `Kelas ${title.replace(/^kelas\s+/i, '')}`;
+
+/**
+ * The member price the email names: the first class Kelas Saya offers this buyer
+ * that has one, so the button leads to the same class and price. Never the class
+ * they can get free for a story. The percentage comes from Lynk's two prices.
+ */
+export function memberOfferFor(
+  slugs: string[],
+  courses: Course[],
+  prices: Prices,
+): { title: string; normal: string; price: string; percent: number } | null {
+  const gift = giftFor(slugs);
+  const shown = otherClasses(courses, slugs, ownedClasses(courses, slugs)[0]?.slug).slice(0, 3);
+  for (const c of shown) {
+    const p = prices[c.slug];
+    if (!p || c.slug === gift) continue;
+    const percent = Math.floor(((p.normal - p.price) * 100) / p.normal);
+    if (percent < 1) continue;
+    return { title: kelas(c.title), normal: formatRupiah(p.normal), price: formatRupiah(p.price), percent };
+  }
+  return null;
+}
+
 /** Sends one announcement. The row is claimed first, so two runs never email the same person twice. */
 export async function sendAnnounce(
   email: string,
   slugs: string[],
-  courses: { slug: string; title: string; price: string }[],
+  courses: Course[],
+  prices?: Prices,
 ): Promise<'sent' | 'failed' | 'skipped'> {
   const secret = process.env.MEMBER_SESSION_SECRET;
   if (!secret || !isResendConfigured()) return 'skipped';
@@ -83,7 +115,7 @@ export async function sendAnnounce(
     const bySlug = new Map(courses.map((c) => [c.slug, c]));
     const title = (slug: string) => {
       const t = bySlug.get(slug)?.title;
-      return t ? `Kelas ${t.replace(/^kelas\s+/i, '')}` : null;
+      return t ? kelas(t) : null;
     };
     const classTitles = slugs.map(title).filter((t): t is string => Boolean(t));
     const giftSlug = giftFor(slugs);
@@ -93,6 +125,7 @@ export async function sendAnnounce(
           price: bySlug.get(giftSlug)?.price ?? null,
         }
       : null;
+    const memberOffer = memberOfferFor(slugs, courses, prices ?? (await memberPriceList(courses.map((c) => c.slug))));
     const link = await sealToken(email, 'link', secret, Date.now(), READY_LINK_MS);
     const stop = await sealToken(email, 'stop', secret, Date.now(), STOP_LINK_MS);
     const stopLink = `${SITE_URL}/api/belajar/berhenti?t=${stop}`;
@@ -102,6 +135,7 @@ export async function sendAnnounce(
       stopLink,
       classTitles: classTitles.length ? classTitles : ['Kelas kamu'],
       gift,
+      memberOffer,
       email,
     });
     const message = {
@@ -142,9 +176,12 @@ export async function sendAnnounceBatch(
   count.on = true;
   const courses = await getAllCourses();
   const stopAt = Date.now() + BATCH_MS;
-  for (const p of await pending(limit)) {
+  const people = await pending(limit);
+  // Asked once for the whole batch; no answer from Lynk only means the emails go without the member price.
+  const prices = people.length ? await memberPriceList(courses.map((c) => c.slug)) : {};
+  for (const p of people) {
     if (Date.now() > stopAt) break; // the rest go with the next run
-    const r = await sendAnnounce(p.email, p.slugs, courses);
+    const r = await sendAnnounce(p.email, p.slugs, courses, prices);
     count[r] += 1;
     if (r === 'failed') {
       count.lastError = lastError;

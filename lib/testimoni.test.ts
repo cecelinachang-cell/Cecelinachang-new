@@ -68,6 +68,19 @@ describe('buildAnnounceEmail', () => {
     expect(e.html).toContain('https://x/stop');
     expect(e.text).toContain('https://x/cerita');
   });
+  it('names the member price when there is one, and says nothing about it otherwise', () => {
+    const memberOffer = { title: 'Kelas <Lapis>', normal: 'Rp 799.000', price: 'Rp 719.100', percent: 10 };
+    const e = buildAnnounceEmail({ ...base, gift: null, memberOffer });
+    for (const part of [e.html, e.text]) {
+      expect(part).toContain('Rp 719.100');
+      expect(part).toContain('Hemat 10%');
+      expect(part).toContain('tidak perlu kode');
+    }
+    expect(e.html).toContain('Kelas &lt;Lapis&gt;');
+    expect(e.html).not.toMatch(/voucher/i);
+    const without = buildAnnounceEmail({ ...base, gift: null, memberOffer: null });
+    expect(without.html + without.text).not.toContain('harga murid');
+  });
   it('leaves the gift out when there is none to give', () => {
     const e = buildAnnounceEmail({ ...base, gift: null });
     expect(e.html).not.toContain('https://x/cerita');

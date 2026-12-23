@@ -109,6 +109,32 @@ export async function memberPrices(slugs: string[], from: string): Promise<Recor
   return found;
 }
 
+/**
+ * The member price of every class that has one, for a batch of emails. Asked one
+ * class at a time (Lynk allows 30 price checks a minute for the store) and never
+ * longer than maxMs: a class without an answer by then is left out.
+ */
+export async function memberPriceList(slugs: string[], maxMs = 20_000): Promise<Record<string, { normal: number; price: number }>> {
+  const voucher = slugs.length ? await memberVoucher() : null;
+  if (!voucher) return {};
+  const found: Record<string, { normal: number; price: number }> = {};
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let over = false;
+  const tooLong = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      over = true;
+      resolve(null);
+    }, maxMs);
+  });
+  for (const slug of slugs) {
+    if (over) break;
+    const result = await Promise.race([check(slug, voucher), tooLong]);
+    if (result?.state === 'accepted') found[slug] = { normal: result.normal, price: result.price };
+  }
+  clearTimeout(timer);
+  return found;
+}
+
 /** For the switch: what Lynk says about the voucher on every class, asked now. */
 export async function voucherReport(voucher: string): Promise<{ slug: string; accepted: boolean; normal?: number; price?: number; code?: string }[]> {
   const report = [];
