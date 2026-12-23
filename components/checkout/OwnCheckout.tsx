@@ -142,14 +142,16 @@ const quietButton = "btn-secondary w-full";
 const textLink = "link text-lg";
 
 const GROUPS: { group: PayGroup; title: string; hint: string }[] = [
-  { group: "bank", title: "Transfer bank", hint: "Dapat nomor khusus untuk transfer dari m-banking atau ATM. BCA, Mandiri, BRI, BNI dan bank lain" },
-  { group: "qris", title: "QRIS", hint: "Kode kotak yang di-scan dari aplikasi bank, GoPay, OVO, DANA atau ShopeePay" },
-  { group: "ewallet", title: "E-wallet", hint: "Bayar dari aplikasi ShopeePay, OVO atau DANA" },
+  { group: "bank", title: "Transfer bank", hint: "BCA, Mandiri, BRI, BNI, dll." },
+  { group: "qris", title: "QRIS", hint: "Scan dari m-banking, GoPay" },
+  { group: "ewallet", title: "E-wallet", hint: "ShopeePay, OVO, DANA" },
 ];
 
 /**
  * The order page (/daftar/[slug]), written for women 40-60 on a phone: three
  * fields, one choice, one button, then the payment code on the same page.
+ * Kept short on purpose (23 Dec 2026: half of the buyers left here): what
+ * reassures sits under the button, and the examples show with an error.
  *
  * The buyer's details go to POST /api/checkout once and are not kept in the
  * browser; only the order id is remembered (localStorage) so the payment
@@ -640,7 +642,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
         </div>
       </div>
 
-      <div className="px-4 pt-6 sm:px-6 sm:pt-8">
+      <div className={cn("px-4 sm:px-6", phase === "form" ? "pt-4 sm:pt-6" : "pt-6 sm:pt-8")}>
         <div className="mx-auto max-w-xl">
           {phase === "form" && (
             <>
@@ -654,14 +656,8 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     <s className="whitespace-nowrap">{formatRupiah(classPrice)}</s>
                   </span>
                 )}
-                {priceNote && <span className="ml-2 inline-block max-w-full">{priceNote}</span>}
+                {priceNote && <span className="block text-lg">{priceNote}</span>}
               </p>
-              {guaranteeLine && (
-                <p className="mt-3 flex items-start gap-2 text-lg leading-snug">
-                  <Check className="mt-0.5 h-6 w-6 shrink-0 text-seledri" strokeWidth={3} aria-hidden="true" />
-                  <span>{guaranteeLine}</span>
-                </p>
-              )}
 
               {options.state === "down" ? (
                 <div className="mt-8">
@@ -677,9 +673,8 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                   <div className="mt-5">{help}</div>
                 </div>
               ) : (
-                <form onSubmit={submit} noValidate className="mt-8">
-                  <h2 className={h2}>Isi data kamu</h2>
-                  <div className="mt-4 space-y-5">
+                <form onSubmit={submit} noValidate className="mt-5">
+                  <div className="space-y-4">
                     <Field
                       id="oc-name"
                       label="Nama lengkap"
@@ -704,7 +699,6 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
-                      hint="Contoh: 0812 3456 7890"
                     />
                     <div>
                       <Field
@@ -712,8 +706,8 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                         label={playsOnSite ? "Email" : "Alamat Gmail"}
                         hint={
                           playsOnSite
-                            ? "Bukti bayar dan tombol untuk membuka kelas dikirim ke email ini. Contoh: namakamu@gmail.com"
-                            : "Kelasnya dikirim ke Gmail ini lewat Google Drive. Contoh: namakamu@gmail.com"
+                            ? "Untuk membuka kelas. Contoh: nama@gmail.com"
+                            : "Kelasnya dikirim ke Gmail ini. Contoh: nama@gmail.com"
                         }
                         value={email}
                         onChange={(v) => {
@@ -739,7 +733,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           Maksudnya {suggestEmailFix(email.trim())}? Ketuk untuk perbaiki
                         </button>
                       )}
-                      <details className="mt-3 text-lg leading-snug">
+                      <details className="mt-1 text-lg leading-snug">
                         <summary className="link min-h-12 cursor-pointer py-2">
                           {playsOnSite ? "Lupa alamat email kamu?" : "Lupa Gmail kamu, atau belum punya?"}
                         </summary>
@@ -770,7 +764,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </div>
                   </div>
 
-                  <fieldset className="mt-10 min-w-0" aria-describedby={errors.method ? "oc-method-error" : undefined}>
+                  <fieldset className="mt-5 min-w-0" aria-describedby={errors.method ? "oc-method-error" : undefined}>
                     <legend className={h2}>Pilih cara bayar</legend>
                     {options.state === "loading" ? (
                       <p className="mt-4 flex items-center gap-2 text-lg text-steel" role="status">
@@ -778,7 +772,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                         Memuat cara bayar…
                       </p>
                     ) : (
-                      <div id="oc-method" tabIndex={-1} className="mt-4 space-y-3 outline-none">
+                      <div id="oc-method" tabIndex={-1} className="mt-3 space-y-2.5 outline-none">
                         {GROUPS.filter((g) => methods.some((m) => m.group === g.group)).map((g) => {
                           const inGroup = methods.filter((m) => m.group === g.group);
                           const open = group === g.group;
@@ -809,10 +803,10 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                                 </span>
                                 <span className="min-w-0 [overflow-wrap:anywhere]">
                                   <span className="block text-xl font-extrabold leading-tight">{g.title}</span>
-                                  <span className={cn("block text-lg leading-snug", open ? "text-white/90" : "text-ink-soft")}>{g.hint}</span>
+                                  <span className={cn("block text-base leading-snug", open ? "text-white/90" : "text-ink-soft")}>{g.hint}</span>
                                   {feeRange(inGroup) && (
-                                    <span className={cn("mt-1 block text-lg font-bold leading-snug", open ? "text-white" : "text-ink")}>
-                                      Biaya admin {feeRange(inGroup)}
+                                    <span className={cn("block text-base font-bold leading-snug", open ? "text-white" : "text-ink")}>
+                                      Admin {feeRange(inGroup)}
                                     </span>
                                   )}
                                 </span>
@@ -874,7 +868,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </p>
                   )}
 
-                  <div id="oc-total" className="mt-8 border-t-2 border-steel-line pt-5" aria-live="polite">
+                  <div id="oc-total" className={cn((quoting || (method && classPrice)) && "mt-5 border-t-2 border-steel-line pt-4")} aria-live="polite">
                     {quoting ? (
                       <p className="flex items-center gap-2 text-lg text-steel" role="status">
                         <LoaderCircle className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -895,12 +889,10 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           {method.fee > 0 && <Line label={`Biaya admin ${method.label}`} amount={formatRupiah(method.fee)} />}
                         </dl>
                       </>
-                    ) : (
-                      <p className="text-base leading-snug text-steel">Total bayar muncul di sini setelah kamu pilih cara bayar.</p>
-                    )}
+                    ) : null}
                   </div>
 
-                  <div className="mt-4">
+                  <div className={cn((voucher || voucherOpen || voucherError) && "mt-4")}>
                     {voucher ? (
                       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base leading-snug">
                         <span className="inline-flex items-center gap-2 font-semibold text-seledri">
@@ -960,19 +952,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                           </p>
                         )}
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setVoucherOpen(true);
-                          requestAnimationFrame(() => document.getElementById("oc-voucher")?.focus());
-                        }}
-                        className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-ink underline decoration-2 underline-offset-[0.2em]"
-                      >
-                        <Ticket className="h-5 w-5 shrink-0" aria-hidden="true" />
-                        Punya kode voucher?
-                      </button>
-                    )}
+                    ) : null}
                     {!voucher && !voucherOpen && voucherError && (
                       <p role="alert" className="mt-2 text-base font-semibold text-sambal-deep">
                         {voucherError}
@@ -991,7 +971,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </div>
                   )}
 
-                  <button type="submit" disabled={busy || quoting || options.state === "loading"} className={cn(primaryButton, "mt-6")}>
+                  <button type="submit" disabled={busy || quoting || options.state === "loading"} className={cn(primaryButton, "mt-5")}>
                     {busy ? (
                       <>
                         <LoaderCircle className="h-5 w-5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
@@ -1004,13 +984,33 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                       </>
                     )}
                   </button>
-                  <p className="mt-4 text-base leading-snug text-steel">
-                    Pembayaran diproses oleh Lynk.id. Bukti bayar dikirim ke {playsOnSite ? "email" : "Gmail"} kamu.{" "}
+                  {guaranteeLine && (
+                    <p className="mt-4 flex items-start gap-2 text-lg leading-snug">
+                      <Check className="mt-0.5 h-6 w-6 shrink-0 text-seledri" strokeWidth={3} aria-hidden="true" />
+                      <span>{guaranteeLine}</span>
+                    </p>
+                  )}
+                  <div className="mt-3">{help}</div>
+                  {!voucher && !voucherOpen && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVoucherOpen(true);
+                        // The field opens above the button, next to the total it changes.
+                        requestAnimationFrame(() => document.getElementById("oc-voucher")?.focus());
+                      }}
+                      className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-ink underline decoration-2 underline-offset-[0.2em]"
+                    >
+                      <Ticket className="h-5 w-5 shrink-0" aria-hidden="true" />
+                      Punya kode voucher?
+                    </button>
+                  )}
+                  <p className="mt-3 text-base leading-snug text-steel">
+                    Pembayaran diproses oleh Lynk.id.{" "}
                     <a href="/kebijakan-privasi" className="underline underline-offset-2">
                       Kebijakan privasi
                     </a>
                   </p>
-                  <div className="mt-3">{help}</div>
                 </form>
               )}
             </>
