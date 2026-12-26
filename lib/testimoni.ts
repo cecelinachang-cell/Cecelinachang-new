@@ -150,6 +150,11 @@ export function ensureTestimoniTables(): Promise<void> {
       sent_at timestamptz,
       stopped_at timestamptz
     )`;
+    // Who got the one-time Imlek email (lib/members/imlek.ts). Here because the announcement counts it for the day's limit.
+    await sql`create table if not exists imlek_log (
+      email text primary key,
+      sent_at timestamptz not null default now()
+    )`;
     await sql`create table if not exists site_settings (key text primary key, value text not null)`;
   })().catch((err) => {
     tables = null;

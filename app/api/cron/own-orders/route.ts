@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/links';
 import { isBuyerListConfigured, sweepOpenOrders } from '@/lib/members/buyers';
 import { sendReadyEmail } from '@/lib/members/welcome';
 import { sendAnnounceBatch } from '@/lib/members/announce';
+import { sendImlekBatch } from '@/lib/members/imlek';
 import { runUnpaidReminders } from '@/lib/members/unpaid';
 
 export const maxDuration = 120;
@@ -15,6 +16,7 @@ export const maxDuration = 120;
  * runs the same check for that buyer at once, so nobody has to wait for this.
  */
 export async function GET(req: NextRequest) {
+  const started = Date.now();
   const secret = process.env.CRON_SECRET;
   // Without a secret set, "Bearer undefined" must not pass.
   if (!secret || req.headers.get('authorization') !== `Bearer ${secret}`) {
@@ -36,7 +38,12 @@ export async function GET(req: NextRequest) {
       console.error('Announcement batch failed:', err instanceof Error ? err.message : err);
       return null;
     });
-    return NextResponse.json({ ok: true, checked, granted: grants.length, emailed, closed, reminders, announce });
+    // The one-time Imlek offer, only once the announcement has nobody left; ends before this route's 120 s.
+    const imlek = await sendImlekBatch({ stopAt: started + 100_000 }).catch((err) => {
+      console.error('Imlek batch failed:', err instanceof Error ? err.message : err);
+      return null;
+    });
+    return NextResponse.json({ ok: true, checked, granted: grants.length, emailed, closed, reminders, announce, imlek });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error('own-orders sweep failed:', message);

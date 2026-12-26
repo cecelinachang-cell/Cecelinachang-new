@@ -31,6 +31,18 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The last send error's kind (never an address), for the switch's answer. */
 let lastError: string | null = null;
 
+/**
+ * What each campaign sent lately, for the limit they share. 20 hours, not 24:
+ * the daily cron may fire a little earlier than the day before.
+ */
+export async function recentSends(now = new Date()): Promise<{ announce: number; imlek: number }> {
+  await ensureTestimoniTables();
+  const since = new Date(now.getTime() - 20 * 60 * 60 * 1000).toISOString();
+  const [r] = (await getSql()`select (select count(*)::int from announce_log where sent_at > ${since}) as announce,
+    (select count(*)::int from imlek_log where sent_at > ${since}) as imlek`) as { announce: number; imlek: number }[];
+  return r;
+}
+
 type Pending = { email: string; slugs: string[] };
 
 async function pending(limit: number): Promise<Pending[]> {
@@ -174,9 +186,10 @@ export async function sendAnnounceBatch(
   lastError = null;
   if ((await getSetting(ANNOUNCE_SETTING)) !== 'on') return count;
   count.on = true;
+  const room = Math.max(0, limit - (await recentSends()).imlek);
   const courses = await getAllCourses();
   const stopAt = Date.now() + BATCH_MS;
-  const people = await pending(limit);
+  const people = await pending(room);
   // Asked once for the whole batch; no answer from Lynk only means the emails go without the member price.
   const prices = people.length ? await memberPriceList(courses.map((c) => c.slug)) : {};
   for (const p of people) {

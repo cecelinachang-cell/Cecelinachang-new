@@ -28,6 +28,16 @@ describe('the button in our emails', () => {
     expect((await open('&ke=testimoni')).path).toBe('/belajar/testimoni');
   });
 
+  it('opens the Lapis order page with the member price applied (the Imlek email)', async () => {
+    vi.stubEnv('DATABASE_URL', '');
+    vi.stubEnv('MEMBER_VOUCHER_PREVIEW', 'MURIDCONTOH');
+    const tags = 'utm_source=email&utm_medium=imlek&utm_content=lapis-legit';
+    expect(await open('&ke=lapis')).toEqual({ host: 'x.test', path: `/daftar/lapis-legit?voucher=MURIDCONTOH&${tags}`, signedIn: true });
+    vi.stubEnv('MEMBER_VOUCHER_PREVIEW', '');
+    expect((await open('&ke=lapis')).path).toBe(`/daftar/lapis-legit?${tags}`);
+    expect(await open('&ke=lapis', 'rusak')).toEqual({ host: 'x.test', path: '/belajar?link=habis&kelas=lapis-legit', signedIn: false });
+  });
+
   it('an expired link remembers the class for the next one, and signs nobody in', async () => {
     expect(await open('&kelas=meat-pie', 'rusak')).toEqual({ host: 'x.test', path: '/belajar?link=habis&kelas=meat-pie', signedIn: false });
     expect((await open('&kelas=//evil.example', 'rusak')).path).toBe('/belajar?link=habis');

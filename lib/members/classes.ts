@@ -21,17 +21,14 @@ interface Sellable {
   students: number;
 }
 
-/** Classes the buyer does not own yet, most-bought first, the same kind of dish as `nearSlug` ahead of the rest. */
-export function otherClasses<T extends Sellable>(courses: T[], owned: string[], nearSlug?: string): T[] {
+/** Classes the buyer does not own yet, most-bought first, the same kind of dish as `nearSlug` ahead of the rest, and the class they came for (`wanted`) before all. */
+export function otherClasses<T extends Sellable>(courses: T[], owned: string[], nearSlug?: string, wanted?: string): T[] {
   const ownedSet = new Set(owned);
   const near = nearSlug ? groupOf(nearSlug) : -1;
+  const rank = (slug: string) => (slug === wanted ? 0 : near >= 0 && groupOf(slug) === near ? 1 : 2);
   return courses
     .filter((c) => !ownedSet.has(c.slug))
-    .sort((a, b) => {
-      const ga = near >= 0 && groupOf(a.slug) === near ? 0 : 1;
-      const gb = near >= 0 && groupOf(b.slug) === near ? 0 : 1;
-      return ga - gb || b.students - a.students;
-    });
+    .sort((a, b) => rank(a.slug) - rank(b.slug) || b.students - a.students);
 }
 
 /** Owned classes in the catalogue's own order; slugs the catalogue does not know are dropped. */
