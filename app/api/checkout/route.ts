@@ -21,7 +21,8 @@ export const maxDuration = 60;
  * The order, with the buyer's details, lives in the Lynk account. Our side
  * keeps the order id, email and class (lib/members/buyers.ts), so the
  * payment can open the class on the website, plus what Meta needs to credit
- * the sale to its ad (ad click cookies, IP, browser, hashed phone).
+ * the sale to its ad (ad click cookies, IP, browser, hashed phone), and for
+ * 3 days the WhatsApp number, for one reminder if the order stays unpaid.
  */
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
     try {
       // What Meta needs to credit the sale to the ad it came from (lib/metaCapi.ts).
       const click = clickDataFrom(req, input.phone, req.headers.get('referer'));
-      await recordOrder(result.order.orderId, input.email, input.courseSlug, { value: result.goods, click, addonSlugs: result.addonSlugs });
+      await recordOrder(result.order.orderId, input.email, input.courseSlug, { value: result.goods, click, addonSlugs: result.addonSlugs, phone: input.phone });
       if (result.order.status === 'PAID') await grantAndWelcome(result.order.orderId, siteOrigin(req));
     } catch (err) {
       console.error('Buyer list: could not record an order:', err instanceof Error ? err.message : err);
