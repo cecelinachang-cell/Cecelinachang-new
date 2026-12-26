@@ -410,7 +410,7 @@ export const landingPages: Record<string, AnyLandingCopy> = {
     // large-print recipe card is in the class Drive folder since 19 Nov; she
     // checks students' photos and helps with Gmail/Drive herself; live Q&A
     // Sunday 13 Dec 2026, 19.00 WIB; the owner set the next one for Saturday
-    // 19 Dec (12 Dec), then moved it to Saturday 26 Dec (19 Dec), so the page no
+    // 19 Dec (12 Dec), then moved it to Saturday 26 Dec (19 Dec) and to Sunday 27 Dec (26 Dec), so the page no
     // longer promises a fixed day or rhythm.
     offerIncludes: [
       '3 resep dalam 1 kelas: bakso sapi, bakso urat, dan tahu bakso',
@@ -452,11 +452,12 @@ export const landingPages: Record<string, AnyLandingCopy> = {
       {
         // Owner, 12 Dec 2026: "the next qna will be on the next saturday". Time assumed same as the first (19.00 WIB).
         // Owner, 19 Dec 2026: moved from Saturday 19 Dec to Saturday 26 Dec, 19.00 WIB.
+        // Owner, 26 Dec 2026: moved to Sunday 27 Dec, 19.00 WIB, to give students a day's notice.
         icon: 'calendar',
-        title: 'Tanya jawab live berikutnya: Sabtu 26 Desember, jam 19.00 WIB.',
+        title: 'Tanya jawab live berikutnya: Minggu 27 Desember, jam 19.00 WIB.',
         short: 'Daftar sebelum itu, langsung bisa ikut tanya Cece.',
         startsAt: '2026-12-13T19:00:00+07:00',
-        endsAt: '2026-12-26T19:00:00+07:00',
+        endsAt: '2026-12-27T19:00:00+07:00',
       },
     ],
     // The Go Hiong Roll bonus (until 14 Dec) was withdrawn on 2 Dec 2026 at the
