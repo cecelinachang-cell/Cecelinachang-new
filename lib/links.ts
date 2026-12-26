@@ -8,7 +8,7 @@ export const WHATSAPP_NUMBER = '6281284250718';
 export const OFFICIAL_NUMBERS = [
   { name: 'Cece', display: '0812-8425-0718', use: 'Tanya soal kelas dan masakan' },
   { name: 'Admin toko', display: '0811-1305-2129', use: 'Alat masak, stok, dan ongkir' },
-  { name: 'Asisten kelas', display: '0877-9121-5932', use: 'Balasan otomatis soal kelas dan toko' },
+  { name: 'Asisten kelas', display: '0877-9121-5932', use: 'Balasan otomatis dan kabar pesanan kelas' },
 ] as const;
 
 /** The contact email shown to visitors and used as Reply-To on our emails. */

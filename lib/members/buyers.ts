@@ -69,6 +69,12 @@ export function ensureTables(): Promise<void> {
     await sql`alter table class_buyers add column if not exists source text`;
     // Other classes ticked as add-ons on the same order, comma-separated slugs. Added 22 Dec 2026.
     await sql`alter table own_orders add column if not exists addon_slugs text`;
+    // For the one WhatsApp reminder about an unpaid order (lib/members/unpaidWa.ts):
+    // the number on the form, wiped by the daily sweep after 3 days, and when it was
+    // handed to the WhatsApp assistant. Added 26 Dec 2026.
+    await sql`alter table own_orders
+      add column if not exists phone text,
+      add column if not exists wa_tried_at timestamptz`;
   })().catch((err) => {
     tables = null;
     throw err;
@@ -81,15 +87,15 @@ export async function recordOrder(
   orderId: string,
   email: string,
   courseSlug: string,
-  extra: { value?: number; click?: ClickData; addonSlugs?: string[] } = {},
+  extra: { value?: number; click?: ClickData; addonSlugs?: string[]; phone?: string } = {},
 ): Promise<void> {
   await ensureTables();
   const c = extra.click;
   await getSql()`insert into own_orders
-      (order_id, email, course_slug, value, fbc, fbp, client_ip, user_agent, source_url, phone_hash, addon_slugs)
+      (order_id, email, course_slug, value, fbc, fbp, client_ip, user_agent, source_url, phone_hash, addon_slugs, phone)
     values (${orderId}, ${normalizeEmail(email)}, ${courseSlug}, ${extra.value ?? null},
       ${c?.fbc ?? null}, ${c?.fbp ?? null}, ${c?.ip ?? null}, ${c?.userAgent ?? null}, ${c?.sourceUrl ?? null}, ${c?.phoneHash ?? null},
-      ${extra.addonSlugs?.length ? extra.addonSlugs.join(',') : null})
+      ${extra.addonSlugs?.length ? extra.addonSlugs.join(',') : null}, ${extra.phone ?? null})
     on conflict (order_id) do nothing`;
 }
 
@@ -245,6 +251,8 @@ export async function sweepOpenOrders(): Promise<{ checked: number; grants: Gran
     where paid_at is null and closed_at is null
       and created_at <= now() - interval '3 days'
     returning order_id`;
+  // The number was only kept for the reminder.
+  await sql`update own_orders set phone = null where phone is not null and created_at <= now() - interval '3 days'`;
   return { checked: open.length, grants, closed: stale.length };
 }
 

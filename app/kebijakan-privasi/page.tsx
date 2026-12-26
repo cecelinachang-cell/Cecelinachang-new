@@ -20,7 +20,7 @@ export default function KebijakanPrivasiPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-24">
       <h1 className="text-3xl sm:text-4xl font-extrabold text-ink mb-2">Kebijakan Privasi</h1>
-      <p className="text-sm text-ink mb-10">Terakhir diperbarui: November 2026</p>
+      <p className="text-sm text-ink mb-10">Terakhir diperbarui: Desember 2026</p>
 
       <div className="space-y-8 text-ink leading-relaxed">
         <section>
@@ -62,6 +62,12 @@ export default function KebijakanPrivasiPage() {
             sana diterima Lynk dan kami; email dipakai untuk membuka kelasmu di Kelas Saya
             (dan, untuk pembeli lama, folder kelas di Google Drive). Data
             pembelian (nilai pembelian dan kode klik iklan) dikirim ke Meta untuk mengukur iklan.
+          </p>
+          <p className="mt-3">
+            Kalau pesananmu di website ini belum dibayar, kami bisa mengirim pengingat lewat email dan satu
+            pesan lewat WhatsApp. Untuk itu nomor WhatsApp-mu disimpan paling lama sekitar 4 hari di website,
+            dan pesannya dikirim lewat layanan WhatsApp Business milik Meta. Tidak mau dikirimi lagi? Balas
+            &quot;stop&quot; ke pesan itu.
           </p>
         </section>
 

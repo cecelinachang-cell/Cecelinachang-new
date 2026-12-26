@@ -52,7 +52,7 @@ export function dueStep(createdAt: Date, sent: number, lastSentAt: Date | null, 
 }
 
 let table: Promise<void> | null = null;
-function ensureReminderTable(): Promise<void> {
+export function ensureReminderTable(): Promise<void> {
   table ??= (async () => {
     await Promise.all([ensureTables(), ensureTestimoniTables()]);
     await getSql()`create table if not exists pay_reminders (
@@ -63,6 +63,8 @@ function ensureReminderTable(): Promise<void> {
       sent_at timestamptz not null default now(),
       primary key (order_id, step)
     )`;
+    // 'whatsapp' when the assistant's message took the place of the second email (lib/members/unpaidWa.ts).
+    await getSql()`alter table pay_reminders add column if not exists channel text not null default 'email'`;
   })().catch((err) => {
     table = null;
     throw err;
@@ -220,13 +222,21 @@ export async function stopUnpaid(): Promise<void> {
 }
 
 /** Counts for the switch: reminders sent, and how many reminded buyers then got the class. */
-export async function unpaidCounts(): Promise<{ on: boolean; since: string | null; first: number; second: number; bought: number }> {
+export async function unpaidCounts(): Promise<{
+  on: boolean;
+  since: string | null;
+  first: number;
+  second: number;
+  whatsapp: number;
+  bought: number;
+}> {
   await ensureReminderTable();
   const setting = await getSetting(UNPAID_SETTING);
   const on = Boolean(setting && setting !== 'off');
-  const [r] = (await getSql()`select count(*) filter (where step = 1)::int as first, count(*) filter (where step = 2)::int as second,
+  const [r] = (await getSql()`select count(*) filter (where step = 1)::int as first, count(*) filter (where step = 2 and channel = 'email')::int as second,
+      count(*) filter (where channel = 'whatsapp')::int as whatsapp,
       (select count(distinct (p.email, p.course_slug))::int from pay_reminders p
         join class_buyers b on b.email = p.email and b.course_slug = p.course_slug and b.granted_at > p.sent_at) as bought
-    from pay_reminders`) as { first: number; second: number; bought: number }[];
+    from pay_reminders`) as { first: number; second: number; whatsapp: number; bought: number }[];
   return { on, since: on ? setting : null, ...r };
 }

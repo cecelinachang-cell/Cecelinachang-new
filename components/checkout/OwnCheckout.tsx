@@ -1006,7 +1006,7 @@ export function OwnCheckout({ courseSlug, courseTitle, price, priceNote, guarant
                     </button>
                   )}
                   <p className="mt-3 text-base leading-snug text-steel">
-                    Pembayaran diproses oleh Lynk.id.{" "}
+                    Pembayaran diproses oleh Lynk.id. Kabar soal pesananmu kami kirim lewat WhatsApp dan email.{" "}
                     <a href="/kebijakan-privasi" className="underline underline-offset-2">
                       Kebijakan privasi
                     </a>

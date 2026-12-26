@@ -37,6 +37,7 @@ function fakeSql(strings: TemplateStringsArray, ...values: unknown[]): Promise<R
     return Promise.resolve(db.orders.filter(open).map((o) => ({ order_id: o.order_id })));
   }
   if (q.startsWith('update own_orders set closed_at = now() where paid_at is null')) return Promise.resolve([]);
+  if (q.startsWith('update own_orders set phone = null')) return Promise.resolve([]);
   if (q.startsWith('select course_slug from class_buyers')) {
     return Promise.resolve(db.buyers.filter((b) => b.email === v[0]).map((b) => ({ course_slug: b.course_slug })));
   }
