@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { MessageCircle, Mail, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import Faq from '@/components/Faq';
+import { OfficialNumbers } from '@/components/site/OfficialNumbers';
 import { STORE } from '@/lib/localStore';
 import { CONTACT_EMAIL, waLink } from '@/lib/links';
 
@@ -53,6 +54,8 @@ export default function KontakPage() {
       </section>
 
       <div className="mx-auto grid max-w-3xl gap-10 px-4 pt-8 sm:px-6">
+        <OfficialNumbers />
+
         <section aria-labelledby="alamat" className="space-y-5 text-lg leading-relaxed">
           <h2 id="alamat" className="text-[1.75rem] font-extrabold leading-tight">Alamat dan email</h2>
           <div className="flex items-start gap-3">
