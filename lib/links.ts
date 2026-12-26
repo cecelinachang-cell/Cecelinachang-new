@@ -1,5 +1,16 @@
 export const WHATSAPP_NUMBER = '6281284250718';
 
+/**
+ * Every WhatsApp number that really is ours, shown on /kontak#nomor-resmi so
+ * buyers can recognise someone who only claims to be Cece's admin. A new
+ * number must be added here before anyone uses it with customers.
+ */
+export const OFFICIAL_NUMBERS = [
+  { name: 'Cece', display: '0812-8425-0718', use: 'Tanya soal kelas dan masakan' },
+  { name: 'Admin toko', display: '0811-1305-2129', use: 'Alat masak, stok, dan ongkir' },
+  { name: 'Asisten kelas', display: '0877-9121-5932', use: 'Balasan otomatis soal kelas dan toko' },
+] as const;
+
 /** The contact email shown to visitors and used as Reply-To on our emails. */
 export const CONTACT_EMAIL = 'cecelinachang@gmail.com';
 

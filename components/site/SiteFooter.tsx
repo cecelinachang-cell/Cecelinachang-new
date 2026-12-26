@@ -28,6 +28,10 @@ export function SiteFooter({ showMembers = true }: { showMembers?: boolean }) {
             <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
             Tanya Cece di WhatsApp
           </a>
+          <p className="mt-4 text-lg leading-relaxed text-white/90">
+            Ada yang mengaku admin Cece?{' '}
+            <Link href="/kontak#nomor-resmi" className={footLink}>Cek nomor resmi kami</Link>
+          </p>
         </div>
 
         <div className="mt-10 grid gap-8 text-lg sm:grid-cols-3">
